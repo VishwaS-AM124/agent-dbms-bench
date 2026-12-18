@@ -224,3 +224,8 @@ results/    the main study and the pilot: reports, plots, episodes, transcripts
 
 Related: [vecengine](https://github.com/VishwaS-AM124/vecengine), a vectorized SQL engine in Rust
 whose EXPLAIN ANALYZE is exposed to agents over MCP.
+
+## License
+
+The code is released under the [MIT License](LICENSE). BIRD questions and data that appear in
+`results/` (for example in the transcripts) remain under the BIRD benchmark's own license.

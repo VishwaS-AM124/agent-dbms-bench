@@ -3,6 +3,7 @@ name = "agent-dbms-bench"
 version = "0.1.0"
 description = "How should a database talk to an AI agent? A controlled benchmark of agent-DBMS interfaces over MCP."
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = [
     "anthropic>=2.22",
     "mcp>=2.3",
