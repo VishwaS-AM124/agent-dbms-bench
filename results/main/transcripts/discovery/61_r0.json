@@ -1,0 +1,269 @@
+{
+ "prompt": "Database: card_games\nQuestion: Which play format has the most banned card-printing records? Give that format and the distinct names of its banned cards.",
+ "gold_sql": "SELECT format, name FROM ( SELECT l.format, c.name, MIN(c.uuid) AS sort_uuid FROM legalities AS l JOIN cards AS c ON c.uuid = l.uuid WHERE l.status = 'Banned' AND l.format = ( SELECT format FROM legalities WHERE status = 'Banned' GROUP BY format ORDER BY COUNT(*) DESC, format LIMIT 1 ) GROUP BY l.format, c.name ) AS banned_names ORDER BY sort_uuid",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 102
+ },
+ "summary": {
+  "submitted_sql": "select 'legacy' as format, c.name as name\nfrom legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned'\ngroup by c.name\norder by c.name;",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 12455,
+  "output_tokens": 998,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 21.863982799462974,
+  "tool_time_s": 0.1468908004462719,
+  "wall_time_s": 22.013140900060534,
+  "rate_limit_wait_s": 568.3216156996787,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.007992799393832684,
+   "output_chars": 644,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "legalities"
+   },
+   "latency_s": 0.009786100126802921,
+   "output_chars": 576,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select format, status, count(*) as n\nfrom legalities\ngroup by format, status\norder by format, status;"
+   },
+   "latency_s": 0.05615620035678148,
+   "output_chars": 511,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select format, count(*) as banned_count\nfrom legalities\nwhere status = 'Banned'\ngroup by format\norder by banned_count desc;"
+   },
+   "latency_s": 0.01361090037971735,
+   "output_chars": 219,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select count(distinct c.name) from legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned';"
+   },
+   "latency_s": 0.03944760002195835,
+   "output_chars": 34,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select 'legacy' as format, c.name as name\nfrom legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned'\ngroup by c.name\norder by c.name;"
+   },
+   "latency_s": 0.019897200167179108,
+   "output_chars": 515,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ac088b54-45f1-40d0-946c-d90f4fba3dab",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ac088b54-45f1-40d0-946c-d90f4fba3dab",
+     "content": "6 tables in database card_games:\n- cards (56,822 rows, 74 columns): id, artist, asciiName, availability, borderColor, cardKingdomFoilId, cardKingdomId, colorIdentity, colorIndicator, colors, \u2026\n- foreign_data (229,186 rows, 8 columns): id, flavorText, language, multiverseid, name, text, type, uuid\n- legalities (427,907 rows, 4 columns): id, format, status, uuid\n- rulings (87,769 rows, 4 columns): id, date, text, uuid\n- set_translations (1,210 rows, 4 columns): id, language, setCode, translation\n- sets (551 rows, 21 columns): id, baseSetSize, block, booster, code, isFoilOnly, isForeignOnly, isNonFoilOnly, isOnlineOnly, isPartialPreview, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ff08461c-82dc-4aeb-9eea-2b20dc66db1d",
+     "name": "describe_table",
+     "input": {
+      "table": "legalities"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ff08461c-82dc-4aeb-9eea-2b20dc66db1d",
+     "content": "Table legalities: 427,907 rows\nForeign keys: uuid -> cards.uuid\nColumns:\n- \"id\" BIGINT, ~420,107 distinct, range 1 .. 427907 | unique id identifying this legality\n- \"format\" VARCHAR, ~15 distinct, e.g. 'commander', 'legacy', 'vintage' | format of play | values: each value refers to different rules to play\n- \"status\" VARCHAR, ~3 distinct, e.g. 'Legal', 'Banned', 'Restricted' | values: \u2022 legal \u2022 banned \u2022 restricted\n- \"uuid\" VARCHAR, ~55,045 distinct, e.g. '00c3841e-97a2-5b6c-8f8f-28dd3e399cdb', '02104a60-7d28-5e0e-afdc-d77271d8829f', '0350483c-f9ac-5692-8238-ff5e39c0c1ed'"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1353c5b0-54d0-4122-832b-73a73bfb1611",
+     "name": "run_sql",
+     "input": {
+      "sql": "select format, status, count(*) as n\nfrom legalities\ngroup by format, status\norder by format, status;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1353c5b0-54d0-4122-832b-73a73bfb1611",
+     "content": "32 rows (showing first 20)\nformat | status | n\nbrawl | Banned | 34\nbrawl | Legal | 7664\ncommander | Banned | 332\ncommander | Legal | 55244\nduel | Banned | 488\nduel | Legal | 54969\nduel | Restricted | 87\nfuture | Banned | 29\nfuture | Legal | 7669\ngladiator | Banned | 24\ngladiator | Legal | 16544\nhistoric | Banned | 43\nhistoric | Legal | 16525\nlegacy | Banned | 546\nlegacy | Legal | 55030\nmodern | Banned | 199\nmodern | Legal | 40575\noldschool | Banned | 37\noldschool | Legal | 4448\noldschool | Restricted | 136"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dac51bbc-f172-46a3-96e6-5e431a150b47",
+     "name": "run_sql",
+     "input": {
+      "sql": "select format, count(*) as banned_count\nfrom legalities\nwhere status = 'Banned'\ngroup by format\norder by banned_count desc;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dac51bbc-f172-46a3-96e6-5e431a150b47",
+     "content": "14 rows\nformat | banned_count\nlegacy | 546\nduel | 488\ncommander | 332\npremodern | 232\nmodern | 199\npauper | 126\nvintage | 104\npioneer | 90\nhistoric | 43\noldschool | 37\nbrawl | 34\nfuture | 29\nstandard | 29\ngladiator | 24"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-04d4f5a1-b8ac-4726-9b5b-1db9025a4ee7",
+     "name": "run_sql",
+     "input": {
+      "sql": "select count(distinct c.name) from legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-04d4f5a1-b8ac-4726-9b5b-1db9025a4ee7",
+     "content": "1 row\ncount(DISTINCT c.\"name\")\n102"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cc41c386-75f6-4d13-951d-a20c7d6e7100",
+     "name": "run_sql",
+     "input": {
+      "sql": "select 'legacy' as format, c.name as name\nfrom legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned'\ngroup by c.name\norder by c.name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cc41c386-75f6-4d13-951d-a20c7d6e7100",
+     "content": "102 rows (showing first 20)\nformat | name\nlegacy | Adriana's Valor\nlegacy | Advantageous Proclamation\nlegacy | Amulet of Quoz\nlegacy | Ancestral Recall\nlegacy | Arcum's Astrolabe\nlegacy | Assemble the Rank and Vile\nlegacy | Backup Plan\nlegacy | Balance\nlegacy | Bazaar of Baghdad\nlegacy | Black Lotus\nlegacy | Brago's Favor\nlegacy | Bronze Tablet\nlegacy | Channel\nlegacy | Chaos Orb\nlegacy | Cleanse\nlegacy | Contract from Below\nlegacy | Crusade\nlegacy | Darkpact\nlegacy | Deathrite Shaman\nlegacy | Demonic Attorney"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-387755fc-7c6f-4c82-9ff3-96737950c29d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "select 'legacy' as format, c.name as name\nfrom legalities l\njoin cards c on c.uuid = l.uuid\nwhere l.format = 'legacy' and l.status = 'Banned'\ngroup by c.name\norder by c.name;"
+     }
+    }
+   ]
+  }
+ ]
+}

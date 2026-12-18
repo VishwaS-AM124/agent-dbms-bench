@@ -1,0 +1,219 @@
+{
+ "prompt": "Database: debit_card_specializing\nQuestion: How many customers who pay in EUR and had gas consumption in 2012 also had gas consumption in 2013? I just need a single number: the count of such customers. By 2012 and 2013 I mean those calendar years, and gas consumption in any month of the year counts.",
+ "gold_sql": "SELECT COUNT(*) AS customers FROM (SELECT CustomerID FROM yearmonth WHERE SUBSTR(Date,1,4) = '2012' AND CustomerID IN (SELECT CustomerID FROM customers WHERE Currency = 'EUR') INTERSECT SELECT CustomerID FROM yearmonth WHERE SUBSTR(Date,1,4) = '2013')",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH eur AS (\n    SELECT \"CustomerID\" FROM customers WHERE \"Currency\" = 'EUR'\n),\nc12 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201201' AND \"Date\" <= '201212'\n),\nc13 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201301' AND \"Date\" <= '201312'\n)\nSELECT COUNT(*) AS customer_count\nFROM eur\nWHERE \"CustomerID\" IN (SELECT \"CustomerID\" FROM c12)\n  AND \"CustomerID\" IN (SELECT \"CustomerID\" FROM c13);",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 8306,
+  "output_tokens": 1634,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 24.768809599801898,
+  "tool_time_s": 0.1398431994020939,
+  "wall_time_s": 24.910326899960637,
+  "rate_limit_wait_s": 35.120570600032806,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.016611299477517605,
+   "output_chars": 447,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "yearmonth"
+   },
+   "latency_s": 0.011393499560654163,
+   "output_chars": 369,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "customers"
+   },
+   "latency_s": 0.004223099909722805,
+   "output_chars": 284,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"Date\" FROM yearmonth ORDER BY \"Date\";"
+   },
+   "latency_s": 0.053429399617016315,
+   "output_chars": 198,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH eur AS (\n    SELECT \"CustomerID\" FROM customers WHERE \"Currency\" = 'EUR'\n),\nc12 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201201' AND \"Date\" <= '201212'\n),\nc13 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201301' AND \"Date\" <= '201312'\n)\nSELECT COUNT(*) AS customer_count\nFROM eur\nWHERE \"CustomerID\" IN (SELECT \"CustomerID\" FROM c12)\n  AND \"CustomerID\" IN (SELECT \"CustomerID\" FROM c13);"
+   },
+   "latency_s": 0.054185900837183,
+   "output_chars": 61,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0bbfccd3-d237-49c3-ad56-2422f27110b1",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0bbfccd3-d237-49c3-ad56-2422f27110b1",
+     "content": "5 tables in database debit_card_specializing:\n- customers (32,461 rows, 3 columns): CustomerID, Segment, Currency\n- gasstations (5,716 rows, 4 columns): GasStationID, ChainID, Country, Segment\n- products (591 rows, 2 columns): ProductID, Description\n- transactions_1k (1,000 rows, 9 columns): TransactionID, Date, Time, CustomerID, CardID, GasStationID, ProductID, Amount, Price\n- yearmonth (383,282 rows, 3 columns): CustomerID, Date, Consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7c602933-a892-4421-ab77-8d4ae9ed707d",
+     "name": "describe_table",
+     "input": {
+      "table": "yearmonth"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e367b0a5-96e2-480a-b3d2-87566e4c0d7d",
+     "name": "describe_table",
+     "input": {
+      "table": "customers"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7c602933-a892-4421-ab77-8d4ae9ed707d",
+     "content": "Table yearmonth: 383,282 rows\nForeign keys: CustomerID -> customers.CustomerID; CustomerID -> customers.CustomerID\nColumns:\n- \"CustomerID\" BIGINT, ~30,834 distinct, range 5 .. 52353 | Customer ID: Customer ID\n- \"Date\" VARCHAR, ~21 distinct, e.g. '201305', '201304', '201306' | Date\n- \"Consumption\" DOUBLE, ~268,280 distinct, range -582092.86 .. 2052187.11 | consumption"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e367b0a5-96e2-480a-b3d2-87566e4c0d7d",
+     "content": "Table customers: 32,461 rows\nColumns:\n- \"CustomerID\" BIGINT, ~32,658 distinct, range 3 .. 53314 | identification of the customer\n- \"Segment\" VARCHAR, ~3 distinct, e.g. 'SME', 'LAM', 'KAM' | client segment: client segment\n- \"Currency\" VARCHAR, ~2 distinct, e.g. 'CZK', 'EUR' | Currency"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7e1d8993-4a4a-4236-9efd-912d1f8c4c3c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"Date\" FROM yearmonth ORDER BY \"Date\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7e1d8993-4a4a-4236-9efd-912d1f8c4c3c",
+     "content": "21 rows (showing first 20)\nColumn types: Date VARCHAR\nDate\n201112\n201201\n201202\n201203\n201204\n201205\n201206\n201207\n201208\n201209\n201301\n201302\n201303\n201304\n201305\n201306\n201307\n201308\n201309\n201310"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-894afb9f-1a00-48fa-b00c-1d367d4e9147",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH eur AS (\n    SELECT \"CustomerID\" FROM customers WHERE \"Currency\" = 'EUR'\n),\nc12 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201201' AND \"Date\" <= '201212'\n),\nc13 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201301' AND \"Date\" <= '201312'\n)\nSELECT COUNT(*) AS customer_count\nFROM eur\nWHERE \"CustomerID\" IN (SELECT \"CustomerID\" FROM c12)\n  AND \"CustomerID\" IN (SELECT \"CustomerID\" FROM c13);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-894afb9f-1a00-48fa-b00c-1d367d4e9147",
+     "content": "1 row\nColumn types: customer_count BIGINT\ncustomer_count\n1517"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6fdf3e00-6c37-4d78-abfc-a099a8a465c5",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH eur AS (\n    SELECT \"CustomerID\" FROM customers WHERE \"Currency\" = 'EUR'\n),\nc12 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201201' AND \"Date\" <= '201212'\n),\nc13 AS (\n    SELECT DISTINCT \"CustomerID\" FROM yearmonth WHERE \"Date\" >= '201301' AND \"Date\" <= '201312'\n)\nSELECT COUNT(*) AS customer_count\nFROM eur\nWHERE \"CustomerID\" IN (SELECT \"CustomerID\" FROM c12)\n  AND \"CustomerID\" IN (SELECT \"CustomerID\" FROM c13);"
+     }
+    }
+   ]
+  }
+ ]
+}

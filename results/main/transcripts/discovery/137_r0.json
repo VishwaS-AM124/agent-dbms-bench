@@ -1,0 +1,383 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm planning regional outreach and want to know which California-based account draws the most profile attention. Among users whose stated location shows they are based in California, give me the user id, display name, profile view count, and reputation of the user or users with the most profile views. If several such users tie for the most profile views, list every one of them with those same four values.\nHint: CA is the two-letter state code for California.",
+ "gold_sql": "WITH ca AS (SELECT Id, DisplayName, Views, Reputation FROM users WHERE INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || 'CA' || ',') > 0 OR INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || UPPER('California') || ',') > 0) SELECT Id, DisplayName, Views, Reputation FROM ca WHERE Views = (SELECT MAX(Views) FROM ca)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location ~* '(,|\\s)CA($|\\s|,|\\.)' OR Location ILIKE '%california%'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;",
+  "stop": "submitted",
+  "turns": 10,
+  "input_tokens": 30047,
+  "output_tokens": 3626,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 59.02436510000189,
+  "tool_time_s": 0.22981659999277326,
+  "wall_time_s": 59.257483699995646,
+  "rate_limit_wait_s": 452.3419440000034,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 9,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "search_values": 1,
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.00988349999897764,
+   "output_chars": 887,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "users"
+   },
+   "latency_s": 0.00965629999700468,
+   "output_chars": 1929,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "search_values",
+   "arguments": {
+    "keyword": "CA",
+    "table": "users"
+   },
+   "latency_s": 0.05240919999778271,
+   "output_chars": 1084,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users WHERE Location LIKE '%CA%' LIMIT 50;"
+   },
+   "latency_s": 0.015277200000127777,
+   "output_chars": 323,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%CA%' OR Location ILIKE '%California%' ORDER BY Location LIMIT 100;"
+   },
+   "latency_s": 0.026508399998419918,
+   "output_chars": 357,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, DisplayName, Views, Reputation, Location\nFROM users\nWHERE (Location ~* '(,|\\s)CA($|\\s|,)' OR Location ILIKE '%california%')\nORDER BY Views DESC\nLIMIT 20;"
+   },
+   "latency_s": 0.05963490000067395,
+   "output_chars": 1009,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location ~* '(,|\\s)CA($|\\s|,)' OR Location ILIKE '%california%'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+   },
+   "latency_s": 0.02900450000015553,
+   "output_chars": 69,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users WHERE Location ~* '(,|\\s)CA($|\\s|,|\\.)' OR Location ILIKE '%california%' ORDER BY Location;"
+   },
+   "latency_s": 0.019700400000147056,
+   "output_chars": 340,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, DisplayName, Views, Reputation, Location\nFROM users\nORDER BY Views DESC\nLIMIT 15;"
+   },
+   "latency_s": 0.007742199999484001,
+   "output_chars": 772,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8ddf0594-793c-4445-8528-00f7163b064b",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8ddf0594-793c-4445-8528-00f7163b064b",
+     "content": "8 tables in database codebase_community:\n- badges (79,851 rows, 4 columns): Id, UserId, Name, Date\n- comments (174,285 rows, 7 columns): Id, PostId, Score, Text, CreationDate, UserId, UserDisplayName\n- postHistory (303,155 rows, 9 columns): Id, PostHistoryTypeId, PostId, RevisionGUID, CreationDate, UserId, Text, Comment, UserDisplayName\n- postLinks (11,102 rows, 5 columns): Id, CreationDate, PostId, RelatedPostId, LinkTypeId\n- posts (91,966 rows, 21 columns): Id, PostTypeId, AcceptedAnswerId, CreaionDate, Score, ViewCount, Body, OwnerUserId, LasActivityDate, Title, \u2026\n- tags (1,032 rows, 5 columns): Id, TagName, Count, ExcerptPostId, WikiPostId\n- users (40,325 rows, 14 columns): Id, Reputation, CreationDate, DisplayName, LastAccessDate, WebsiteUrl, Location, AboutMe, Views, UpVotes, \u2026\n- votes (38,930 rows, 6 columns): Id, PostId, VoteTypeId, CreationDate, UserId, BountyAmount"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1b554b32-ea8a-403d-8072-c06bf394f407",
+     "name": "describe_table",
+     "input": {
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1b554b32-ea8a-403d-8072-c06bf394f407",
+     "content": "Table users: 40,325 rows\nColumns:\n- \"Id\" BIGINT, ~40,193 distinct, range -1 .. 55747 | the user id\n- \"Reputation\" BIGINT, ~972 distinct, range 1 .. 87393 | the user's reputation | values: commonsense evidence: The user with higher reputation has more influence.\n- \"CreationDate\" VARCHAR, ~41,005 distinct, e.g. '2010-07-19 19:09:32.0', '2010-07-19 19:13:09.0', '2011-09-12 00:37:36.0' | Creation Date: the creation date of the user account\n- \"DisplayName\" VARCHAR, ~34,876 distinct, e.g. 'Chris', 'John', 'Alex' | Display Name: the user's display name\n- \"LastAccessDate\" VARCHAR, ~38,423 distinct, e.g. '2014-09-08 15:53:04.0', '2012-11-09 00:37:43.0', '2013-07-24 21:40:07.0' | Last Access Date: the last access date of the user account\n- \"WebsiteUrl\" VARCHAR, 80% null, ~7,916 distinct, e.g. 'http://none', 'http://www.google.com', 'http://None' | Website Url: the website url of the user account\n- \"Location\" VARCHAR, 71% null, ~2,421 distinct, e.g. 'United States', 'London, United Kingdom', 'Germany' | user's location\n- \"AboutMe\" VARCHAR, 77% null, ~9,409 distinct, e.g. '<p></p>', '<p>please delete me</p>', '<p>merge keep</p>' | About Me: the self introduction of the user\n- \"Views\" BIGINT, ~368 distinct, range 0 .. 20932 | the number of views\n- \"UpVotes\" BIGINT, ~325 distinct, range 0 .. 11442 | the number of upvotes\n- \"DownVotes\" BIGINT, ~78 distinct, range 0 .. 1920 | the number of downvotes\n- \"AccountId\" BIGINT, ~40,891 distinct, range -1 .. 5027354 | Account Id: the unique id of the account\n- \"Age\" BIGINT, 79% null, ~70 distinct, range 13 .. 94 | user's age | values: \u0095 teenager: 13-18 \u0095 adult: 19-65 \u0095 elder: > 65\n- \"ProfileImageUrl\" VARCHAR, 59% null, ~12,144 distinct, e.g. 'https://www.gravatar.com/avatar/?s=128&d=identicon&r=PG&f=1', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026' | Profile Image Url: the profile image url"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9745b6a1-fbb6-4ebc-a3a4-60fdf2cc229e",
+     "name": "search_values",
+     "input": {
+      "keyword": "CA",
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9745b6a1-fbb6-4ebc-a3a4-60fdf2cc229e",
+     "content": "Text values containing 'CA':\n- \"users\".\"DisplayName\": 'Nick Canzoneri', 'Dave Kincaid', 'Vicente Cartas', 'seancarmody'\n- \"users\".\"WebsiteUrl\": 'http://cerebralmastication.com', 'http://nickcanzoneri.com', 'http://www.elegantdesigns.ca', 'http://www.kassis.ca'\n- \"users\".\"Location\": 'San Francisco, CA', 'Davis, CA', 'Newcastle, United Kingdom', 'Santa Monica CA'\n- \"users\".\"AboutMe\": '<ul> <li>PhD in CS/AI/Machine Learning/Cognitive Modeling from UIUC</li> <li>Po\u2026', \"I'm a recent graduate of UC Davis in Economics, Political Science, and Statisti\u2026\", '<p>I\\'m a statistics lecturer at Newcastle University, UK (<a href=\"http://www.m\u2026', '<p>Researcher in spatial epidemiology &amp; GIS.</p>  <p>Currently @ the <a hre\u2026'\n- \"users\".\"ProfileImageUrl\": 'https://www.gravatar.com/avatar/976163c09407366a12badacca85e754a?s=128&d=identi\u2026', 'https://www.gravatar.com/avatar/696c7d4b219f1ea4583b07096f774cab?s=128&d=identi\u2026', 'https://www.gravatar.com/avatar/2d0b3cab47d6b7417f21f20410699165?s=128&d=identi\u2026', 'https://www.gravatar.com/avatar/421afbe9424df7e10374caabccabbfd9?s=128&d=identi\u2026'"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-064c9bc6-e38d-4a52-bdb4-87c3d675ce1e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users WHERE Location LIKE '%CA%' LIMIT 50;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-064c9bc6-e38d-4a52-bdb4-87c3d675ce1e",
+     "content": "50 rows (showing first 20)\nLocation\nSan Francisco, CA\nDavis, CA\nSanta Monica CA\nSanta Monica, CA\nSan Diego, CA\nEl Cerrito, CA\nOakland, CA\nBerkeley, CA\nLos Angeles, CA\nAltadena, CA\nLivermore, CA\nBurbank, CA\nSan Jose, CA\nMountain View, CA\nIrvine, CA\nClaremont, CA\nFair Oaks, CA\nSanta Rosa, CA\nUbehebe Crater, CA\nPalo Alto, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-668006f5-e25f-49a3-80fb-f05e4cf59ffa",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%CA%' OR Location ILIKE '%California%' ORDER BY Location LIMIT 100;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-668006f5-e25f-49a3-80fb-f05e4cf59ffa",
+     "content": "100 rows (showing first 20)\nLocation\n(Mallorca) Spain\nAbbotsford, Canada\nActon Vale, Canada\nAim the drones at Greencastle, IN\nAlMaadi, Cairo, Egypt\nAlameda, CA\nAlamo, CA\nAlberta, Canada\nAlicante, Spain\nAltadena, CA\nAmerica\nAntananarivo, Madagascar\nAntarctica\nAptos, CA\nArcadia\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBarcelona, Catalonia\nBay Area, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1df58bc0-c918-4247-9532-ae3dc0ed6078",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, DisplayName, Views, Reputation, Location\nFROM users\nWHERE (Location ~* '(,|\\s)CA($|\\s|,)' OR Location ILIKE '%california%')\nORDER BY Views DESC\nLIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1df58bc0-c918-4247-9532-ae3dc0ed6078",
+     "content": "20 rows\nId | DisplayName | Views | Reputation | Location\n2817 | Zach | 1244 | 9604 | San Francisco, CA\n7555 | jbowman | 1101 | 11520 | Berkeley, CA, USA\n401 | Charlie | 1070 | 6906 | San Francisco, CA\n795 | shabbychef | 967 | 5606 | San Francisco, CA\n7071 | Dimitriy V. Masterov | 878 | 7663 | San Jose, CA\n25 | Harvey Motulsky | 641 | 4968 | Santa Monica CA\n511 | Yaroslav Bulatov | 516 | 1796 | Mountain View, CA\n1329 | Gaetan Lion | 335 | 1665 | California\n17072 | Jeremy Miles | 305 | 1981 | Santa Monica, CA\n1118 | Christopher Aden | 278 | 935 | Davis, CA\n438 | doug | 272 | 2133 | San Francisco, CA\n1007 | laramichaels | 264 | 444 | California\n8006 | Sepehr | 129 | 642 | Irvine, CA\n172 | MarkSAlen | 113 | 564 | Berkeley, CA\n812 | Ming-Chih Kao | 98 | 628 | Palo Alto, CA\n7647 | Alexander Galkin | 74 | 661 | Sunnyvale, CA\n3331 | Jonathan | 67 | 1068 | California\n27693 | semibruin | 63 | 661 | Los Angeles, CA\n30577 | Mike McCoy | 61 | 473 | Pasadena, CA\n5561 | John Colby | 58 | 539 | Los Angeles, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cecaf689-7913-45e7-a354-de5c9f7923bc",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location ~* '(,|\\s)CA($|\\s|,)' OR Location ILIKE '%california%'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cecaf689-7913-45e7-a354-de5c9f7923bc",
+     "content": "1 row\nId | DisplayName | Views | Reputation\n2817 | Zach | 1244 | 9604"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7a7ef450-1bc1-47af-9d04-e1d1ccf303fb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users WHERE Location ~* '(,|\\s)CA($|\\s|,|\\.)' OR Location ILIKE '%california%' ORDER BY Location;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7a7ef450-1bc1-47af-9d04-e1d1ccf303fb",
+     "content": "121 rows (showing first 20)\nLocation\nAlameda, CA\nAlamo, CA\nAltadena, CA\nAptos, CA\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBay Area, CA\nBelmont, CA\nBerkeley, CA\nBerkeley, CA, USA\nBerkeley, California\nBeverly Hills, CA\nBurbank, CA\nCalifornia\nCalifornia, South Africa\nCardiff-by-the-Sea, CA\nCarlsbad, CA\nCentral California\nClaremont, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bf67510b-cde6-4a5d-b4b9-35dea71e5a8d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, DisplayName, Views, Reputation, Location\nFROM users\nORDER BY Views DESC\nLIMIT 15;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bf67510b-cde6-4a5d-b4b9-35dea71e5a8d",
+     "content": "15 rows\nId | DisplayName | Views | Reputation | Location\n919 | whuber | 20932 | 87393 | Northeastern US\n11032 | Michael Chernick | 7395 | 22275 | NULL\n686 | Peter Flom | 7357 | 44152 | New York, NY\n4253 | Frank Harrell | 6948 | 19585 | Nashville, TN\n4856 | Macro | 5927 | 17791 | NULL\n805 | Glen_b | 5680 | 65272 | I'm right here\n7290 | gung | 5554 | 37083 | Kingdom of Zhao\n930 | chl | 5529 | 31170 | Paris, France\n2970 | cardinal | 5441 | 13647 | Not from around here\n1307 | suncoolsu | 5025 | 4128 | United States\n183 | Jeromy Anglim | 4069 | 22625 | Melbourne, Australia\n2116 | mpiktas | 3899 | 18088 | Vilnius, Lithuania\n159 | Rob Hyndman | 3781 | 18283 | Melbourne, Australia\n3382 | IrishStat | 3559 | 8009 | Philadelphia, PA\n88 | mbq | 3320 | 14082 | Warsaw, Poland"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f23b7f75-c53b-4698-b205-0521f8e024ba",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location ~* '(,|\\s)CA($|\\s|,|\\.)' OR Location ILIKE '%california%'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  }
+ ]
+}

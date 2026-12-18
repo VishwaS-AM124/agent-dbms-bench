@@ -1,0 +1,354 @@
+{
+ "prompt": "Database: california_schools\nQuestion: How many non-charter schools in Los Angeles County have a K-12 free-meal percentage below 0.18%?",
+ "gold_sql": "SELECT COUNT(T2.School) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.Charter = 0 AND CAST(T1.`Free Meal Count (K-12)` AS REAL) * 100 / T1.`Enrollment (K-12)` < 0.18",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT COUNT(*) AS non_charter_schools_count\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\n  AND \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.0018;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 9996,
+  "output_tokens": 1637,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 29.757722700946033,
+  "tool_time_s": 0.12766929995268583,
+  "wall_time_s": 29.887821902520955,
+  "rate_limit_wait_s": 577.2925955979154,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 10,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 10
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.040648399852216244,
+   "output_chars": 34,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.004776500165462494,
+   "output_chars": 1118,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.003968600183725357,
+   "output_chars": 984,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE satscores;"
+   },
+   "latency_s": 0.0032673999667167664,
+   "output_chars": 557,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.012315699830651283,
+   "output_chars": 1118,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"County Name\" FROM frpm WHERE \"County Name\" IS NOT NULL ORDER BY \"County Name\";"
+   },
+   "latency_s": 0.012562599964439869,
+   "output_chars": 194,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"Charter School (Y/N)\" FROM frpm WHERE \"Charter School (Y/N)\" IS NOT NULL;"
+   },
+   "latency_s": 0.00955320056527853,
+   "output_chars": 31,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm ORDER BY \"Academic Year\";"
+   },
+   "latency_s": 0.006244399584829807,
+   "output_chars": 29,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) AS non_charter_schools_count\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\n  AND \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.0018;"
+   },
+   "latency_s": 0.01360969990491867,
+   "output_chars": 33,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"School Name\", \"Enrollment (K-12)\", \"Free Meal Count (K-12)\",\n       \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" AS pct\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\nORDER BY pct ASC\nLIMIT 10;"
+   },
+   "latency_s": 0.02072279993444681,
+   "output_chars": 562,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fe3441bd-5a0d-46ad-a6ba-65bd87c1e06b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fe3441bd-5a0d-46ad-a6ba-65bd87c1e06b",
+     "content": "3 rows\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-249e8e88-38ef-47c3-a967-b437eee2f536",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dc649c3d-8410-4d0e-8b9b-426f4b125529",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b9a10553-35dd-42c5-a16d-5258e3205a8c",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE satscores;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-249e8e88-38ef-47c3-a967-b437eee2f536",
+     "content": "29 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dc649c3d-8410-4d0e-8b9b-426f4b125529",
+     "content": "49 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b9a10553-35dd-42c5-a16d-5258e3205a8c",
+     "content": "11 rows\ncolumn_name | column_type | null | key | default | extra\ncds | VARCHAR | YES | NULL | NULL | NULL\nrtype | VARCHAR | YES | NULL | NULL | NULL\nsname | VARCHAR | YES | NULL | NULL | NULL\ndname | VARCHAR | YES | NULL | NULL | NULL\ncname | VARCHAR | YES | NULL | NULL | NULL\nenroll12 | BIGINT | YES | NULL | NULL | NULL\nNumTstTakr | BIGINT | YES | NULL | NULL | NULL\nAvgScrRead | BIGINT | YES | NULL | NULL | NULL\nAvgScrMath | BIGINT | YES | NULL | NULL | NULL\nAvgScrWrite | BIGINT | YES | NULL | NULL | NULL\nNumGE1500 | BIGINT | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-db0071c0-94bd-4af5-b65b-1eabd3b29d39",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c4be3d8c-47bd-4585-9f6a-15627865b6bc",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"County Name\" FROM frpm WHERE \"County Name\" IS NOT NULL ORDER BY \"County Name\";"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0eee8881-d324-4c07-896e-bdc62b996116",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"Charter School (Y/N)\" FROM frpm WHERE \"Charter School (Y/N)\" IS NOT NULL;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-89f822a1-07b4-48ff-a9e3-5a8a775dc9df",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm ORDER BY \"Academic Year\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-db0071c0-94bd-4af5-b65b-1eabd3b29d39",
+     "content": "29 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c4be3d8c-47bd-4585-9f6a-15627865b6bc",
+     "content": "58 rows (showing first 20)\nCounty Name\nAlameda\nAlpine\nAmador\nButte\nCalaveras\nColusa\nContra Costa\nDel Norte\nEl Dorado\nFresno\nGlenn\nHumboldt\nImperial\nInyo\nKern\nKings\nLake\nLassen\nLos Angeles\nMadera"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0eee8881-d324-4c07-896e-bdc62b996116",
+     "content": "2 rows\nCharter School (Y/N)\n0\n1"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-89f822a1-07b4-48ff-a9e3-5a8a775dc9df",
+     "content": "1 row\nAcademic Year\n2014-2015"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-df4067fa-a935-4e4b-b7e6-0aa1cc4bf3a4",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) AS non_charter_schools_count\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\n  AND \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.0018;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-df4067fa-a935-4e4b-b7e6-0aa1cc4bf3a4",
+     "content": "1 row\nnon_charter_schools_count\n1"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cc1ecb67-617c-42e4-b2a1-03fcf3f2c158",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"School Name\", \"Enrollment (K-12)\", \"Free Meal Count (K-12)\",\n       \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" AS pct\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\nORDER BY pct ASC\nLIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cc1ecb67-617c-42e4-b2a1-03fcf3f2c158",
+     "content": "10 rows\nSchool Name | Enrollment (K-12) | Free Meal Count (K-12) | pct\nAurelia Pennekamp Elementary | 568 | 1 | 0.00176056338\nOpal Robinson Elementary | 416 | 2 | 0.004807692308\nGrand View Elementary | 729 | 4 | 0.00548696845\nLa Canada High | 2102 | 12 | 0.005708848716\nPacific Elementary | 654 | 4 | 0.006116207951\nParadise Canyon Elementary | 699 | 5 | 0.007153075823\nSilver Spur Elementary | 557 | 4 | 0.007181328546\nLunada Bay Elementary | 353 | 3 | 0.008498583569\nPalos Verdes High | 1663 | 16 | 0.009621166566\nLa Canada Elementary | 663 | 8 | 0.01206636501"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1782c570-ccab-4b9d-989c-a8cb2647b839",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT COUNT(*) AS non_charter_schools_count\nFROM frpm\nWHERE \"County Name\" = 'Los Angeles'\n  AND \"Charter School (Y/N)\" = 0\n  AND \"Enrollment (K-12)\" > 0\n  AND \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.0018;"
+     }
+    }
+   ]
+  }
+ ]
+}

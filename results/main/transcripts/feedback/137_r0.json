@@ -1,0 +1,419 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm planning regional outreach and want to know which California-based account draws the most profile attention. Among users whose stated location shows they are based in California, give me the user id, display name, profile view count, and reputation of the user or users with the most profile views. If several such users tie for the most profile views, list every one of them with those same four values.\nHint: CA is the two-letter state code for California.",
+ "gold_sql": "WITH ca AS (SELECT Id, DisplayName, Views, Reputation FROM users WHERE INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || 'CA' || ',') > 0 OR INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || UPPER('California') || ',') > 0) SELECT Id, DisplayName, Views, Reputation FROM ca WHERE Views = (SELECT MAX(Views) FROM ca)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca'\n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;",
+  "stop": "submitted",
+  "turns": 11,
+  "input_tokens": 19360,
+  "output_tokens": 2335,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 37.579935900004784,
+  "tool_time_s": 0.3009111999999732,
+  "wall_time_s": 37.884344300011435,
+  "rate_limit_wait_s": 540.0665371999894,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 10,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 10
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.0418385999983002,
+   "output_chars": 99,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE users;"
+   },
+   "latency_s": 0.020442900000489317,
+   "output_chars": 980,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%california%' OR Location ILIKE '% ca %' OR Location ILIKE '%, ca' OR Location ILIKE 'ca,%' ORDER BY Location LIMIT 50;"
+   },
+   "latency_s": 0.03083409999817377,
+   "output_chars": 366,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE '%ca%' \nORDER BY Location \nLIMIT 100;"
+   },
+   "latency_s": 0.022098000001278706,
+   "output_chars": 388,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users \nWHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n       OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n       OR Location ILIKE 'California' OR Location ILIKE 'california')\nORDER BY Location;"
+   },
+   "latency_s": 0.03511100000105216,
+   "output_chars": 329,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) AS ca_users FROM users \nWHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n       OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n       OR Location ILIKE 'California')\n  AND Location NOT ILIKE '%, South Africa';"
+   },
+   "latency_s": 0.0347780000010971,
+   "output_chars": 48,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+   },
+   "latency_s": 0.04538459999821498,
+   "output_chars": 147,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(Views) AS max_views FROM (\n  SELECT Views FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n) t;"
+   },
+   "latency_s": 0.010044399998150766,
+   "output_chars": 51,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) FROM (\n  SELECT Views FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n    AND Views = 1244\n) t;"
+   },
+   "latency_s": 0.03533220000099391,
+   "output_chars": 54,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE 'CA,%' OR Location ILIKE 'CA %' OR Location ILIKE 'CA,USA' OR Location ILIKE 'CA, US'\nORDER BY Location;"
+   },
+   "latency_s": 0.025047400002222275,
+   "output_chars": 251,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4c2ea7c2-af36-4988-80b9-61c1396a4ce0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4c2ea7c2-af36-4988-80b9-61c1396a4ce0",
+     "content": "8 rows\nColumn types: name VARCHAR\nname\nbadges\ncomments\npostHistory\npostLinks\nposts\ntags\nusers\nvotes"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c6f4cb73-290b-4ddc-9af2-16e147296373",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE users;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c6f4cb73-290b-4ddc-9af2-16e147296373",
+     "content": "14 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nReputation | BIGINT | YES | NULL | NULL | NULL\nCreationDate | VARCHAR | YES | NULL | NULL | NULL\nDisplayName | VARCHAR | YES | NULL | NULL | NULL\nLastAccessDate | VARCHAR | YES | NULL | NULL | NULL\nWebsiteUrl | VARCHAR | YES | NULL | NULL | NULL\nLocation | VARCHAR | YES | NULL | NULL | NULL\nAboutMe | VARCHAR | YES | NULL | NULL | NULL\nViews | BIGINT | YES | NULL | NULL | NULL\nUpVotes | BIGINT | YES | NULL | NULL | NULL\nDownVotes | BIGINT | YES | NULL | NULL | NULL\nAccountId | BIGINT | YES | NULL | NULL | NULL\nAge | BIGINT | YES | NULL | NULL | NULL\nProfileImageUrl | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-442cd4a4-2595-4b05-b6f6-92df8762ebef",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%california%' OR Location ILIKE '% ca %' OR Location ILIKE '%, ca' OR Location ILIKE 'ca,%' ORDER BY Location LIMIT 50;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-442cd4a4-2595-4b05-b6f6-92df8762ebef",
+     "content": "50 rows (showing first 20)\nColumn types: Location VARCHAR\nLocation\nAlameda, CA\nAlamo, CA\nAltadena, CA\nAptos, CA\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBay Area, CA\nBelmont, CA\nBerkeley, CA\nBerkeley, California\nBeverly Hills, CA\nBurbank, CA\nCalifornia\nCalifornia, South Africa\nCardiff-by-the-Sea, CA\nCarlsbad, CA\nCentral California\nClaremont, CA\nClaremont, Ca"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1d8f8265-387f-492e-be35-0b4cc0fc9a58",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE '%ca%' \nORDER BY Location \nLIMIT 100;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1d8f8265-387f-492e-be35-0b4cc0fc9a58",
+     "content": "100 rows (showing first 20)\nColumn types: Location VARCHAR\nLocation\n(Mallorca) Spain\nAbbotsford, Canada\nActon Vale, Canada\nAim the drones at Greencastle, IN\nAlMaadi, Cairo, Egypt\nAlameda, CA\nAlamo, CA\nAlberta, Canada\nAlicante, Spain\nAltadena, CA\nAmerica\nAntananarivo, Madagascar\nAntarctica\nAptos, CA\nArcadia\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBarcelona, Catalonia\nBay Area, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1c46eac3-66f1-4f27-9503-e170e760f030",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users \nWHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n       OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n       OR Location ILIKE 'California' OR Location ILIKE 'california')\nORDER BY Location;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1c46eac3-66f1-4f27-9503-e170e760f030",
+     "content": "101 rows (showing first 20)\nColumn types: Location VARCHAR\nLocation\nAlameda, CA\nAlamo, CA\nAltadena, CA\nAptos, CA\nArcadia, CA\nAuburn, CA\nBay Area, CA\nBelmont, CA\nBerkeley, CA\nBeverly Hills, CA\nBurbank, CA\nCA\nCalifornia\nCardiff-by-the-Sea, CA\nCarlsbad, CA\nClaremont, CA\nClaremont, Ca\nColton, CA\nCorona, CA\nCorona, NY & Temecula, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e792d49c-a9df-4bac-81e6-178eb9c1883c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) AS ca_users FROM users \nWHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n       OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n       OR Location ILIKE 'California')\n  AND Location NOT ILIKE '%, South Africa';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e792d49c-a9df-4bac-81e6-178eb9c1883c",
+     "content": "1 row\nColumn types: ca_users BIGINT\nca_users\n710"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f1ce5283-3e87-4703-9113-2e51aceea5b8",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f1ce5283-3e87-4703-9113-2e51aceea5b8",
+     "content": "1 row\nColumn types: Id BIGINT, DisplayName VARCHAR, Views BIGINT, Reputation BIGINT\nId | DisplayName | Views | Reputation\n2817 | Zach | 1244 | 9604"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-aeafc815-43aa-497d-891f-bd70a2bdbf02",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(Views) AS max_views FROM (\n  SELECT Views FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n) t;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-aeafc815-43aa-497d-891f-bd70a2bdbf02",
+     "content": "1 row\nColumn types: max_views BIGINT\nmax_views\n1244"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5cb818d8-3a95-454d-93de-42a71b9ea381",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM (\n  SELECT Views FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca' \n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n    AND Views = 1244\n) t;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5cb818d8-3a95-454d-93de-42a71b9ea381",
+     "content": "1 row\nColumn types: count_star() BIGINT\ncount_star()\n1"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7a3e6708-b65e-4266-97f3-576db18f370d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE 'CA,%' OR Location ILIKE 'CA %' OR Location ILIKE 'CA,USA' OR Location ILIKE 'CA, US'\nORDER BY Location;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7a3e6708-b65e-4266-97f3-576db18f370d",
+     "content": "0 rows\nColumn types: Location VARCHAR\nLocation\nDiagnosis:\n- Without the condition `Location ILIKE 'CA,%' OR Location ILIKE 'CA %' OR Location ILIKE 'CA,USA' OR Location ILIKE 'CA, US'` the query returns 2,465 rows, so this condition removes every row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2ca9bb3a-cdba-4ce1-a86c-d27848a7ca29",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users \n  WHERE (Location ILIKE '%, CA' OR Location ILIKE '%, Ca' OR Location ILIKE '%, cA' OR Location ILIKE '%, ca'\n         OR Location = 'CA' OR Location = 'Ca' OR Location = 'cA' OR Location = 'ca'\n         OR Location ILIKE 'California')\n    AND Location NOT ILIKE '%, South Africa'\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  }
+ ]
+}

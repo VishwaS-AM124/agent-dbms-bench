@@ -1,0 +1,234 @@
+{
+ "prompt": "Database: superhero\nQuestion: What known full names belong to superheroes tied for the highest strength attribute value?",
+ "gold_sql": "SELECT DISTINCT s.full_name FROM superhero AS s JOIN hero_attribute AS ha ON ha.hero_id = s.id JOIN attribute AS a ON a.id = ha.attribute_id WHERE a.attribute_name = 'Strength' AND ha.attribute_value = ( SELECT MAX(ha2.attribute_value) FROM hero_attribute AS ha2 JOIN attribute AS a2 ON a2.id = ha2.attribute_id WHERE a2.attribute_name = 'Strength' ) AND s.full_name IS NOT NULL AND s.full_name <> '-' ORDER BY s.full_name ASC",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 35
+ },
+ "summary": {
+  "submitted_sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL\n  AND s.full_name <> '-'\nORDER BY s.full_name;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 5735,
+  "output_tokens": 1008,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 15.929452299140394,
+  "tool_time_s": 0.1443931981921196,
+  "wall_time_s": 16.076117400079966,
+  "rate_limit_wait_s": 46.04942850023508,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 5
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT table_name, column_name, data_type\nFROM information_schema.columns\nWHERE table_schema = 'main'\nORDER BY table_name, ordinal_position;"
+   },
+   "latency_s": 0.06220589950680733,
+   "output_chars": 645,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM attribute LIMIT 10;"
+   },
+   "latency_s": 0.02068499941378832,
+   "output_chars": 102,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(attribute_value) AS max_strength FROM hero_attribute WHERE attribute_id = 2;"
+   },
+   "latency_s": 0.017632899805903435,
+   "output_chars": 22,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL;"
+   },
+   "latency_s": 0.030100999400019646,
+   "output_chars": 238,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL\n  AND s.full_name <> '-'\nORDER BY s.full_name;"
+   },
+   "latency_s": 0.013768400065600872,
+   "output_chars": 329,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b9b4854c-5843-4fac-97c0-5fd4f87afa7d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT table_name, column_name, data_type\nFROM information_schema.columns\nWHERE table_schema = 'main'\nORDER BY table_name, ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b9b4854c-5843-4fac-97c0-5fd4f87afa7d",
+     "content": "31 rows (showing first 20)\ntable_name | column_name | data_type\nalignment | id | BIGINT\nalignment | alignment | VARCHAR\nattribute | id | BIGINT\nattribute | attribute_name | VARCHAR\ncolour | id | BIGINT\ncolour | colour | VARCHAR\ngender | id | BIGINT\ngender | gender | VARCHAR\nhero_attribute | hero_id | BIGINT\nhero_attribute | attribute_id | BIGINT\nhero_attribute | attribute_value | BIGINT\nhero_power | hero_id | BIGINT\nhero_power | power_id | BIGINT\npublisher | id | BIGINT\npublisher | publisher_name | VARCHAR\nrace | id | BIGINT\nrace | race | VARCHAR\nsuperhero | id | BIGINT\nsuperhero | superhero_name | VARCHAR\nsuperhero | full_name | VARCHAR"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f0a30cad-d174-4ad6-8bb7-eb533280da9c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM attribute LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f0a30cad-d174-4ad6-8bb7-eb533280da9c",
+     "content": "6 rows\nid | attribute_name\n1 | Intelligence\n2 | Strength\n3 | Speed\n4 | Durability\n5 | Power\n6 | Combat"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-67cf0034-ad69-4247-bd6e-f335d43aff76",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(attribute_value) AS max_strength FROM hero_attribute WHERE attribute_id = 2;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-67cf0034-ad69-4247-bd6e-f335d43aff76",
+     "content": "1 row\nmax_strength\n100"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1f240ba4-0581-4c0d-942b-e9cd9e3eaf52",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1f240ba4-0581-4c0d-942b-e9cd9e3eaf52",
+     "content": "63 rows (showing first 20)\nfull_name\nRichard Milhouse Jones\nAbraxas\n-\n-\nEn Sabah Nur\n-\n-\n-\nErik Stephan Josten\nBenjamin Kirby Tennyson\n-\n-\nBarda Free\nCarol Susan Jane Danvers\nTeth-Adam\nBarbara Ann Minerva\n-\nUxas\nDoomsday\nJonathan Osterman"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1c0298c7-b4b0-421c-ba6d-51878fde4880",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL\n  AND s.full_name <> '-'\nORDER BY s.full_name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1c0298c7-b4b0-421c-ba6d-51878fde4880",
+     "content": "35 rows (showing first 20)\nfull_name\nAbraxas\nBarbara Ann Minerva\nBarda Free\nBenjamin Kirby Tennyson\nCain Marko\nCarol Susan Jane Danvers\nClark Joseph Kent (Kal-El)\nDiana of Themyscira\nDoomsday\nDru-Zod\nEn Sabah Nur\nErik Stephan Josten\nHeracles\nJean Grey-Summers\nJennifer Walters\nJonathan Osterman\nKakarot\nKal-El\nKallark\nKara Zor-El"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8d9405cf-7329-4680-a202-49899d5258e4",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT s.full_name\nFROM superhero s\nJOIN hero_attribute ha ON s.id = ha.hero_id\nWHERE ha.attribute_id = 2\n  AND ha.attribute_value = (SELECT MAX(attribute_value) FROM hero_attribute WHERE attribute_id = 2)\n  AND s.full_name IS NOT NULL\n  AND s.full_name <> '-'\nORDER BY s.full_name;"
+     }
+    }
+   ]
+  }
+ ]
+}

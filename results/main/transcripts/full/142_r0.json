@@ -1,0 +1,196 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm auditing accounts on the stats forum. What is the id of the youngest user account whose display name is Michael? If two or more such accounts tie as the youngest, give me the smallest id.",
+ "gold_sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' AND Age = (SELECT MIN(Age) FROM users WHERE DisplayName = 'Michael') ORDER BY Id LIMIT 1",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 1,
+  "gold_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT Id\nFROM users\nWHERE DisplayName = 'Michael'\nORDER BY CreationDate DESC, Id ASC\nLIMIT 1;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 10117,
+  "output_tokens": 641,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 18.098483299836516,
+  "tool_time_s": 0.07044690009206533,
+  "wall_time_s": 18.171370799653232,
+  "rate_limit_wait_s": 394.4940023999661,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.006104700267314911,
+   "output_chars": 887,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "users"
+   },
+   "latency_s": 0.011411000043153763,
+   "output_chars": 1929,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id\nFROM users\nWHERE DisplayName = 'Michael'\nORDER BY CreationDate DESC, Id ASC\nLIMIT 1;"
+   },
+   "latency_s": 0.02057120017707348,
+   "output_chars": 38,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, CreationDate FROM users WHERE DisplayName = 'Michael' ORDER BY CreationDate DESC, Id ASC LIMIT 5;"
+   },
+   "latency_s": 0.03235999960452318,
+   "output_chars": 220,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f1ff3ca7-040d-46b7-a3fa-d937863fb620",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f1ff3ca7-040d-46b7-a3fa-d937863fb620",
+     "content": "8 tables in database codebase_community:\n- badges (79,851 rows, 4 columns): Id, UserId, Name, Date\n- comments (174,285 rows, 7 columns): Id, PostId, Score, Text, CreationDate, UserId, UserDisplayName\n- postHistory (303,155 rows, 9 columns): Id, PostHistoryTypeId, PostId, RevisionGUID, CreationDate, UserId, Text, Comment, UserDisplayName\n- postLinks (11,102 rows, 5 columns): Id, CreationDate, PostId, RelatedPostId, LinkTypeId\n- posts (91,966 rows, 21 columns): Id, PostTypeId, AcceptedAnswerId, CreaionDate, Score, ViewCount, Body, OwnerUserId, LasActivityDate, Title, \u2026\n- tags (1,032 rows, 5 columns): Id, TagName, Count, ExcerptPostId, WikiPostId\n- users (40,325 rows, 14 columns): Id, Reputation, CreationDate, DisplayName, LastAccessDate, WebsiteUrl, Location, AboutMe, Views, UpVotes, \u2026\n- votes (38,930 rows, 6 columns): Id, PostId, VoteTypeId, CreationDate, UserId, BountyAmount"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ba046b41-2dc8-47c7-bb58-29cc8601c27d",
+     "name": "describe_table",
+     "input": {
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ba046b41-2dc8-47c7-bb58-29cc8601c27d",
+     "content": "Table users: 40,325 rows\nColumns:\n- \"Id\" BIGINT, ~40,193 distinct, range -1 .. 55747 | the user id\n- \"Reputation\" BIGINT, ~972 distinct, range 1 .. 87393 | the user's reputation | values: commonsense evidence: The user with higher reputation has more influence.\n- \"CreationDate\" VARCHAR, ~41,005 distinct, e.g. '2010-07-19 19:09:32.0', '2010-07-19 19:13:09.0', '2011-09-12 00:37:36.0' | Creation Date: the creation date of the user account\n- \"DisplayName\" VARCHAR, ~34,876 distinct, e.g. 'Chris', 'John', 'Alex' | Display Name: the user's display name\n- \"LastAccessDate\" VARCHAR, ~38,423 distinct, e.g. '2014-09-08 15:53:04.0', '2012-11-09 00:37:43.0', '2013-07-24 21:40:07.0' | Last Access Date: the last access date of the user account\n- \"WebsiteUrl\" VARCHAR, 80% null, ~7,916 distinct, e.g. 'http://none', 'http://www.google.com', 'http://None' | Website Url: the website url of the user account\n- \"Location\" VARCHAR, 71% null, ~2,421 distinct, e.g. 'United States', 'London, United Kingdom', 'Germany' | user's location\n- \"AboutMe\" VARCHAR, 77% null, ~9,409 distinct, e.g. '<p></p>', '<p>please delete me</p>', '<p>merge keep</p>' | About Me: the self introduction of the user\n- \"Views\" BIGINT, ~368 distinct, range 0 .. 20932 | the number of views\n- \"UpVotes\" BIGINT, ~325 distinct, range 0 .. 11442 | the number of upvotes\n- \"DownVotes\" BIGINT, ~78 distinct, range 0 .. 1920 | the number of downvotes\n- \"AccountId\" BIGINT, ~40,891 distinct, range -1 .. 5027354 | Account Id: the unique id of the account\n- \"Age\" BIGINT, 79% null, ~70 distinct, range 13 .. 94 | user's age | values: \u0095 teenager: 13-18 \u0095 adult: 19-65 \u0095 elder: > 65\n- \"ProfileImageUrl\" VARCHAR, 59% null, ~12,144 distinct, e.g. 'https://www.gravatar.com/avatar/?s=128&d=identicon&r=PG&f=1', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026' | Profile Image Url: the profile image url"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ca72894f-0032-4764-9e06-8303beec2ee3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id\nFROM users\nWHERE DisplayName = 'Michael'\nORDER BY CreationDate DESC, Id ASC\nLIMIT 1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ca72894f-0032-4764-9e06-8303beec2ee3",
+     "content": "1 row\nColumn types: Id BIGINT\nId\n55649"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fb639547-25a6-4437-90f9-8597e6db4ec2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, CreationDate FROM users WHERE DisplayName = 'Michael' ORDER BY CreationDate DESC, Id ASC LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fb639547-25a6-4437-90f9-8597e6db4ec2",
+     "content": "5 rows\nColumn types: Id BIGINT, CreationDate VARCHAR\nId | CreationDate\n55649 | 2014-09-11 22:59:05.0\n54692 | 2014-08-25 22:57:38.0\n54243 | 2014-08-17 23:40:15.0\n53419 | 2014-08-05 06:25:22.0\n52492 | 2014-07-21 21:24:17.0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-66ead409-55b2-4bfb-8eec-6a55370c5a22",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT Id\nFROM users\nWHERE DisplayName = 'Michael'\nORDER BY CreationDate DESC, Id ASC\nLIMIT 1;"
+     }
+    }
+   ]
+  }
+ ]
+}

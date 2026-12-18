@@ -1,0 +1,189 @@
+{
+ "prompt": "Database: california_schools\nQuestion: Among schools with a school-level SAT excellence rate above 0.3, what is the highest ages-5-17 free-meal eligibility rate?\nHint: SAT excellence rate is the share of test takers scoring at least 1500.",
+ "gold_sql": "SELECT MAX(1.0 * f.`Free Meal Count (Ages 5-17)` / f.`Enrollment (Ages 5-17)`) FROM frpm AS f JOIN satscores AS s ON s.cds = f.CDSCode WHERE s.rtype = 'S' AND s.NumTstTakr > 0 AND f.`Enrollment (Ages 5-17)` > 0 AND 1.0 * s.NumGE1500 / s.NumTstTakr > 0.3",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT MAX(frpm.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_rate\nFROM satscores s\nJOIN frpm ON frpm.CDSCode = s.cds\nWHERE s.rtype = 'S'\n  AND s.NumTstTakr > 0\n  AND s.NumGE1500 IS NOT NULL\n  AND (s.NumGE1500::DOUBLE / s.NumTstTakr) > 0.3",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 9249,
+  "output_tokens": 1407,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 23.40100680012256,
+  "tool_time_s": 0.12209649942815304,
+  "wall_time_s": 23.52428920008242,
+  "rate_limit_wait_s": 28.68315269984305,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.008632400073111057,
+   "output_chars": 474,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "satscores"
+   },
+   "latency_s": 0.016656099818646908,
+   "output_chars": 1750,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "frpm"
+   },
+   "latency_s": 0.010524899698793888,
+   "output_chars": 3492,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(frpm.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_rate\nFROM satscores s\nJOIN frpm ON frpm.CDSCode = s.cds\nWHERE s.rtype = 'S'\n  AND s.NumTstTakr > 0\n  AND s.NumGE1500 IS NOT NULL\n  AND (s.NumGE1500::DOUBLE / s.NumTstTakr) > 0.3"
+   },
+   "latency_s": 0.08628309983760118,
+   "output_chars": 31,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-41ec990b-b9e0-4ea2-908a-9742657dfcf5",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-41ec990b-b9e0-4ea2-908a-9742657dfcf5",
+     "content": "3 tables in database california_schools:\n- frpm (9,986 rows, 29 columns): CDSCode, Academic Year, County Code, District Code, School Code, County Name, District Name, School Name, District Type, School Type, \u2026\n- satscores (2,269 rows, 11 columns): cds, rtype, sname, dname, cname, enroll12, NumTstTakr, AvgScrRead, AvgScrMath, AvgScrWrite, \u2026\n- schools (17,686 rows, 49 columns): CDSCode, NCESDist, NCESSchool, StatusType, County, District, School, Street, StreetAbr, City, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dac0fa2e-4e9e-4053-8e7f-a9c67d887c90",
+     "name": "describe_table",
+     "input": {
+      "table": "satscores"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dc0adf92-de66-4ff4-bc57-39fee95e4228",
+     "name": "describe_table",
+     "input": {
+      "table": "frpm"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dac0fa2e-4e9e-4053-8e7f-a9c67d887c90",
+     "content": "Table satscores: 2,269 rows\nForeign keys: cds -> schools.CDSCode\nColumns:\n- \"cds\" VARCHAR, ~2,275 distinct, e.g. '01100170000000', '01100170109835', '01100170112607' | California Department Schools\n- \"rtype\" VARCHAR, ~2 distinct, e.g. 'S', 'D' | rtype | values: unuseful\n- \"sname\" VARCHAR, 23% null, ~1,615 distinct, e.g. 'Middle College High', 'Foothill High', 'Independence High' | school name: school name\n- \"dname\" VARCHAR, ~516 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | district name: district segment\n- \"cname\" VARCHAR, ~58 distinct, e.g. 'Los Angeles', 'San Diego', 'San Bernardino' | county name: county name\n- \"enroll12\" BIGINT, ~815 distinct, range 0 .. 43324 | enrollment (1st-12nd grade): enrollment (1st-12nd grade)\n- \"NumTstTakr\" BIGINT, ~541 distinct, range 0 .. 24305 | Number of Test Takers: Number of Test Takers in this school | values: number of test takers in each school\n- \"AvgScrRead\" BIGINT, 26% null, ~267 distinct, range 308 .. 653 | average scores in Reading: average scores in Reading | values: average scores in Reading\n- \"AvgScrMath\" BIGINT, 26% null, ~301 distinct, range 289 .. 699 | average scores in Math: average scores in Math | values: average scores in Math\n- \"AvgScrWrite\" BIGINT, 26% null, ~266 distinct, range 312 .. 671 | average scores in writing: average scores in writing | values: average scores in writing\n- \"NumGE1500\" BIGINT, 26% null, ~368 distinct, range 0 .. 5837 | Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 | values: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 commonsense evidence: Excellence Rate = NumGE1500 / NumTstTakr"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dc0adf92-de66-4ff4-bc57-39fee95e4228",
+     "content": "Table frpm: 9,986 rows\nForeign keys: CDSCode -> schools.CDSCode\nColumns:\n- \"CDSCode\" VARCHAR, ~9,522 distinct, e.g. '01100170109835', '01100170112607', '01100170118489' | CDSCode\n- \"Academic Year\" VARCHAR, ~1 distinct, e.g. '2014-2015' | Academic Year\n- \"County Code\" VARCHAR, ~60 distinct, e.g. '19', '37', '30' | County Code\n- \"District Code\" BIGINT, ~1,040 distinct, range 10017 .. 76901 | District Code\n- \"School Code\" VARCHAR, ~9,630 distinct, e.g. '0000000', '0100016', '0100024' | School Code\n- \"County Name\" VARCHAR, ~59 distinct, e.g. 'Los Angeles', 'San Diego', 'Orange' | County Code\n- \"District Name\" VARCHAR, ~1,008 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | District Name\n- \"School Name\" VARCHAR, ~8,393 distinct, e.g. 'District Office', 'Lincoln Elementary', 'Washington Elementary' | School Name\n- \"District Type\" VARCHAR, ~8 distinct, e.g. 'Unified School District', 'Elementary School District', 'High School District' | District Type\n- \"School Type\" VARCHAR, 0% null, ~17 distinct, e.g. 'Elementary Schools (Public)', 'High Schools (Public)', 'Intermediate/Middle Schools (Public)' | School Type\n- \"Educational Option Type\" VARCHAR, 0% null, ~12 distinct, e.g. 'Traditional', 'Continuation School', 'Alternative School of Choice' | Educational Option Type\n- \"NSLP Provision Status\" VARCHAR, 82% null, ~7 distinct, e.g. 'Provision 2', 'Breakfast Provision 2', 'CEP' | NSLP Provision Status\n- \"Charter School (Y/N)\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | Charter School (Y/N) | values: 0: N; 1: Y\n- \"Charter School Number\" VARCHAR, 88% null, ~1,119 distinct, e.g. '00D2', '0756', '00D1' | Charter School Number\n- \"Charter Funding Type\" VARCHAR, 88% null, ~3 distinct, e.g. 'Directly funded', 'Locally funded', 'Not in CS funding model' | Charter Funding Type\n- \"IRC\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | values: Not useful\n- \"Low Grade\" VARCHAR, ~14 distinct, e.g. 'K', '9', '6' | Low Grade\n- \"High Grade\" VARCHAR, ~16 distinct, e.g. '12', '5', '8' | High Grade\n- \"Enrollment (K-12)\" DOUBLE, ~1,859 distinct, range 1.0 .. 5333.0 | Enrollment (K-12) | values: commonsense evidence: K-12: 1st grade - 12nd grade\n- \"Free Meal Count (K-12)\" DOUBLE, 1% null, ~1,187 distinct, range 1.0 .. 3927.0 | Free Meal Count (K-12) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (K-12)\" DOUBLE, 1% null, ~8,994 distinct, range 0.00176056338028169 .. 1.0\n- \"FRPM Count (K-12)\" DOUBLE, 0% null, ~1,305 distinct, range 1.0 .. 4419.0 | Free or Reduced Price Meal Count (K-12) | values: commonsense evidence: eligible FRPM rate = FRPM / Enrollment\n- \"Percent (%) Eligible FRPM (K-12)\" DOUBLE, 0% null, ~8,330 distinct, range 0.00220507166482911 .. 1.0\n- \"Enrollment (Ages 5-17)\" DOUBLE, 0% null, ~1,819 distinct, range 1.0 .. 5271.0 | Enrollment (Ages 5-17)\n- \"Free Meal Count (Ages 5-17)\" DOUBLE, 1% null, ~1,180 distinct, range 1.0 .. 3864.0 | Free Meal Count (Ages 5-17) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (Ages 5-17)\" DOUBLE, 1% null, ~8,927 distinct, range 0.00179856115107914 .. 1.0\n- \"FRPM Count (Ages 5-17)\" DOUBLE, 1% null, ~1,282 distinct, range 1.0 .. 4347.0\n- \"Percent (%) Eligible FRPM (Ages 5-17)\" DOUBLE, 1% null, ~8,694 distinct, range 0.00220507166482911 .. 1.0\n- \"2013-14 CALPADS Fall 1 Certification Status\" BIGINT, ~1 distinct, range 1 .. 1 | 2013-14 CALPADS Fall 1 Certification Status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a0c4777e-6343-4da2-8365-baf3b0473191",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(frpm.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_rate\nFROM satscores s\nJOIN frpm ON frpm.CDSCode = s.cds\nWHERE s.rtype = 'S'\n  AND s.NumTstTakr > 0\n  AND s.NumGE1500 IS NOT NULL\n  AND (s.NumGE1500::DOUBLE / s.NumTstTakr) > 0.3"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a0c4777e-6343-4da2-8365-baf3b0473191",
+     "content": "1 row\nhighest_rate\n0.9049079755"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query joins `satscores` (school-level SAT records, `rtype = 'S'`) with `frpm` on CDSCode, computes the SAT excellence rate as `NumGE1500 / NumTstTakr`, filters for rates above 0.3, and takes the maximum of the ages-5-17 free-meal eligibility rate (`Percent (%) Eligible Free (Ages 5-17)`).\n\nResult: 0.9049079755\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cc318f6c-52ba-4eee-8f7b-7cecaaa67c49",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT MAX(frpm.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_rate\nFROM satscores s\nJOIN frpm ON frpm.CDSCode = s.cds\nWHERE s.rtype = 'S'\n  AND s.NumTstTakr > 0\n  AND s.NumGE1500 IS NOT NULL\n  AND (s.NumGE1500::DOUBLE / s.NumTstTakr) > 0.3"
+     }
+    }
+   ]
+  }
+ ]
+}

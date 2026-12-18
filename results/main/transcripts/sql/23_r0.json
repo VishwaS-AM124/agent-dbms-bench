@@ -1,0 +1,646 @@
+{
+ "prompt": "Database: california_schools\nQuestion: I'm looking at the schools that the State Board of Education directly runs or charters. Which individual school among them had the most students score at least 1500 on the SAT? Please give me that school's name and its administrator's email address. If two schools tie on that count, list both.\nHint: Schools run or chartered by the State Board of Education are identified by their district ownership type.",
+ "gold_sql": "SELECT T2.School, T2.AdmEmail1 FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.DOCType = 'State Board of Education' AND T1.rtype = 'S' AND T1.NumGE1500 = (SELECT MAX(T3.NumGE1500) FROM satscores AS T3 INNER JOIN schools AS T4 ON T3.cds = T4.CDSCode WHERE T4.DOCType = 'State Board of Education' AND T3.rtype = 'S')",
+ "result": {
+  "correct": false,
+  "outcome": "final_sql_error:ParserException",
+  "error": "Parser Error: syntax error at or near \"QUALIFY\"\n\nLINE 7: QUALIFY sc.NumGE1500 = (\n        ^^^^^^^"
+ },
+ "summary": {
+  "submitted_sql": "SELECT s.School AS school_name, s.AdmEmail1 AS administrator_email\nFROM schools s\nJOIN satscores sc ON s.CDSCode = sc.cds\nWHERE s.DOCType = 'State Board of Education'\n  AND s.School IS NOT NULL\nORDER BY sc.NumGE1500 DESC NULLS LAST, s.School\nQUALIFY sc.NumGE1500 = (\n    SELECT MAX(sc2.NumGE1500)\n    FROM schools s2\n    JOIN satscores sc2 ON s2.CDSCode = sc2.cds\n    WHERE s2.DOCType = 'State Board of Education'\n      AND s2.School IS NOT NULL\n);",
+  "stop": "submitted",
+  "turns": 15,
+  "input_tokens": 33411,
+  "output_tokens": 2140,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 21680,
+  "llm_time_s": 53.026316203176975,
+  "tool_time_s": 0.29978279769420624,
+  "wall_time_s": 53.33234569989145,
+  "rate_limit_wait_s": 927.3455026997253,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 17,
+  "n_sql_errors": 3,
+  "tool_counts": {
+   "run_sql": 17
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.008488599210977554,
+   "output_chars": 34,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.015570099465548992,
+   "output_chars": 984,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE satscores;"
+   },
+   "latency_s": 0.009343599900603294,
+   "output_chars": 557,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.0076791997998952866,
+   "output_chars": 1118,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, column_type FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.005551200360059738,
+   "output_chars": 308,
+   "is_error": true
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.014016400091350079,
+   "output_chars": 411,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.024821500293910503,
+   "output_chars": 199,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.016428100876510143,
+   "output_chars": 199,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT list(column_name) FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.008194699883460999,
+   "output_chars": 431,
+   "is_error": true
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ANY_VALUE(column_name);"
+   },
+   "latency_s": 0.00700599979609251,
+   "output_chars": 347,
+   "is_error": true
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM schools LIMIT 5;"
+   },
+   "latency_s": 0.030430499464273453,
+   "output_chars": 3660,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM satscores LIMIT 5;"
+   },
+   "latency_s": 0.005698800086975098,
+   "output_chars": 725,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DOCType, COUNT(*) FROM schools GROUP BY DOCType ORDER BY 2 DESC;"
+   },
+   "latency_s": 0.020336899906396866,
+   "output_chars": 416,
+   "is_error": false
+  },
+  {
+   "turn": 11,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' ORDER BY sc.NumGE1500 DESC NULLS LAST LIMIT 15;"
+   },
+   "latency_s": 0.02509469911456108,
+   "output_chars": 410,
+   "is_error": false
+  },
+  {
+   "turn": 12,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' ORDER BY sc.NumGE1500 DESC NULLS LAST;"
+   },
+   "latency_s": 0.024718199856579304,
+   "output_chars": 410,
+   "is_error": false
+  },
+  {
+   "turn": 13,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM schools WHERE DOCType = 'State Board of Education';"
+   },
+   "latency_s": 0.046111700125038624,
+   "output_chars": 11833,
+   "is_error": false
+  },
+  {
+   "turn": 14,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' AND s.School IS NOT NULL ORDER BY sc.NumGE1500 DESC NULLS LAST;"
+   },
+   "latency_s": 0.030292599461972713,
+   "output_chars": 273,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1233e716-fbe1-4767-80f1-4226b903bce8",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1233e716-fbe1-4767-80f1-4226b903bce8",
+     "content": "3 rows\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d9fb058a-9984-47c9-906c-fbe5cbb9f30e",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-acc9ac45-cc51-40b5-8fcc-ca9d53bc9ee6",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE satscores;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-600bf95d-a3c3-4563-9e29-0e2524b35ee7",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d9fb058a-9984-47c9-906c-fbe5cbb9f30e",
+     "content": "49 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-acc9ac45-cc51-40b5-8fcc-ca9d53bc9ee6",
+     "content": "11 rows\ncolumn_name | column_type | null | key | default | extra\ncds | VARCHAR | YES | NULL | NULL | NULL\nrtype | VARCHAR | YES | NULL | NULL | NULL\nsname | VARCHAR | YES | NULL | NULL | NULL\ndname | VARCHAR | YES | NULL | NULL | NULL\ncname | VARCHAR | YES | NULL | NULL | NULL\nenroll12 | BIGINT | YES | NULL | NULL | NULL\nNumTstTakr | BIGINT | YES | NULL | NULL | NULL\nAvgScrRead | BIGINT | YES | NULL | NULL | NULL\nAvgScrMath | BIGINT | YES | NULL | NULL | NULL\nAvgScrWrite | BIGINT | YES | NULL | NULL | NULL\nNumGE1500 | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-600bf95d-a3c3-4563-9e29-0e2524b35ee7",
+     "content": "29 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-aa24306d-f186-4cb7-8d13-37f53d01e409",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, column_type FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-aa24306d-f186-4cb7-8d13-37f53d01e409",
+     "content": "Error: Binder Error: Referenced column \"column_type\" not found in FROM clause!\nCandidate bindings: \"column_name\", \"column_default\", \"data_type\", \"collation_name\", \"scope_name\"\n\nLINE 1: SELECT column_name, column_type FROM information_schema.columns WHERE table_name...\n                            ^^^^^^^^^^^",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3d2ed0a4-bb5c-4d76-82b0-2379d004153c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3d2ed0a4-bb5c-4d76-82b0-2379d004153c",
+     "content": "49 rows (showing first 20)\ncolumn_name | data_type\nCDSCode | VARCHAR\nNCESDist | VARCHAR\nNCESSchool | VARCHAR\nStatusType | VARCHAR\nCounty | VARCHAR\nDistrict | VARCHAR\nSchool | VARCHAR\nStreet | VARCHAR\nStreetAbr | VARCHAR\nCity | VARCHAR\nZip | VARCHAR\nState | VARCHAR\nMailStreet | VARCHAR\nMailStrAbr | VARCHAR\nMailCity | VARCHAR\nMailZip | VARCHAR\nMailState | VARCHAR\nPhone | VARCHAR\nExt | VARCHAR\nWebsite | VARCHAR"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b9b06421-0fed-4cda-bdf1-36b5d677b93f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b9b06421-0fed-4cda-bdf1-36b5d677b93f",
+     "content": "49 rows (showing first 20)\ncolumn_name\nCDSCode\nNCESDist\nNCESSchool\nStatusType\nCounty\nDistrict\nSchool\nStreet\nStreetAbr\nCity\nZip\nState\nMailStreet\nMailStrAbr\nMailCity\nMailZip\nMailState\nPhone\nExt\nWebsite"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e5998c96-9960-42fe-9cc2-00028cad33d5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e5998c96-9960-42fe-9cc2-00028cad33d5",
+     "content": "49 rows (showing first 20)\ncolumn_name\nCDSCode\nNCESDist\nNCESSchool\nStatusType\nCounty\nDistrict\nSchool\nStreet\nStreetAbr\nCity\nZip\nState\nMailStreet\nMailStrAbr\nMailCity\nMailZip\nMailState\nPhone\nExt\nWebsite"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-60f9344f-f67d-4b54-9e4d-62054bbce4bf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT list(column_name) FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-60f9344f-f67d-4b54-9e4d-62054bbce4bf",
+     "content": "Error: Binder Error: column \"ordinal_position\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"ordinal_position\") if the exact value of \"ordinal_position\" is not important.\n\nLINE 1: ...rmation_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;\n                                                                      ^^^^^^^^^^^^^^^^",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2b52707b-8574-4204-9ed1-85521c535406",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ANY_VALUE(column_name);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-2b52707b-8574-4204-9ed1-85521c535406",
+     "content": "Error: Binder Error: column \"column_name\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"column_name\") if the exact value of \"column_name\" is not important.\n\nLINE 1: SELECT column_name FROM information_schema.columns WHERE table_name...\n               ^^^^^^^^^^^",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c8c7ff10-9910-425d-ba95-f92443cec3f2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM schools LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-49cb9e0c-77f2-451f-b8be-5192014b5336",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM satscores LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c8c7ff10-9910-425d-ba95-f92443cec3f2",
+     "content": "5 rows\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01100170000000 | 0691051 | NULL | Active | Alameda | Alameda County Office of Education | NULL | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | (510) 887-0152 | NULL | www.acoe.org | NULL | NULL | NULL | NULL | NULL | 00 | County Office of Education (COE) | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.658212 | -122.09713 | L Karen | Monroe | lkmonroe@acoe.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-23\n01100170109835 | 0691051 | 10546 | Closed | Alameda | Alameda County Office of Education | FAME Public Charter | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | NULL | NULL | NULL | 2005-08-29 | 2015-07-31 | 1 | 0728 | Directly funded | 00 | County Office of Education (COE) | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | K-12 | K-12 | P | 0 | 37.521436 | -121.99391 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-01\n01100170112607 | 0691051 | 10947 | Active | Alameda | Alameda County Office of Education | Envision Academy for Arts & Technology | 1515 Webster Street | 1515 Webster St. | Oakland | 94612-3355 | CA | 1515 Webster Street | 1515 Webster St. | Oakland | 94612 | CA | (510) 596-8901 | NULL | www.envisionacademy.org/ | 2006-08-28 | NULL | 1 | 0811 | Directly funded | 00 | County Office of Education (COE) | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.80452 | -122.26815 | Laura | Robell | laura@envisionacademy.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-18\n01100170118489 | 0691051 | 12283 | Closed | Alameda | Alameda County Office of Education | Aspire California College Preparatory Academy | 2125 Jefferson Avenue | 2125 Jefferson Ave. | Berkeley | 94703-1414 | CA | 1001 22nd Avenue, Suite 100 | 1001 22nd Ave., Ste. 100 | Oakland | 94606 | CA | NULL | NULL | www.aspirepublicschools.org | 2008-08-21 | 2015-06-30 | 1 | 1049 | Directly funded | 00 | County Office of Education (COE) | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.868991 | -122.27844 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-07-01\n01100170123968 | 0691051 | 12844 | Active | Alameda | Alameda County Office of Education | Community School for Creative Education | 2111 International Boulevard | 2111 International Blvd. | Oakland | 94606-4903 | CA | 2111 International Boulevard | 2111 International Blvd. | Oakland | 94606-4903 | CA | (510) 686-4131 | NULL | www.communityschoolforcreativeeducation.org | 2011-08-22 | NULL | 1 | 1284 | Directly funded | 00 | County Office of Education (COE) | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-7 | N | 0 | 37.784648 | -122.23863 | Clifford | Thompson | cliffordt@communityschoolforcreativeeducation.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-18"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-49cb9e0c-77f2-451f-b8be-5192014b5336",
+     "content": "5 rows\ncds | rtype | sname | dname | cname | enroll12 | NumTstTakr | AvgScrRead | AvgScrMath | AvgScrWrite | NumGE1500\n01100170000000 | D | NULL | Alameda County Office of Education | Alameda | 398 | 88 | 418 | 418 | 417 | 14\n01100170109835 | S | FAME Public Charter | Alameda County Office of Education | Alameda | 62 | 17 | 503 | 546 | 505 | 9\n01100170112607 | S | Envision Academy for Arts & Technology | Alameda County Office of Education | Alameda | 75 | 71 | 397 | 387 | 395 | 5\n01100170118489 | S | Aspire California College Preparatory Academy | Alameda County Office of Education | Alameda | 61 | 0 | NULL | NULL | NULL | NULL\n01611190000000 | D | NULL | Alameda Unified | Alameda | 922 | 544 | 521 | 546 | 519 | 333"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f23d7452-2678-4f37-97e3-8b80d7267ac9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DOCType, COUNT(*) FROM schools GROUP BY DOCType ORDER BY 2 DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f23d7452-2678-4f37-97e3-8b80d7267ac9",
+     "content": "12 rows\nDOCType | count_star()\nUnified School District | 10190\nElementary School District | 4378\nCounty Office of Education (COE) | 1703\nHigh School District | 1079\nRegional Occupation Center/Program (ROC/P) | 156\nState Board of Education | 69\nNon-School Locations | 49\nCommunity College District | 33\nStatewide Benefit Charter | 11\nAdministration Only | 10\nState Special Schools | 6\nJoint Powers Authority (JPA) | 2"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8cc0c353-5e8e-4db0-b9e7-b2aa6f49047d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' ORDER BY sc.NumGE1500 DESC NULLS LAST LIMIT 15;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 11,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8cc0c353-5e8e-4db0-b9e7-b2aa6f49047d",
+     "content": "9 rows\nSchool | AdmEmail1 | NumGE1500\nNULL | NULL | 45\nNULL | lberger@thesae.k12.ca.us | 10\nSchool of Arts and Enterprise | gnesbitt@thesae.k12.ca.us | 10\nNULL | NULL | 8\nSan Francisco Flex Academy | NULL | 8\nNULL | pauladeg@yahoo.com | 0\nLifeline Education Charter | pauladeg@yahoo.com | 0\nNULL | sembrador@dignidad.org | NULL\nAnahuacalmecac International University Preparatory of North America | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 12,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-96412ce1-82a8-464c-b259-0dc9e2be583a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' ORDER BY sc.NumGE1500 DESC NULLS LAST;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 12,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-96412ce1-82a8-464c-b259-0dc9e2be583a",
+     "content": "9 rows\nSchool | AdmEmail1 | NumGE1500\nNULL | NULL | 45\nNULL | lberger@thesae.k12.ca.us | 10\nSchool of Arts and Enterprise | gnesbitt@thesae.k12.ca.us | 10\nNULL | NULL | 8\nSan Francisco Flex Academy | NULL | 8\nNULL | pauladeg@yahoo.com | 0\nLifeline Education Charter | pauladeg@yahoo.com | 0\nNULL | sembrador@dignidad.org | NULL\nAnahuacalmecac International University Preparatory of North America | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 13,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b77edebc-7290-4bee-9d83-0eefe77d4d36",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM schools WHERE DOCType = 'State Board of Education';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 13,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b77edebc-7290-4bee-9d83-0eefe77d4d36",
+     "content": "69 rows (showing first 20)\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01757050000000 | NULL | NULL | Closed | Alameda | SBE - KIPP Summit Academy | NULL | 2005 Via Barret Street | 2005 Via Barret St. | San Lorenzo | 94580 | CA | 2005 Via Barret Street | 2005 Via Barret St. | San Lorenzo | 94580 | CA | NULL | NULL | www.kippsummit.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2010-04-30\n01763720000000 | 0600151 | NULL | Closed | Alameda | SBE - Livermore Valley Charter | NULL | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551 | CA | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551 | CA | NULL | NULL | www.lvcs.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.691041 | -121.77055 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-18\n01763800000000 | 0600152 | NULL | Closed | Alameda | SBE - Leadership Public Schools - Hayward | NULL | 28000 Calaroga Avenue | 28000 Calaroga Ave. | Hayward | 94545 | CA | 28000 Calaroga Avenue | 28000 Calaroga Ave. | Hayward | 94545 | CA | NULL | NULL | www.leadps.org/hayward.html | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2010-04-30\n01766530000000 | 0601344 | NULL | Closed | Alameda | SBE - Livermore Valley Charter Preparatory High | NULL | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551-1756 | CA | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551-1756 | CA | NULL | NULL | www.tvlcboard.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.691041 | -121.77055 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2016-01-14\n07768100000000 | 0601419 | NULL | Closed | Contra Costa | SBE - Synergy | NULL | 355 East Leland Road | 355 East Leland Rd. | Pittsburg | 94565-4911 | CA | 355 East Leland Road | 355 East Leland Rd. | Pittsburg | 94565-4911 | CA | NULL | NULL | www.synergycharter.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 38.011099 | -121.88682 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2016-01-22\n07768100125815 | 0601419 | 13136 | Closed | Contra Costa | SBE - Synergy | Synergy Education Project | 355 East Leland Road | 355 East Leland Rd. | Pittsburg | 94565-4911 | CA | 355 East Leland Road | 355 East Leland Rd. | Pittsburg | 94565-4911 | CA | NULL | NULL | www.sepschool.net | 2012-08-06 | 2016-01-22 | 1 | 1372 | Directly funded | 02 | State Board of Education | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | 6-12 | 6-11 | N | 0 | 38.011099 | -121.88682 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2016-01-22\n07770240000000 | NULL | NULL | Pending | Contra Costa | SBE - Rocketship Futuro Academy | NULL | 5120 Myrtle Drive | 5120 Myrtle Dr. | Concord | 94521-1522 | CA | 350 Twin Dolphin Drive, Suite 109 | 350 Twin Dolphin Dr., Ste. 109 | Redwood City | 94065 | CA | (301) 789-5469 | NULL | www.rsed.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.965658 | -121.96106 | Jason | Colon | jcolon@rsed.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-06-20\n07770240134072 | NULL | NULL | Pending | Contra Costa | SBE - Rocketship Futuro Academy | Rocketship Futuro Academy | 5120 Myrtle Drive | 5120 Myrtle Dr. | Concord | 94521-1522 | CA | 350 Twin Dolphin Drive, Suite 109 | 350 Twin Dolphin Dr., Ste. 109 | Redwood City | 94065 | CA | (301) 789-5469 | NULL | www.rsed.org | 2016-08-15 | NULL | 1 | 1805 | Directly funded | 02 | State Board of Education | 61 | Elemen Schools In 1 School Dist. (Public) | TRAD | Traditional | ELEM | Elementary | K-5 | NULL | N | 0 | 37.965658 | -121.96106 | Jason | Colon | jcolon@rsed.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-06-20\n15756300000000 | 0600071 | NULL | Active | Kern | SBE - Ridgecrest Charter | NULL | 325 South Downs | 325 South Downs | Ridgecrest | 93555-4531 | CA | 325 South Downs | 325 South Downs | Ridgecrest | 93555-4531 | CA | (760) 375-1010 | NULL | www.ridgecrestcharterschool.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 35.6179 | -117.68933 | Tina | Ellingsworth | tina.ellingsworth@rcharter.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-03-25\n15756301530500 | 0600071 | 08706 | Active | Kern | SBE - Ridgecrest Charter | Ridgecrest Charter | 325 South Downs Street | 325 South Downs St. | Ridgecrest | 93555-4531 | CA | 325 South Downs Street | 325 South Downs St. | Ridgecrest | 93555-4531 | CA | (760) 375-1010 | NULL | www.ridgecrestcharterschool.org | 2001-09-04 | NULL | 1 | 0350 | Directly funded | 02 | State Board of Education | 61 | Elemen Schools In 1 School Dist. (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-8 | N | 0 | 35.617751 | -117.68784 | Miriam | Hogg | miriam.hogg@rcharter.org | Steve | Martinez | steve.martinez@rcharter.org | NULL | NULL | NULL | 2016-08-02\n18767290000000 | 0601408 | NULL | Closed | Lassen | SBE - Long Valley Charter | NULL | 436-965 Susan Drive | 436-965 Susan Dr. | Doyle | 96109-0007 | CA | PO Box 7 | PO Box 7 | Doyle | 96109-0007 | CA | NULL | NULL | www.longvalleycs.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 40.04568 | -120.12343 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-02\n19756630000000 | 0600134 | NULL | Active | Los Angeles | SBE - New West Charter | NULL | 11625 West Pico Boulevard | 11625 West Pico Blvd. | West Los Angeles | 90064-2908 | CA | 11625 West Pico Boulevard | 11625 West Pico Blvd. | West Los Angeles | 90064-2908 | CA | (310) 943-5444 | NULL | www.newwestcharter.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 34.03224 | -118.44443 | Sharon | Weir | sweir@newwestcharter.org | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-02\n19756636120158 | 0600134 | 11208 | Active | Los Angeles | SBE - New West Charter | New West Charter | 1905 Armacost Avenue | 1905 Armacost Ave. | Los Angeles | 90025-5210 | CA | 1905 Armacost Avenue | 1905 Armacost Ave. | Los Angeles | 90025-5210 | CA | (310) 943-5444 | NULL | www.newwestcharter.org | 2002-09-02 | NULL | 1 | 0431 | Directly funded | 02 | State Board of Education | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | 6-12 | 6-12 | N | 0 | 34.035653 | -118.45535 | Sharon | Weir | sweir@newwestcharter.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-12-21\n19756710000000 | 0600115 | NULL | Closed | Los Angeles | SBE -  Animo Inglewood Charter | NULL | 3425 West Manchester Boulevard | 3425 West Manchester Blvd. | Inglewood | 90305 | CA | 3425 West Manchester Boulevard | 3425 West Manchester Blvd. | Inglewood | 90305 | CA | NULL | NULL | www.greendot.org/inglewood | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 33.960029 | -118.33138 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-02\n19756970000000 | 0600136 | NULL | Active | Los Angeles | SBE - The School of Arts and Enterprise | NULL | 295 North Garey Avenue | 295 North Garey Ave. | Pomona | 91767-5429 | CA | 295 North Garey Avenue | 295 North Garey Ave. | Pomona | 91767 | CA | (909) 622-0699 | NULL | www.thesae.k12.ca.us/main/welcome.shtml | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 34.060297 | -117.75028 | Lucille | Berger | lberger@thesae.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-03-25\n19756971996693 | 0600136 | 11207 | Active | Los Angeles | SBE - The School of Arts and Enterprise | School of Arts and Enterprise | 295 North Garey Avenue | 295 North Garey Ave. | Pomona | 91767-5429 | CA | 295 North Garey Avenue | 295 North Garey Ave. | Pomona | 91767 | CA | (909) 622-0699 | NULL | www.thesae.k12.ca.us/ | 2003-09-02 | NULL | 1 | 0505 | Directly funded | 02 | State Board of Education | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | 6-12 | 6-12 | N | 0 | 34.060297 | -117.75028 | Germaine | Nesbitt | gnesbitt@thesae.k12.ca.us | Lucille | Berger | lberger@thesae.k12.ca.us | NULL | NULL | NULL | 2015-09-16\n19763310000000 | 0600154 | NULL | Closed | Los Angeles | SBE - Academy of Culture and Technology (ACT) | NULL | 1041 South White Avenue | 1041 South White Ave. | Pomona | 91766 | CA | 1041 South White Avenue | 1041 South White Ave. | Pomona | 91766 | CA | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2010-04-30\n19763310107235 | 0600154 | 10948 | Closed | Los Angeles | SBE - Academy of Culture and Technology (ACT) | Academy of Culture and Technology | 1041 South White Avenue | 1041 South White Ave. | Pomona | 91766 | CA | 1041 South White Avenue | 1041 South White Ave. | Pomona | 91766 | CA | NULL | NULL | NULL | 2005-09-20 | 2006-07-12 | 1 | 0608 | Directly funded | 02 | State Board of Education | 65 | K-12 Schools (Public) | NULL | NULL | INTMIDJR | Intermediate/Middle/Junior High | 6-12 | 6-9 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2009-01-30\n19764970000000 | 0601323 | NULL | Active | Los Angeles | SBE - Lifeline Education Charter | NULL | 225 South Santa Fe Avenue | 225 South Santa Fe Ave. | Compton | 90221-3240 | CA | 225 South Santa Fe Avenue | 225 South Santa Fe Ave. | Compton | 90221-3240 | CA | (310) 605-2510 | NULL | www.lifelinecharter.com | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 33.894634 | -118.21607 | Paula | DeGroat | pauladeg@yahoo.com | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-03\n19764970115725 | 0601323 | 12119 | Active | Los Angeles | SBE - Lifeline Education Charter | Lifeline Education Charter | 225 South Santa Fe Avenue | 225 South Santa Fe Ave. | Compton | 90221-3240 | CA | 225 South Santa Fe Avenue | 225 South Santa Fe Ave. | Compton | 90221-3240 | CA | (310) 605-2510 | NULL | www.lifelinecharterschool.com | 2007-09-27 | NULL | 1 | 0963 | Directly funded | 02 | State Board of Education | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | K-12 | K-12 | N | 0 | 33.894634 | -118.21607 | Paula | DeGroat | pauladeg@yahoo.com | Tinia | Cortez | tiniacortez@ymail.com | NULL | NULL | NULL | 2016-05-20"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 14,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-97cdc190-25d3-4879-9b60-7ad6f630123d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.School, s.AdmEmail1, sc.NumGE1500 FROM schools s JOIN satscores sc ON s.CDSCode = sc.cds WHERE s.DOCType = 'State Board of Education' AND s.School IS NOT NULL ORDER BY sc.NumGE1500 DESC NULLS LAST;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 14,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-97cdc190-25d3-4879-9b60-7ad6f630123d",
+     "content": "4 rows\nSchool | AdmEmail1 | NumGE1500\nSchool of Arts and Enterprise | gnesbitt@thesae.k12.ca.us | 10\nSan Francisco Flex Academy | NULL | 8\nLifeline Education Charter | pauladeg@yahoo.com | 0\nAnahuacalmecac International University Preparatory of North America | NULL | NULL"
+    },
+    {
+     "type": "text",
+     "text": "This is your last turn: call submit_answer now."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 15,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7c22c74c-29fb-46a1-b7a4-f9ccb3b50248",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT s.School AS school_name, s.AdmEmail1 AS administrator_email\nFROM schools s\nJOIN satscores sc ON s.CDSCode = sc.cds\nWHERE s.DOCType = 'State Board of Education'\n  AND s.School IS NOT NULL\nORDER BY sc.NumGE1500 DESC NULLS LAST, s.School\nQUALIFY sc.NumGE1500 = (\n    SELECT MAX(sc2.NumGE1500)\n    FROM schools s2\n    JOIN satscores sc2 ON s2.CDSCode = sc2.cds\n    WHERE s2.DOCType = 'State Board of Education'\n      AND s2.School IS NOT NULL\n);"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,411 @@
+{
+ "prompt": "Database: california_schools\nQuestion: Among California schools whose students have an average SAT Math score above 400, what percentage offer virtual instruction, either exclusively or in part? Please give me a single percentage value rounded to one decimal place.\nHint: In the school directory, the exclusive-virtual category is coded 'F' and the partial-virtual category is coded 'P'.",
+ "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN s.Virtual IN ('F','P') THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM satscores AS sat JOIN schools AS s ON sat.cds = s.CDSCode WHERE sat.rtype = 'S' AND sat.AvgScrMath > 400",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S'\n    AND AvgScrMath > 400\n    AND AvgScrMath IS NOT NULL\n)\nSELECT ROUND(100.0 * COUNT(*) FILTER (WHERE s.\"Virtual\" IN ('F','P')) / COUNT(*), 1) AS percent_virtual\nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds;",
+  "stop": "submitted",
+  "turns": 8,
+  "input_tokens": 14735,
+  "output_tokens": 1831,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 27.34375660121441,
+  "tool_time_s": 0.1762669999152422,
+  "wall_time_s": 27.522934900596738,
+  "rate_limit_wait_s": 68.43166779913008,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 11,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 11
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.021710899658501148,
+   "output_chars": 34,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.009196000173687935,
+   "output_chars": 984,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE satscores;"
+   },
+   "latency_s": 0.005481700412929058,
+   "output_chars": 557,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.005257200449705124,
+   "output_chars": 1118,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name = 'schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.01741589978337288,
+   "output_chars": 199,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM satscores LIMIT 5;"
+   },
+   "latency_s": 0.0068490998819470406,
+   "output_chars": 725,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name = 'schools' AND column_name ILIKE '%virtual%' OR table_name = 'schools' AND column_name ILIKE '%instruction%' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.018326399847865105,
+   "output_chars": 25,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT rtype, COUNT(*) FROM satscores GROUP BY rtype;"
+   },
+   "latency_s": 0.014857999980449677,
+   "output_chars": 44,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Virtual, COUNT(*) FROM schools GROUP BY Virtual ORDER BY Virtual;"
+   },
+   "latency_s": 0.010888299904763699,
+   "output_chars": 66,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S' AND AvgScrMath > 400 AND AvgScrMath IS NOT NULL\n)\nSELECT \n  COUNT(*) AS total_schools,\n  COUNT(*) FILTER (WHERE s.Virtual IN ('F','P')) AS virtual_schools,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE s.Virtual IN ('F','P')) / COUNT(*), 1) AS pct_virtual\nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds;"
+   },
+   "latency_s": 0.040048399940133095,
+   "output_chars": 69,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S' AND AvgScrMath > 400 AND AvgScrMath IS NOT NULL\n)\nSELECT s.Virtual, COUNT(*) \nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds\nGROUP BY s.Virtual ORDER BY s.Virtual;"
+   },
+   "latency_s": 0.026235099881887436,
+   "output_chars": 51,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-70e77174-2823-4c8f-ba8f-1d9d6805da5c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-70e77174-2823-4c8f-ba8f-1d9d6805da5c",
+     "content": "3 rows\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f02d4d5e-830f-48ca-b59a-7c27e41678b9",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7911295e-29c6-4b29-9768-bf109f944d44",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE satscores;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-27127baa-45d3-4bc2-98f9-5905833ac0a2",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f02d4d5e-830f-48ca-b59a-7c27e41678b9",
+     "content": "49 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7911295e-29c6-4b29-9768-bf109f944d44",
+     "content": "11 rows\ncolumn_name | column_type | null | key | default | extra\ncds | VARCHAR | YES | NULL | NULL | NULL\nrtype | VARCHAR | YES | NULL | NULL | NULL\nsname | VARCHAR | YES | NULL | NULL | NULL\ndname | VARCHAR | YES | NULL | NULL | NULL\ncname | VARCHAR | YES | NULL | NULL | NULL\nenroll12 | BIGINT | YES | NULL | NULL | NULL\nNumTstTakr | BIGINT | YES | NULL | NULL | NULL\nAvgScrRead | BIGINT | YES | NULL | NULL | NULL\nAvgScrMath | BIGINT | YES | NULL | NULL | NULL\nAvgScrWrite | BIGINT | YES | NULL | NULL | NULL\nNumGE1500 | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-27127baa-45d3-4bc2-98f9-5905833ac0a2",
+     "content": "29 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-608202d2-f347-4267-9685-b4cbeb102a8c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name = 'schools' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5d0f6299-7960-403d-9f7f-663bf0e6e83d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM satscores LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-608202d2-f347-4267-9685-b4cbeb102a8c",
+     "content": "49 rows (showing first 20)\ncolumn_name\nCDSCode\nNCESDist\nNCESSchool\nStatusType\nCounty\nDistrict\nSchool\nStreet\nStreetAbr\nCity\nZip\nState\nMailStreet\nMailStrAbr\nMailCity\nMailZip\nMailState\nPhone\nExt\nWebsite"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5d0f6299-7960-403d-9f7f-663bf0e6e83d",
+     "content": "5 rows\ncds | rtype | sname | dname | cname | enroll12 | NumTstTakr | AvgScrRead | AvgScrMath | AvgScrWrite | NumGE1500\n01100170000000 | D | NULL | Alameda County Office of Education | Alameda | 398 | 88 | 418 | 418 | 417 | 14\n01100170109835 | S | FAME Public Charter | Alameda County Office of Education | Alameda | 62 | 17 | 503 | 546 | 505 | 9\n01100170112607 | S | Envision Academy for Arts & Technology | Alameda County Office of Education | Alameda | 75 | 71 | 397 | 387 | 395 | 5\n01100170118489 | S | Aspire California College Preparatory Academy | Alameda County Office of Education | Alameda | 61 | 0 | NULL | NULL | NULL | NULL\n01611190000000 | D | NULL | Alameda Unified | Alameda | 922 | 544 | 521 | 546 | 519 | 333"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-42e3ae08-a64b-4c1d-90f2-3705c9e255b7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name = 'schools' AND column_name ILIKE '%virtual%' OR table_name = 'schools' AND column_name ILIKE '%instruction%' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-42e3ae08-a64b-4c1d-90f2-3705c9e255b7",
+     "content": "1 row\ncolumn_name\nVirtual"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-46762b02-dbcd-48aa-a08d-322f855c06cb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT rtype, COUNT(*) FROM satscores GROUP BY rtype;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8861f940-6f0f-4ce5-85f7-2f9965901aab",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Virtual, COUNT(*) FROM schools GROUP BY Virtual ORDER BY Virtual;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-46762b02-dbcd-48aa-a08d-322f855c06cb",
+     "content": "2 rows\nrtype | count_star()\nD | 520\nS | 1749"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8861f940-6f0f-4ce5-85f7-2f9965901aab",
+     "content": "4 rows\nVirtual | count_star()\nF | 69\nN | 9703\nP | 1046\nNULL | 6868"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a23d9a6a-7dac-4813-bbe7-17567d88caf3",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S' AND AvgScrMath > 400 AND AvgScrMath IS NOT NULL\n)\nSELECT \n  COUNT(*) AS total_schools,\n  COUNT(*) FILTER (WHERE s.Virtual IN ('F','P')) AS virtual_schools,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE s.Virtual IN ('F','P')) / COUNT(*), 1) AS pct_virtual\nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a23d9a6a-7dac-4813-bbe7-17567d88caf3",
+     "content": "1 row\ntotal_schools | virtual_schools | pct_virtual\n1126 | 342 | 30.4"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1d6e73c0-daa0-478c-8e14-eb3424ceb7f7",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S' AND AvgScrMath > 400 AND AvgScrMath IS NOT NULL\n)\nSELECT s.Virtual, COUNT(*) \nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds\nGROUP BY s.Virtual ORDER BY s.Virtual;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1d6e73c0-daa0-478c-8e14-eb3424ceb7f7",
+     "content": "3 rows\nVirtual | count_star()\nF | 4\nN | 784\nP | 338"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query shows 1,126 schools with average SAT Math above 400, of which 342 offer virtual instruction (4 exclusively 'F' + 338 partially 'P'), giving 30.4%.\n\n**Final answer:** 30.4%\n\n**SQL:**\n```sql\nWITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S'\n    AND AvgScrMath > 400\n    AND AvgScrMath IS NOT NULL\n)\nSELECT ROUND(100.0 * COUNT(*) FILTER (WHERE s.\"Virtual\" IN ('F','P')) / COUNT(*), 1) AS percent_virtual\nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds;\n```\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-51a51ebd-9b32-464e-abfe-41e149acc5c9",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH sat AS (\n  SELECT cds, AvgScrMath\n  FROM satscores\n  WHERE rtype = 'S'\n    AND AvgScrMath > 400\n    AND AvgScrMath IS NOT NULL\n)\nSELECT ROUND(100.0 * COUNT(*) FILTER (WHERE s.\"Virtual\" IN ('F','P')) / COUNT(*), 1) AS percent_virtual\nFROM sat\nLEFT JOIN schools s ON s.\"CDSCode\" = sat.cds;"
+     }
+    }
+   ]
+  }
+ ]
+}

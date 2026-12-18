@@ -1,0 +1,272 @@
+{
+ "prompt": "Database: formula_1\nQuestion: By what percentage was Paul di Resta's fastest-lap speed in race 853 higher than in race 854? Use the speed in race 854 as the baseline and round to two decimals.",
+ "gold_sql": "SELECT ROUND(100.0 * (MAX(CASE WHEN r.raceId = 853 THEN CAST(r.fastestLapSpeed AS DECIMAL(12,4)) END) - MAX(CASE WHEN r.raceId = 854 THEN CAST(r.fastestLapSpeed AS DECIMAL(12,4)) END)) / NULLIF(MAX(CASE WHEN r.raceId = 854 THEN CAST(r.fastestLapSpeed AS DECIMAL(12,4)) END), 0), 2) FROM drivers AS d JOIN results AS r ON r.driverId = d.driverId WHERE d.forename = 'Paul' AND d.surname = 'di Resta' AND r.raceId IN (853, 854)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH s AS (\n  SELECT CAST(fastestLapSpeed AS DOUBLE) AS speed, raceId\n  FROM results\n  WHERE driverId = 814 AND raceId IN (853, 854)\n)\nSELECT ROUND((MAX(CASE WHEN raceId = 853 THEN speed END) - MAX(CASE WHEN raceId = 854 THEN speed END)) / MAX(CASE WHEN raceId = 854 THEN speed END) * 100, 2) AS pct_increase\nFROM s;",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 15569,
+  "output_tokens": 1266,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 19.819809600001463,
+  "tool_time_s": 0.13518209999165265,
+  "wall_time_s": 19.957213700006832,
+  "rate_limit_wait_s": 320.3798404999943,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "search_values": 1,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.017443599997932324,
+   "output_chars": 1305,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "results"
+   },
+   "latency_s": 0.012807499999325955,
+   "output_chars": 2606,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "search_values",
+   "arguments": {
+    "keyword": "di Resta",
+    "table": "drivers"
+   },
+   "latency_s": 0.04783499999757623,
+   "output_chars": 82,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT driverId, forename, surname FROM drivers WHERE surname = 'di Resta' AND forename = 'Paul';"
+   },
+   "latency_s": 0.00781009999991511,
+   "output_chars": 57,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT raceId, driverId, fastestLapSpeed FROM results WHERE driverId = 814 AND raceId IN (853, 854);"
+   },
+   "latency_s": 0.021164599998883205,
+   "output_chars": 82,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH s AS (\n  SELECT CAST(fastestLapSpeed AS DOUBLE) AS speed, raceId\n  FROM results\n  WHERE driverId = 814 AND raceId IN (853, 854)\n)\nSELECT ROUND((MAX(CASE WHEN raceId = 853 THEN speed END) - MAX(CASE WHEN raceId = 854 THEN speed END)) / MAX(CASE WHEN raceId = 854 THEN speed END) * 100, 2) AS pct_increase\nFROM s;"
+   },
+   "latency_s": 0.028121299998019822,
+   "output_chars": 24,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-944f29d7-f049-4732-bb92-a97d185749dc",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-944f29d7-f049-4732-bb92-a97d185749dc",
+     "content": "13 tables in database formula_1:\n- circuits (72 rows, 9 columns): circuitId, circuitRef, name, location, country, lat, lng, alt, url\n- constructorResults (11,082 rows, 5 columns): constructorResultsId, raceId, constructorId, points, status\n- constructorStandings (11,836 rows, 7 columns): constructorStandingsId, raceId, constructorId, points, position, positionText, wins\n- constructors (208 rows, 5 columns): constructorId, constructorRef, name, nationality, url\n- driverStandings (31,578 rows, 7 columns): driverStandingsId, raceId, driverId, points, position, positionText, wins\n- drivers (840 rows, 9 columns): driverId, driverRef, number, code, forename, surname, dob, nationality, url\n- lapTimes (400,524 rows, 6 columns): raceId, driverId, lap, position, time, milliseconds\n- pitStops (5,815 rows, 7 columns): raceId, driverId, stop, lap, time, duration, milliseconds\n- qualifying (6,967 rows, 9 columns): qualifyId, raceId, driverId, constructorId, number, position, q1, q2, q3\n- races (954 rows, 8 columns): raceId, year, round, circuitId, name, date, time, url\n- results (23,179 rows, 18 columns): resultId, raceId, driverId, constructorId, number, grid, position, positionText, positionOrder, points, \u2026\n- seasons (68 rows, 2 columns): year, url\n- status (134 rows, 2 columns): statusId, status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-627c44a4-3f14-41ef-a459-733884596d78",
+     "name": "describe_table",
+     "input": {
+      "table": "results"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-627c44a4-3f14-41ef-a459-733884596d78",
+     "content": "Table results: 23,179 rows\nForeign keys: statusId -> status.statusId; constructorId -> constructors.constructorId; driverId -> drivers.driverId; raceId -> races.raceId\nColumns:\n- \"resultId\" BIGINT, ~23,839 distinct, range 23 .. 23661 | Result ID: the unique identification number identifying race result\n- \"raceId\" BIGINT, ~932 distinct, range 2 .. 982 | race ID: the identification number identifying the race\n- \"driverId\" BIGINT, ~831 distinct, range 1 .. 841 | driver ID: the identification number identifying the driver\n- \"constructorId\" BIGINT, ~205 distinct, range 1 .. 210 | constructor Id: the identification number identifying which constructors\n- \"number\" BIGINT, 0% null, ~128 distinct, range 0 .. 208 | number\n- \"grid\" BIGINT, ~36 distinct, range 0 .. 34 | the number identifying the area where cars are set into a grid formation in order to start the race.\n- \"position\" BIGINT, 45% null, ~34 distinct, range 1 .. 33 | The finishing position or track of circuits\n- \"positionText\" VARCHAR, ~39 distinct, e.g. 'R', 'F', '3' | position text | values: not quite useful\n- \"positionOrder\" BIGINT, ~40 distinct, range 1 .. 39 | position order: the finishing order of positions\n- \"points\" DOUBLE, ~34 distinct, range 0.0 .. 50.0 | points\n- \"laps\" BIGINT, ~172 distinct, range 0 .. 200 | lap number\n- \"time\" VARCHAR, 75% null, ~5,423 distinct, e.g. '+8:22.19', '+0.7', '+1:29.6' | finish time | values: commonsense evidence: 1. if the value exists, it means the driver finished the race. 2. Only the time of the champion shows in the format of \"minutes: seconds.millionsecond\", the time of the other drivers shows as \"seconds.millionsecond\" , which means their actual time is the time of the champion a\u2026\n- \"milliseconds\" BIGINT, 75% null, ~5,681 distinct, range 1474899 .. 15090540 | the actual finishing time of drivers in milliseconds | values: the actual finishing time of drivers\n- \"fastestLap\" BIGINT, 78% null, ~78 distinct, range 2 .. 78 | fastest lap: fastest lap number\n- \"rank\" BIGINT, 78% null, ~25 distinct, range 0 .. 24 | starting rank positioned by fastest lap speed\n- \"fastestLapTime\" VARCHAR, 78% null, ~4,862 distinct, e.g. '1:14.117', '1:16.802', '1:18.262' | fastest Lap Time: fastest Lap Time | values: faster (smaller in the value) \"fastestLapTime\" leads to higher rank (smaller is higher rank)\n- \"fastestLapSpeed\" VARCHAR, 78% null, ~4,740 distinct, e.g. '189.423', '195.933', '196.785' | fastest Lap Speed: fastest Lap Speed | values: (km / h)\n- \"statusId\" BIGINT, ~132 distinct, range 1 .. 136 | status Id: status ID | values: its category description appear in the table status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ca0d1884-0444-433e-9f4b-ca3fd810622c",
+     "name": "search_values",
+     "input": {
+      "keyword": "di Resta",
+      "table": "drivers"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ca0d1884-0444-433e-9f4b-ca3fd810622c",
+     "content": "Text values containing 'di Resta':\n- \"drivers\".\"surname\": 'di Resta' (exact match)"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-48eae776-39ab-4244-9517-9279db3bd753",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT driverId, forename, surname FROM drivers WHERE surname = 'di Resta' AND forename = 'Paul';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-48eae776-39ab-4244-9517-9279db3bd753",
+     "content": "1 row\ndriverId | forename | surname\n814 | Paul | di Resta"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0c53c461-090d-4aff-8558-e9d5fab249f7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT raceId, driverId, fastestLapSpeed FROM results WHERE driverId = 814 AND raceId IN (853, 854);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0c53c461-090d-4aff-8558-e9d5fab249f7",
+     "content": "2 rows\nraceId | driverId | fastestLapSpeed\n853 | 814 | 236.841\n854 | 814 | 159.864"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-29fe9eeb-65a7-4980-b9e4-4223cd539ec7",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH s AS (\n  SELECT CAST(fastestLapSpeed AS DOUBLE) AS speed, raceId\n  FROM results\n  WHERE driverId = 814 AND raceId IN (853, 854)\n)\nSELECT ROUND((MAX(CASE WHEN raceId = 853 THEN speed END) - MAX(CASE WHEN raceId = 854 THEN speed END)) / MAX(CASE WHEN raceId = 854 THEN speed END) * 100, 2) AS pct_increase\nFROM s;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-29fe9eeb-65a7-4980-b9e4-4223cd539ec7",
+     "content": "1 row\npct_increase\n48.15"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8cfde57e-36dc-4107-91ab-2774d21c5814",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH s AS (\n  SELECT CAST(fastestLapSpeed AS DOUBLE) AS speed, raceId\n  FROM results\n  WHERE driverId = 814 AND raceId IN (853, 854)\n)\nSELECT ROUND((MAX(CASE WHEN raceId = 853 THEN speed END) - MAX(CASE WHEN raceId = 854 THEN speed END)) / MAX(CASE WHEN raceId = 854 THEN speed END) * 100, 2) AS pct_increase\nFROM s;"
+     }
+    }
+   ]
+  }
+ ]
+}

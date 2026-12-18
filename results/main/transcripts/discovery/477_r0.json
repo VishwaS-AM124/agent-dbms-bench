@@ -1,0 +1,181 @@
+{
+ "prompt": "Database: toxicology\nQuestion: Among all atoms in molecules containing at least one single bond, what percentage are chlorine atoms? Round to four decimal places.\nHint: The '-' bond-type symbol denotes a single bond.",
+ "gold_sql": "WITH molecules AS ( SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-' ) SELECT ROUND(100.0 * SUM(CASE WHEN a.element = 'cl' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 4) FROM molecules AS m JOIN atom AS a ON a.molecule_id = m.molecule_id",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH single_bond_molecules AS (\n    SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-'\n)\nSELECT \n    ROUND(100.0 * SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) / COUNT(*), 4) AS chlorine_percentage\nFROM atom\nWHERE molecule_id IN (SELECT molecule_id FROM single_bond_molecules);",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 5036,
+  "output_tokens": 971,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 14.550789299995813,
+  "tool_time_s": 0.027427799999713898,
+  "wall_time_s": 14.580904199989163,
+  "rate_limit_wait_s": 272.6739748000109,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.005182100001547951,
+   "output_chars": 276,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT bond_type FROM bond;"
+   },
+   "latency_s": 0.005945899996731896,
+   "output_chars": 22,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT element FROM atom ORDER BY element;"
+   },
+   "latency_s": 0.00533269999868935,
+   "output_chars": 59,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH single_bond_molecules AS (\n    SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-'\n)\nSELECT \n    COUNT(*) AS total_atoms,\n    SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) AS chlorine_atoms,\n    ROUND(100.0 * SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) / COUNT(*), 4) AS chlorine_percentage\nFROM atom\nWHERE molecule_id IN (SELECT molecule_id FROM single_bond_molecules);"
+   },
+   "latency_s": 0.0109671000027447,
+   "output_chars": 76,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-335f1e58-ed3c-4a60-bd64-b38d6b0a9075",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-335f1e58-ed3c-4a60-bd64-b38d6b0a9075",
+     "content": "4 tables in database toxicology:\n- atom (9,111 rows, 3 columns): atom_id, molecule_id, element\n- bond (9,156 rows, 3 columns): bond_id, molecule_id, bond_type\n- connected (18,312 rows, 3 columns): atom_id, atom_id2, bond_id\n- molecule (343 rows, 2 columns): molecule_id, label"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e3ce87e4-6591-4610-8019-1a516432a93e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT bond_type FROM bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-20fd8969-016e-4f56-8c12-a4d9e2b1d026",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT element FROM atom ORDER BY element;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e3ce87e4-6591-4610-8019-1a516432a93e",
+     "content": "3 rows\nbond_type\n=\n-\n#"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-20fd8969-016e-4f56-8c12-a4d9e2b1d026",
+     "content": "18 rows\nelement\nbr\nc\nca\ncl\ncu\nf\nh\ni\nk\nn\nna\no\np\npb\ns\nsn\ny\nzn"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d0ef938c-693f-474d-9816-58dd53bbfacd",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH single_bond_molecules AS (\n    SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-'\n)\nSELECT \n    COUNT(*) AS total_atoms,\n    SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) AS chlorine_atoms,\n    ROUND(100.0 * SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) / COUNT(*), 4) AS chlorine_percentage\nFROM atom\nWHERE molecule_id IN (SELECT molecule_id FROM single_bond_molecules);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d0ef938c-693f-474d-9816-58dd53bbfacd",
+     "content": "1 row\ntotal_atoms | chlorine_atoms | chlorine_percentage\n9103 | 317 | 3.4824"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2d45d702-ce93-429c-93c0-6cfc6b5ee505",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH single_bond_molecules AS (\n    SELECT DISTINCT molecule_id FROM bond WHERE bond_type = '-'\n)\nSELECT \n    ROUND(100.0 * SUM(CASE WHEN element = 'cl' THEN 1 ELSE 0 END) / COUNT(*), 4) AS chlorine_percentage\nFROM atom\nWHERE molecule_id IN (SELECT molecule_id FROM single_bond_molecules);"
+     }
+    }
+   ]
+  }
+ ]
+}

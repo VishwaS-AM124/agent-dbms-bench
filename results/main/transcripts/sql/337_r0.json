@@ -1,0 +1,258 @@
+{
+ "prompt": "Database: superhero\nQuestion: Among all superheroes with recorded height from 150 through 180 cm, what percentage were published by Marvel Comics? Round to two decimals.",
+ "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) FROM superhero AS s LEFT JOIN publisher AS p ON p.id = s.publisher_id WHERE s.height_cm BETWEEN 150 AND 180",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE publisher_id = 13) / COUNT(*), 2) AS percentage_marvel\nFROM superhero\nWHERE height_cm BETWEEN 150 AND 180;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 5859,
+  "output_tokens": 670,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 23.27215830143541,
+  "tool_time_s": 0.11732279974967241,
+  "wall_time_s": 23.391162700019777,
+  "rate_limit_wait_s": 364.29823589976877,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.0430309996008873,
+   "output_chars": 108,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE superhero;"
+   },
+   "latency_s": 0.01619029976427555,
+   "output_chars": 634,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM publisher;"
+   },
+   "latency_s": 0.012410900555551052,
+   "output_chars": 381,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM alignment;"
+   },
+   "latency_s": 0.022357099689543247,
+   "output_chars": 58,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM publisher WHERE id > 20;"
+   },
+   "latency_s": 0.015658600255846977,
+   "output_chars": 109,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) AS total,\n  COUNT(*) FILTER (WHERE publisher_id = 13) AS marvel_count,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE publisher_id = 13) / COUNT(*), 2) AS pct_marvel\nFROM superhero\nWHERE height_cm BETWEEN 150 AND 180;"
+   },
+   "latency_s": 0.007674899883568287,
+   "output_chars": 57,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3c72e491-af7b-42c0-8a45-8ea0852488bb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3c72e491-af7b-42c0-8a45-8ea0852488bb",
+     "content": "10 rows\nname\nalignment\nattribute\ncolour\ngender\nhero_attribute\nhero_power\npublisher\nrace\nsuperhero\nsuperpower"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7e097662-f0f4-4d61-84db-864e543eaf98",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE superhero;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7e097662-f0f4-4d61-84db-864e543eaf98",
+     "content": "12 rows\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\nsuperhero_name | VARCHAR | YES | NULL | NULL | NULL\nfull_name | VARCHAR | YES | NULL | NULL | NULL\ngender_id | BIGINT | YES | NULL | NULL | NULL\neye_colour_id | BIGINT | YES | NULL | NULL | NULL\nhair_colour_id | BIGINT | YES | NULL | NULL | NULL\nskin_colour_id | BIGINT | YES | NULL | NULL | NULL\nrace_id | BIGINT | YES | NULL | NULL | NULL\npublisher_id | BIGINT | YES | NULL | NULL | NULL\nalignment_id | BIGINT | YES | NULL | NULL | NULL\nheight_cm | BIGINT | YES | NULL | NULL | NULL\nweight_kg | BIGINT | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c3be71ce-28f3-4feb-ad05-d49fbeb5bede",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM publisher;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2636a7f6-a0e7-4168-8530-27fece5cadbf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM alignment;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c3be71ce-28f3-4feb-ad05-d49fbeb5bede",
+     "content": "25 rows (showing first 20)\nid | publisher_name\n1 | \n2 | ABC Studios\n3 | Dark Horse Comics\n4 | DC Comics\n5 | George Lucas\n6 | Hanna-Barbera\n7 | HarperCollins\n8 | Icon Comics\n9 | IDW Publishing\n10 | Image Comics\n11 | J. K. Rowling\n12 | J. R. R. Tolkien\n13 | Marvel Comics\n14 | Microsoft\n15 | NBC - Heroes\n16 | Rebellion\n17 | Shueisha\n18 | Sony Pictures\n19 | South Park\n20 | Star Trek"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-2636a7f6-a0e7-4168-8530-27fece5cadbf",
+     "content": "4 rows\nid | alignment\n1 | Good\n2 | Bad\n3 | Neutral\n4 | N/A"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-284341bc-edb7-4786-9ebc-127f21d32bd9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM publisher WHERE id > 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-284341bc-edb7-4786-9ebc-127f21d32bd9",
+     "content": "5 rows\nid | publisher_name\n21 | SyFy\n22 | Team Epic TV\n23 | Titan Books\n24 | Universal Studios\n25 | Wildstorm"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-36db83cd-2e14-42e6-8c1e-cd9061099059",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) AS total,\n  COUNT(*) FILTER (WHERE publisher_id = 13) AS marvel_count,\n  ROUND(100.0 * COUNT(*) FILTER (WHERE publisher_id = 13) / COUNT(*), 2) AS pct_marvel\nFROM superhero\nWHERE height_cm BETWEEN 150 AND 180;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-36db83cd-2e14-42e6-8c1e-cd9061099059",
+     "content": "1 row\ntotal | marvel_count | pct_marvel\n230 | 140 | 60.87"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b7d08d46-6783-4e6f-b659-41d536457943",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE publisher_id = 13) / COUNT(*), 2) AS percentage_marvel\nFROM superhero\nWHERE height_cm BETWEEN 150 AND 180;"
+     }
+    }
+   ]
+  }
+ ]
+}

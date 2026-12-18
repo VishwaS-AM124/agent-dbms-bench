@@ -1,0 +1,528 @@
+{
+ "prompt": "Database: toxicology\nQuestion: For the carcinogenic molecules in the toxicology database, how many carbon-carbon bonds are there of each bond type (single, double, and triple)? Please give me the bond type and the corresponding count.\nHint: A molecule labelled '+' is carcinogenic. Bond types are recorded as follows: a single bond as '-', a double bond as '=', and a triple bond as '#'. A carbon-carbon bond is a bond whose two bonded atoms are both carbon.",
+ "gold_sql": "SELECT b.bond_type, COUNT(DISTINCT c.bond_id) AS bond_count FROM connected c JOIN atom a1 ON a1.atom_id = c.atom_id JOIN atom a2 ON a2.atom_id = c.atom_id2 JOIN bond b ON b.bond_id = c.bond_id JOIN molecule m ON m.molecule_id = b.molecule_id WHERE a1.element = 'c' AND a2.element = 'c' AND m.label = '+' GROUP BY b.bond_type ORDER BY b.bond_type;",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 3,
+  "gold_rows": 2
+ },
+ "summary": {
+  "submitted_sql": "WITH carcinogenic_bonds AS (\n    SELECT DISTINCT b.bond_id, b.bond_type\n    FROM connected c\n    JOIN atom a1 ON c.atom_id = a1.atom_id\n    JOIN atom a2 ON c.atom_id2 = a2.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    JOIN molecule m ON b.molecule_id = m.molecule_id\n    WHERE m.label = '+'\n      AND a1.element = 'c'\n      AND a2.element = 'c'\n)\nSELECT bt.bond_type, COUNT(cb.bond_id) AS count\nFROM (SELECT '-' AS bond_type UNION ALL SELECT '=' UNION ALL SELECT '#') bt\nLEFT JOIN carcinogenic_bonds cb ON bt.bond_type = cb.bond_type\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;",
+  "stop": "submitted",
+  "turns": 10,
+  "input_tokens": 17037,
+  "output_tokens": 3901,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 38.18290210142732,
+  "tool_time_s": 0.3038392001762986,
+  "wall_time_s": 38.49086380004883,
+  "rate_limit_wait_s": 247.49720539990813,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 15,
+  "n_sql_errors": 1,
+  "tool_counts": {
+   "run_sql": 15
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.027573800645768642,
+   "output_chars": 40,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE atom;"
+   },
+   "latency_s": 0.012476000003516674,
+   "output_chars": 202,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE bond;"
+   },
+   "latency_s": 0.006951599381864071,
+   "output_chars": 204,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE molecule;"
+   },
+   "latency_s": 0.004945499822497368,
+   "output_chars": 155,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE connected;"
+   },
+   "latency_s": 0.004976499825716019,
+   "output_chars": 199,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM molecule LIMIT 5;"
+   },
+   "latency_s": 0.01507479976862669,
+   "output_chars": 76,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM atom LIMIT 5;"
+   },
+   "latency_s": 0.012286500073969364,
+   "output_chars": 141,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM bond LIMIT 5;"
+   },
+   "latency_s": 0.008445700630545616,
+   "output_chars": 152,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM connected LIMIT 5;"
+   },
+   "latency_s": 0.007825000211596489,
+   "output_chars": 185,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\nGROUP BY b.bond_type\nORDER BY b.bond_type;"
+   },
+   "latency_s": 0.04021519981324673,
+   "output_chars": 40,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\n  AND b.bond_type = '#';"
+   },
+   "latency_s": 0.017523099668323994,
+   "output_chars": 325,
+   "is_error": true
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\nGROUP BY b.bond_type\nORDER BY b.bond_type;"
+   },
+   "latency_s": 0.03699719998985529,
+   "output_chars": 40,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT bond_type FROM bond;"
+   },
+   "latency_s": 0.016769000329077244,
+   "output_chars": 22,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH bt AS (SELECT * FROM (VALUES ('-'), ('='), ('#')) AS t(bond_type))\nSELECT bt.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM bt\nLEFT JOIN connected c ON 1=1\nLEFT JOIN atom a1 ON c.atom_id = a1.atom_id\nLEFT JOIN atom a2 ON c.atom_id2 = a2.atom_id\nLEFT JOIN bond b ON c.bond_id = b.bond_id AND b.bond_type = bt.bond_type\nLEFT JOIN molecule m ON b.molecule_id = m.molecule_id AND m.label = '+'\nWHERE a1.element = 'c' AND a2.element = 'c'\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;"
+   },
+   "latency_s": 0.05881140008568764,
+   "output_chars": 48,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH carcinogenic_bonds AS (\n    SELECT DISTINCT b.bond_id, b.bond_type\n    FROM connected c\n    JOIN atom a1 ON c.atom_id = a1.atom_id\n    JOIN atom a2 ON c.atom_id2 = a2.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    JOIN molecule m ON b.molecule_id = m.molecule_id\n    WHERE m.label = '+'\n      AND a1.element = 'c'\n      AND a2.element = 'c'\n)\nSELECT bt.bond_type, COUNT(cb.bond_id) as count\nFROM (SELECT '-' as bond_type UNION ALL SELECT '=' UNION ALL SELECT '#') bt\nLEFT JOIN carcinogenic_bonds cb ON bt.bond_type = cb.bond_type\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;"
+   },
+   "latency_s": 0.032967899926006794,
+   "output_chars": 46,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6b9f40d1-e105-4a59-b278-daeb2cc970be",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6b9f40d1-e105-4a59-b278-daeb2cc970be",
+     "content": "4 rows\nname\natom\nbond\nconnected\nmolecule"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-68334980-3018-4d33-8590-93577e38de15",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE atom;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b5cb9e05-5714-49e1-bb1e-863ab6a7f281",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8e311eee-e3c5-4c95-a442-6b4e88b4ab2f",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE molecule;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1170e2c9-b3b4-4b0c-96bf-c08ea9c55f51",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE connected;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-68334980-3018-4d33-8590-93577e38de15",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nelement | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b5cb9e05-5714-49e1-bb1e-863ab6a7f281",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\nbond_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nbond_type | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8e311eee-e3c5-4c95-a442-6b4e88b4ab2f",
+     "content": "2 rows\ncolumn_name | column_type | null | key | default | extra\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nlabel | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1170e2c9-b3b4-4b0c-96bf-c08ea9c55f51",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\natom_id2 | VARCHAR | YES | NULL | NULL | NULL\nbond_id | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dfa7d9db-5fae-476e-a822-7c8943ac216a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM molecule LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-55d6b586-4d00-4028-8b64-9faaeb7a4a93",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM atom LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-102145c1-f77b-4026-975a-59466089f7fa",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM bond LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-648796df-cc4f-4687-8939-43c08abf08eb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM connected LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dfa7d9db-5fae-476e-a822-7c8943ac216a",
+     "content": "5 rows\nmolecule_id | label\nTR000 | +\nTR001 | +\nTR002 | -\nTR004 | -\nTR006 | +"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-55d6b586-4d00-4028-8b64-9faaeb7a4a93",
+     "content": "5 rows\natom_id | molecule_id | element\nTR000_1 | TR000 | cl\nTR000_2 | TR000 | c\nTR000_3 | TR000 | cl\nTR000_4 | TR000 | cl\nTR000_5 | TR000 | h"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-102145c1-f77b-4026-975a-59466089f7fa",
+     "content": "5 rows\nbond_id | molecule_id | bond_type\nTR000_1_2 | TR000 | -\nTR000_2_3 | TR000 | -\nTR000_2_4 | TR000 | -\nTR000_2_5 | TR000 | -\nTR001_10_11 | TR001 | ="
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-648796df-cc4f-4687-8939-43c08abf08eb",
+     "content": "5 rows\natom_id | atom_id2 | bond_id\nTR000_1 | TR000_2 | TR000_1_2\nTR000_2 | TR000_1 | TR000_1_2\nTR000_2 | TR000_3 | TR000_2_3\nTR000_3 | TR000_2 | TR000_2_3\nTR000_2 | TR000_4 | TR000_2_4"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-62de9426-aaef-430f-b54d-67e38c675bc0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\nGROUP BY b.bond_type\nORDER BY b.bond_type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-62de9426-aaef-430f-b54d-67e38c675bc0",
+     "content": "2 rows\nbond_type | count\n- | 843\n= | 478"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e474c805-6d29-4c14-96e6-9e92e6816b16",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\n  AND b.bond_type = '#';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e474c805-6d29-4c14-96e6-9e92e6816b16",
+     "content": "Error: Binder Error: column \"bond_type\" must appear in the GROUP BY clause or must be part of an aggregate function.\nEither add it to the GROUP BY list, or use ANY_VALUE(\"bond_type\") if the exact value of \"bond_type\" is not important.\n\nLINE 1: SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\n               ^^^^^^^^^^^",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1ac8acaa-8a32-4a3f-83cc-dcff565f0326",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM connected c\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nJOIN bond b ON c.bond_id = b.bond_id\nJOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\nGROUP BY b.bond_type\nORDER BY b.bond_type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1ac8acaa-8a32-4a3f-83cc-dcff565f0326",
+     "content": "2 rows\nbond_type | count\n- | 843\n= | 478"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-56edbc29-b529-48a2-bcdf-a0ad8128c405",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT bond_type FROM bond;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-56edbc29-b529-48a2-bcdf-a0ad8128c405",
+     "content": "3 rows\nbond_type\n=\n-\n#"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6e6c0878-beb7-44cd-92f8-d7805fd46eb0",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH bt AS (SELECT * FROM (VALUES ('-'), ('='), ('#')) AS t(bond_type))\nSELECT bt.bond_type, COUNT(DISTINCT b.bond_id) as count\nFROM bt\nLEFT JOIN connected c ON 1=1\nLEFT JOIN atom a1 ON c.atom_id = a1.atom_id\nLEFT JOIN atom a2 ON c.atom_id2 = a2.atom_id\nLEFT JOIN bond b ON c.bond_id = b.bond_id AND b.bond_type = bt.bond_type\nLEFT JOIN molecule m ON b.molecule_id = m.molecule_id AND m.label = '+'\nWHERE a1.element = 'c' AND a2.element = 'c'\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6e6c0878-beb7-44cd-92f8-d7805fd46eb0",
+     "content": "3 rows\nbond_type | count\n# | 0\n- | 2110\n= | 1031"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8516d622-248f-40f6-9703-e5a62bcbfc7e",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH carcinogenic_bonds AS (\n    SELECT DISTINCT b.bond_id, b.bond_type\n    FROM connected c\n    JOIN atom a1 ON c.atom_id = a1.atom_id\n    JOIN atom a2 ON c.atom_id2 = a2.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    JOIN molecule m ON b.molecule_id = m.molecule_id\n    WHERE m.label = '+'\n      AND a1.element = 'c'\n      AND a2.element = 'c'\n)\nSELECT bt.bond_type, COUNT(cb.bond_id) as count\nFROM (SELECT '-' as bond_type UNION ALL SELECT '=' UNION ALL SELECT '#') bt\nLEFT JOIN carcinogenic_bonds cb ON bt.bond_type = cb.bond_type\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8516d622-248f-40f6-9703-e5a62bcbfc7e",
+     "content": "3 rows\nbond_type | count\n# | 0\n- | 843\n= | 478"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b37aaae1-fa8d-49a8-9090-9f27db22bfc1",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH carcinogenic_bonds AS (\n    SELECT DISTINCT b.bond_id, b.bond_type\n    FROM connected c\n    JOIN atom a1 ON c.atom_id = a1.atom_id\n    JOIN atom a2 ON c.atom_id2 = a2.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    JOIN molecule m ON b.molecule_id = m.molecule_id\n    WHERE m.label = '+'\n      AND a1.element = 'c'\n      AND a2.element = 'c'\n)\nSELECT bt.bond_type, COUNT(cb.bond_id) AS count\nFROM (SELECT '-' AS bond_type UNION ALL SELECT '=' UNION ALL SELECT '#') bt\nLEFT JOIN carcinogenic_bonds cb ON bt.bond_type = cb.bond_type\nGROUP BY bt.bond_type\nORDER BY bt.bond_type;"
+     }
+    }
+   ]
+  }
+ ]
+}

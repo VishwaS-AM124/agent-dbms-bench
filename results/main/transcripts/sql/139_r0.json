@@ -1,0 +1,245 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm preparing a report on international participation. How many users located in India had earned a Yearling badge before 2014? 'Before 2014' should mean before 1 January 2014. I just need the single count, nothing else.\nHint: 'Yearling' is a badge a member earns for a year of activity on the site.",
+ "gold_sql": "SELECT COUNT(DISTINCT T1.UserId) AS user_count FROM badges AS T1 INNER JOIN users AS T2 ON T1.UserId = T2.Id WHERE T2.Location LIKE '%India%' AND T1.Name = 'Yearling' AND T1.Date < '2014-01-01'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON b.UserId = u.Id\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS DATE) < DATE '2014-01-01'\n  AND u.Location LIKE '%India%';",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 6421,
+  "output_tokens": 653,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 12.195596699602902,
+  "tool_time_s": 0.0995318004861474,
+  "wall_time_s": 12.29675049893558,
+  "rate_limit_wait_s": 336.12100070063025,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.02898280043154955,
+   "output_chars": 72,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE badges;"
+   },
+   "latency_s": 0.012096799910068512,
+   "output_chars": 229,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE users;"
+   },
+   "latency_s": 0.00802330020815134,
+   "output_chars": 711,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM badges WHERE Name = 'Yearling' LIMIT 5;"
+   },
+   "latency_s": 0.015097999945282936,
+   "output_chars": 253,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM users WHERE Location LIKE '%India%' LIMIT 5;"
+   },
+   "latency_s": 0.022160399705171585,
+   "output_chars": 1319,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON b.UserId = u.Id\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS DATE) < DATE '2014-01-01'\n  AND u.Location LIKE '%India%';"
+   },
+   "latency_s": 0.013170500285923481,
+   "output_chars": 13,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-abeff597-0ec1-4fda-a1d0-c088aaefaddd",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-abeff597-0ec1-4fda-a1d0-c088aaefaddd",
+     "content": "8 rows\nname\nbadges\ncomments\npostHistory\npostLinks\nposts\ntags\nusers\nvotes"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-42005a30-e9ab-4d72-9c65-ec064bd7a480",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE badges;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cd611fa9-4b2f-4d63-95e5-c53f0179b51f",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE users;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-42005a30-e9ab-4d72-9c65-ec064bd7a480",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nUserId | BIGINT | YES | NULL | NULL | NULL\nName | VARCHAR | YES | NULL | NULL | NULL\nDate | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cd611fa9-4b2f-4d63-95e5-c53f0179b51f",
+     "content": "14 rows\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nReputation | BIGINT | YES | NULL | NULL | NULL\nCreationDate | VARCHAR | YES | NULL | NULL | NULL\nDisplayName | VARCHAR | YES | NULL | NULL | NULL\nLastAccessDate | VARCHAR | YES | NULL | NULL | NULL\nWebsiteUrl | VARCHAR | YES | NULL | NULL | NULL\nLocation | VARCHAR | YES | NULL | NULL | NULL\nAboutMe | VARCHAR | YES | NULL | NULL | NULL\nViews | BIGINT | YES | NULL | NULL | NULL\nUpVotes | BIGINT | YES | NULL | NULL | NULL\nDownVotes | BIGINT | YES | NULL | NULL | NULL\nAccountId | BIGINT | YES | NULL | NULL | NULL\nAge | BIGINT | YES | NULL | NULL | NULL\nProfileImageUrl | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ac4056a7-3f82-4766-811a-09724e730cc4",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM badges WHERE Name = 'Yearling' LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-54bc477d-3fb9-4287-bf8e-b7c39bbc3f03",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM users WHERE Location LIKE '%India%' LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ac4056a7-3f82-4766-811a-09724e730cc4",
+     "content": "5 rows\nId | UserId | Name | Date\n9449 | 5 | Yearling | 2011-07-20 00:02:13.0\n9450 | 6 | Yearling | 2011-07-20 00:02:13.0\n9451 | 7 | Yearling | 2011-07-20 00:02:13.0\n9452 | 8 | Yearling | 2011-07-20 00:02:13.0\n9453 | 13 | Yearling | 2011-07-20 00:02:13.0"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-54bc477d-3fb9-4287-bf8e-b7c39bbc3f03",
+     "content": "5 rows\nId | Reputation | CreationDate | DisplayName | LastAccessDate | WebsiteUrl | Location | AboutMe | Views | UpVotes | DownVotes | AccountId | Age | ProfileImageUrl\n218 | 121 | 2010-07-20 09:43:51.0 | Vaibhav Garg | 2014-09-10 08:58:18.0 | http://crypticvaibhav.wordpress.com | India | <p>I am an embedded firmware engineer in Power Industry. I am also well versed \u2026 | 9 | 12 | 0 | 13750 | 32 | NULL\n263 | 101 | 2010-07-22 04:38:06.0 | Ramesh Soni | 2010-11-09 08:54:43.0 | http://www.dailycoding.com | India | I am fun loving guy and a techie working as a engineer in a software developmen\u2026 | 4 | 0 | 0 | 154 | 31 | NULL\n398 | 101 | 2010-07-27 03:08:43.0 | Nikhil | 2012-08-14 04:00:13.0 | http://www.technikhil.com | Thiruvananthapuram, India | <p>Software developer by day and night - trying to stuff in the rest of my life\u2026 | 4 | 1 | 0 | 8320 | 37 | NULL\n413 | 101 | 2010-07-27 07:09:59.0 | AVD | 2013-01-23 13:31:21.0 | https://twitter.com/avd_kvp | India | <p>Working as a Developer ( <a href=\"http://adatapost.com/\" rel=\"nofollow\">http\u2026 | 0 | 26 | 0 | 48120 | 43 | NULL\n460 | 148 | 2010-07-27 13:09:27.0 | pramodc84 | 2013-09-02 03:58:32.0 | http://www.pramodc.wordpress.com | Bangalore, India | <p>Java programmer ,Web developer<br></p>  <p><br>http://www.delicious.com/pram\u2026 | 5 | 4 | 0 | 17919 | 30 | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a3625b4b-b374-4ee4-97b7-18bd225cec25",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON b.UserId = u.Id\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS DATE) < DATE '2014-01-01'\n  AND u.Location LIKE '%India%';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a3625b4b-b374-4ee4-97b7-18bd225cec25",
+     "content": "1 row\ncount\n6"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0a37c723-d7d2-486b-99bc-5a0b9286720d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON b.UserId = u.Id\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS DATE) < DATE '2014-01-01'\n  AND u.Location LIKE '%India%';"
+     }
+    }
+   ]
+  }
+ ]
+}

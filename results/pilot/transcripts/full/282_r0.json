@@ -1,0 +1,354 @@
+{
+ "prompt": "Database: formula_1\nQuestion: I'm writing a season review piece and need the outright quickest Q2 time of the 2017 Formula One season \u2013 the fastest single Q2 time set at any race that year. Please give me the surname of the driver who set it and the name of the race where it was set. If two drivers share that fastest Q2 time, list every one of them along with the race names.\nHint: Q2: the second of the three qualifying sessions of a Grand Prix weekend.",
+ "gold_sql": "WITH t AS (SELECT d.surname AS surname, r.name AS race_name, q.driverId AS driverId, q.q2 AS q2 FROM qualifying q JOIN drivers d ON d.driverId = q.driverId JOIN races r ON r.raceId = q.raceId WHERE r.year = 2017 AND q.q2 LIKE '%:%.%'), m AS (SELECT MIN(q2) AS q2 FROM t) SELECT t.surname, t.race_name FROM t JOIN m ON m.q2 = t.q2 ORDER BY t.driverId ASC",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT d.surname, r.name AS race_name\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL\n  AND q.q2 != ''\n  AND CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) = (\n    SELECT MIN(CAST(split_part(q2_inner.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q2_inner.q2, ':', 2) AS DOUBLE))\n    FROM qualifying q2_inner\n    JOIN races r_inner ON q2_inner.raceId = r_inner.raceId\n    WHERE r_inner.year = 2017\n      AND q2_inner.q2 IS NOT NULL\n      AND q2_inner.q2 != ''\n  );",
+  "stop": "submitted",
+  "turns": 8,
+  "input_tokens": 18409,
+  "output_tokens": 2001,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 8672,
+  "llm_time_s": 27.423146500252187,
+  "tool_time_s": 0.37728110048919916,
+  "wall_time_s": 27.803728399798274,
+  "rate_limit_wait_s": 38.07506120018661,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 9,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 5
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.0052288006991147995,
+   "output_chars": 1305,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "qualifying"
+   },
+   "latency_s": 0.012859700247645378,
+   "output_chars": 2058,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "races"
+   },
+   "latency_s": 0.012447199784219265,
+   "output_chars": 927,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "drivers"
+   },
+   "latency_s": 0.01107800006866455,
+   "output_chars": 1035,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT q2 FROM qualifying WHERE q2 IS NOT NULL AND q2 != '' LIMIT 10;"
+   },
+   "latency_s": 0.04871949926018715,
+   "output_chars": 125,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\nORDER BY q2_seconds ASC\nLIMIT 10;"
+   },
+   "latency_s": 0.10135230049490929,
+   "output_chars": 622,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\nORDER BY q2_seconds ASC;"
+   },
+   "latency_s": 0.07249960023909807,
+   "output_chars": 1143,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MIN(CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE)) AS min_q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != '';"
+   },
+   "latency_s": 0.023353099822998047,
+   "output_chars": 63,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\n  AND CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) = 64.316;"
+   },
+   "latency_s": 0.08974289987236261,
+   "output_chars": 172,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-00f197da-281a-45f8-a3d2-929a94837c27",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-00f197da-281a-45f8-a3d2-929a94837c27",
+     "content": "13 tables in database formula_1:\n- circuits (72 rows, 9 columns): circuitId, circuitRef, name, location, country, lat, lng, alt, url\n- constructorResults (11,082 rows, 5 columns): constructorResultsId, raceId, constructorId, points, status\n- constructorStandings (11,836 rows, 7 columns): constructorStandingsId, raceId, constructorId, points, position, positionText, wins\n- constructors (208 rows, 5 columns): constructorId, constructorRef, name, nationality, url\n- driverStandings (31,578 rows, 7 columns): driverStandingsId, raceId, driverId, points, position, positionText, wins\n- drivers (840 rows, 9 columns): driverId, driverRef, number, code, forename, surname, dob, nationality, url\n- lapTimes (400,524 rows, 6 columns): raceId, driverId, lap, position, time, milliseconds\n- pitStops (5,815 rows, 7 columns): raceId, driverId, stop, lap, time, duration, milliseconds\n- qualifying (6,967 rows, 9 columns): qualifyId, raceId, driverId, constructorId, number, position, q1, q2, q3\n- races (954 rows, 8 columns): raceId, year, round, circuitId, name, date, time, url\n- results (23,179 rows, 18 columns): resultId, raceId, driverId, constructorId, number, grid, position, positionText, positionOrder, points, \u2026\n- seasons (68 rows, 2 columns): year, url\n- status (134 rows, 2 columns): statusId, status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-76629901-6c13-4184-8d32-19853d2597a0",
+     "name": "describe_table",
+     "input": {
+      "table": "qualifying"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4ff66ba9-8a18-4070-b051-55fea63de057",
+     "name": "describe_table",
+     "input": {
+      "table": "races"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f2c5f982-f40a-408b-b1c6-6fc1daedc540",
+     "name": "describe_table",
+     "input": {
+      "table": "drivers"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-76629901-6c13-4184-8d32-19853d2597a0",
+     "content": "Table qualifying: 6,967 rows\nForeign keys: constructorId -> constructors.constructorId; driverId -> drivers.driverId; raceId -> races.raceId\nColumns:\n- \"qualifyId\" BIGINT, ~6,735 distinct, range 23 .. 7419 | qualify Id: the unique identification number identifying qualifying | values: How does F1 Sprint qualifying work? Sprint qualifying is essentially a short-form Grand Prix \u2013 a race that is one-third the number of laps of the main event on Sunday. However, the drivers are battling for positions on the grid for the start of Sunday's race.\n- \"raceId\" BIGINT, ~316 distinct, range 2 .. 982 | race Id: the identification number identifying each race\n- \"driverId\" BIGINT, ~152 distinct, range 1 .. 841 | driver Id: the identification number identifying each driver\n- \"constructorId\" BIGINT, ~41 distinct, range 1 .. 210 | constructor id: constructor Id\n- \"number\" BIGINT, ~48 distinct, range 0 .. 99 | number\n- \"position\" BIGINT, ~28 distinct, range 1 .. 28 | position or track of circuit\n- \"q1\" VARCHAR, 2% null, ~6,311 distinct, e.g. '1:20.888', '1:12.409', '1:14.412' | qualifying 1: time in qualifying 1 | values: in minutes / seconds / ... commonsense evidence: Q1 lap times determine pole position and the order of the front 10 positions on the grid. The slowest driver in Q1 starts 10th, the next starts ninth and so on. All 20 F1 drivers participate in the first period, called Q1, with each trying to set the\u2026\n- \"q2\" VARCHAR, 51% null, ~3,193 distinct, e.g. '', '1:15.150', '1:15.974' | qualifying 2: time in qualifying 2 | values: in minutes / seconds / ... commonsense evidence: only top 15 in the q1 has the record of q2 Q2 is slightly shorter but follows the same format. Drivers try to put down their best times to move on to Q1 as one of the 10 fastest cars. The five outside of the top 10 are eliminated and start the race f\u2026\n- \"q3\" VARCHAR, 71% null, ~1,967 distinct, e.g. '', '1:35.766', '1:38.513' | qualifying 3: time in qualifying 3 | values: in minutes / seconds / ... commonsense evidence: only top 10 in the q2 has the record of q3"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4ff66ba9-8a18-4070-b051-55fea63de057",
+     "content": "Table races: 954 rows\nForeign keys: circuitId -> circuits.circuitId; year -> seasons.year\nColumns:\n- \"raceId\" BIGINT, ~935 distinct, range 2 .. 988 | race ID: the unique identification number identifying the race\n- \"year\" BIGINT, ~68 distinct, range 1950 .. 2017 | year\n- \"round\" BIGINT, ~21 distinct, range 1 .. 21 | round\n- \"circuitId\" BIGINT, ~71 distinct, range 2 .. 73 | Circuit Id: circuit Id\n- \"name\" VARCHAR, ~43 distinct, e.g. 'British Grand Prix', 'Italian Grand Prix', 'Monaco Grand Prix' | name of the race\n- \"date\" DATE, ~947 distinct, range 1950-05-13 .. 2017-11-26 | duration time\n- \"time\" VARCHAR, 76% null, ~19 distinct, e.g. '12:00:00', '14:00:00', '06:00:00' | time of the location\n- \"url\" VARCHAR, ~955 distinct, e.g. 'http://en.wikipedia.org/wiki/1950_Belgian_Grand_Prix', 'http://en.wikipedia.org/wiki/1950_British_Grand_Prix', 'http://en.wikipedia.org/wiki/1950_French_Grand_Prix' | introduction of races"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f2c5f982-f40a-408b-b1c6-6fc1daedc540",
+     "content": "Table drivers: 840 rows\nColumns:\n- \"driverId\" BIGINT, ~831 distinct, range 1 .. 841 | driver ID: the unique identification number identifying each driver\n- \"driverRef\" VARCHAR, ~856 distinct, e.g. 'Cannoc', 'Changy', 'abate' | driver reference name: driver reference name\n- \"number\" BIGINT, 96% null, ~36 distinct, range 2 .. 99 | number\n- \"code\" VARCHAR, 90% null, ~81 distinct, e.g. 'BIA', 'MAG', 'VER' | abbreviated code for drivers | values: if \"null\" or empty, it means it doesn't have code\n- \"forename\" VARCHAR, ~474 distinct, e.g. 'John', 'Mike', 'Peter' | forename\n- \"surname\" VARCHAR, ~780 distinct, e.g. 'Taylor', 'Wilson', 'Brabham' | surname\n- \"dob\" DATE, 0% null, ~789 distinct, range 1896-12-28 .. 1998-10-29 | date of birth: date of birth\n- \"nationality\" VARCHAR, ~42 distinct, e.g. 'British', 'American', 'Italian' | nationality of drivers\n- \"url\" VARCHAR, ~838 distinct, e.g. '', 'http://en.wikipedia.org/wiki/%C3%89lie_Bayol', 'http://en.wikipedia.org/wiki/%C3%89ric_Bernard' | the introduction website of the drivers"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-33164d66-7f72-446f-ac87-0c5810234bf7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT q2 FROM qualifying WHERE q2 IS NOT NULL AND q2 != '' LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-33164d66-7f72-446f-ac87-0c5810234bf7",
+     "content": "10 rows\nColumn types: q2 VARCHAR\nq2\n1:34.412\n1:34.188\n1:34.759\n1:34.627\n1:34.960\n1:34.811\n1:34.648\n1:34.967\n1:35.140\n1:35.000"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-58b31594-f8ac-486c-ba1f-f175abe56d5f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\nORDER BY q2_seconds ASC\nLIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-58b31594-f8ac-486c-ba1f-f175abe56d5f",
+     "content": "10 rows\nColumn types: surname VARCHAR, race_name VARCHAR, q2 VARCHAR, q2_seconds DOUBLE\nsurname | race_name | q2 | q2_seconds\nBottas | Austrian Grand Prix | 1:04.316 | 64.316\nVettel | Austrian Grand Prix | 1:04.772 | 64.772\nHamilton | Austrian Grand Prix | 1:04.800 | 64.8\nVerstappen | Austrian Grand Prix | 1:04.948 | 64.948\nR\u00e4ikk\u00f6nen | Austrian Grand Prix | 1:05.004 | 65.004\nRicciardo | Austrian Grand Prix | 1:05.161 | 65.161\nGrosjean | Austrian Grand Prix | 1:05.319 | 65.319\nP\u00e9rez | Austrian Grand Prix | 1:05.435 | 65.435\nSainz | Austrian Grand Prix | 1:05.544 | 65.544\nOcon | Austrian Grand Prix | 1:05.550 | 65.55"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-480d31b8-45ab-4fcb-9b25-206669be80e7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\nORDER BY q2_seconds ASC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-480d31b8-45ab-4fcb-9b25-206669be80e7",
+     "content": "191 rows (showing first 20)\nColumn types: surname VARCHAR, race_name VARCHAR, q2 VARCHAR, q2_seconds DOUBLE\nsurname | race_name | q2 | q2_seconds\nBottas | Austrian Grand Prix | 1:04.316 | 64.316\nVettel | Austrian Grand Prix | 1:04.772 | 64.772\nHamilton | Austrian Grand Prix | 1:04.800 | 64.8\nVerstappen | Austrian Grand Prix | 1:04.948 | 64.948\nR\u00e4ikk\u00f6nen | Austrian Grand Prix | 1:05.004 | 65.004\nRicciardo | Austrian Grand Prix | 1:05.161 | 65.161\nGrosjean | Austrian Grand Prix | 1:05.319 | 65.319\nP\u00e9rez | Austrian Grand Prix | 1:05.435 | 65.435\nSainz | Austrian Grand Prix | 1:05.544 | 65.544\nOcon | Austrian Grand Prix | 1:05.550 | 65.55\nH\u00fclkenberg | Austrian Grand Prix | 1:05.597 | 65.597\nAlonso | Austrian Grand Prix | 1:05.602 | 65.602\nVandoorne | Austrian Grand Prix | 1:05.741 | 65.741\nKvyat | Austrian Grand Prix | 1:05.884 | 65.884\nR\u00e4ikk\u00f6nen | Monaco Grand Prix | 1:12.231 | 72.231\nVettel | Monaco Grand Prix | 1:12.449 | 72.449\nHamilton | Canadian Grand Prix | 1:12.496 | 72.496\nBottas | Canadian Grand Prix | 1:12.563 | 72.563\nR\u00e4ikk\u00f6nen | Canadian Grand Prix | 1:12.580 | 72.58\nVerstappen | Monaco Grand Prix | 1:12.697 | 72.697"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dc2d4da4-0908-40d0-b9af-943bc1279c47",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MIN(CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE)) AS min_q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != '';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dc2d4da4-0908-40d0-b9af-943bc1279c47",
+     "content": "1 row\nColumn types: min_q2_seconds DOUBLE\nmin_q2_seconds\n64.316"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d55579fe-443b-45d2-a801-912767a4eb08",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  d.surname,\n  r.name AS race_name,\n  q.q2,\n  CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) AS q2_seconds\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL \n  AND q.q2 != ''\n  AND CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) = 64.316;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d55579fe-443b-45d2-a801-912767a4eb08",
+     "content": "1 row\nColumn types: surname VARCHAR, race_name VARCHAR, q2 VARCHAR, q2_seconds DOUBLE\nsurname | race_name | q2 | q2_seconds\nBottas | Austrian Grand Prix | 1:04.316 | 64.316"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f66ac772-889d-4f90-8a74-7ae8c1994e7d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT d.surname, r.name AS race_name\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND q.q2 IS NOT NULL\n  AND q.q2 != ''\n  AND CAST(split_part(q.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q2, ':', 2) AS DOUBLE) = (\n    SELECT MIN(CAST(split_part(q2_inner.q2, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q2_inner.q2, ':', 2) AS DOUBLE))\n    FROM qualifying q2_inner\n    JOIN races r_inner ON q2_inner.raceId = r_inner.raceId\n    WHERE r_inner.year = 2017\n      AND q2_inner.q2 IS NOT NULL\n      AND q2_inner.q2 != ''\n  );"
+     }
+    }
+   ]
+  }
+ ]
+}

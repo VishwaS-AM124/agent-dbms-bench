@@ -1,0 +1,552 @@
+{
+ "prompt": "Database: california_schools\nQuestion: I'm looking at the schools that the State Board of Education directly runs or charters. Which individual school among them had the most students score at least 1500 on the SAT? Please give me that school's name and its administrator's email address. If two schools tie on that count, list both.\nHint: Schools run or chartered by the State Board of Education are identified by their district ownership type.",
+ "gold_sql": "SELECT T2.School, T2.AdmEmail1 FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.DOCType = 'State Board of Education' AND T1.rtype = 'S' AND T1.NumGE1500 = (SELECT MAX(T3.NumGE1500) FROM satscores AS T3 INNER JOIN schools AS T4 ON T3.cds = T4.CDSCode WHERE T4.DOCType = 'State Board of Education' AND T3.rtype = 'S')",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "with sbe_schools as (\n  select s.\"School\" as school_name, s.\"AdmEmail1\" as admin_email, sa.\"NumGE1500\" as cnt\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n    and s.\"School\" is not null\n    and sa.\"NumGE1500\" is not null\n)\nselect school_name as \"School Name\", admin_email as \"Administrator Email\"\nfrom sbe_schools\nwhere cnt = (select max(cnt) from sbe_schools)\norder by school_name;",
+  "stop": "submitted",
+  "turns": 14,
+  "input_tokens": 42657,
+  "output_tokens": 8030,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 69376,
+  "llm_time_s": 101.04392129999906,
+  "tool_time_s": 0.2638537999991968,
+  "wall_time_s": 101.31292049999684,
+  "rate_limit_wait_s": 856.1263743000018,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 14,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 11
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.0033292999978584703,
+   "output_chars": 474,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "schools"
+   },
+   "latency_s": 0.011694000000716187,
+   "output_chars": 13734,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "describe_table",
+   "arguments": {
+    "table": "satscores"
+   },
+   "latency_s": 0.009070899999642279,
+   "output_chars": 1750,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "with sbe as (\n  select s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n)\nselect \"School\", \"AdmEmail1\"\nfrom sbe\nwhere \"NumGE1500\" = (select max(\"NumGE1500\") from sbe)\norder by \"School\";"
+   },
+   "latency_s": 0.027202699999179458,
+   "output_chars": 36,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select \"DOC\", count(*) as cnt from schools group by \"DOC\" order by \"DOC\";"
+   },
+   "latency_s": 0.025098400001297705,
+   "output_chars": 121,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select s.\"CDSCode\", s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\nfrom schools s\nleft join satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by s.\"School\";"
+   },
+   "latency_s": 0.02098130000013043,
+   "output_chars": 1581,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select count(*) as total, count(sa.cds) as with_sat from schools s\nleft join satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02';"
+   },
+   "latency_s": 0.018323899999813875,
+   "output_chars": 29,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\nfrom schools s\njoin satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by sa.\"NumGE1500\" desc nulls last;"
+   },
+   "latency_s": 0.02220339999985299,
+   "output_chars": 410,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select s.\"CDSCode\", s.\"School\", s.\"District\", s.\"AdmEmail1\", s.\"AdmEmail2\", sa.\"NumGE1500\", sa.\"sname\", sa.\"dname\"\nfrom schools s\njoin satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by sa.\"NumGE1500\" desc nulls last;"
+   },
+   "latency_s": 0.018553699999756645,
+   "output_chars": 1698,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select * from schools where \"District\" like '%Livermore Valley%' or \"School\" like '%Livermore Valley%';"
+   },
+   "latency_s": 0.04490499999883468,
+   "output_chars": 12102,
+   "is_error": false
+  },
+  {
+   "turn": 11,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select * from schools where \"CDSCode\" = '01766530000000';"
+   },
+   "latency_s": 0.02216720000069472,
+   "output_chars": 1051,
+   "is_error": false
+  },
+  {
+   "turn": 12,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select \"CDSCode\", \"School\", \"District\", \"AdmEmail1\" from schools where \"CDSCode\" like '0176653%';"
+   },
+   "latency_s": 0.008587899999838555,
+   "output_chars": 124,
+   "is_error": false
+  },
+  {
+   "turn": 12,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select cds, rtype, sname, NumGE1500 from satscores where cds like '0176653%' or cds like '1975697%' or cds like '3876703%' or cds like '1976497%';"
+   },
+   "latency_s": 0.017365399999107467,
+   "output_chars": 320,
+   "is_error": false
+  },
+  {
+   "turn": 13,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "with sbe as (\n  select s.\"School\" as school_name, s.\"AdmEmail1\" as admin_email, sa.\"NumGE1500\" as cnt\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n    and s.\"School\" is not null\n)\nselect school_name as \"School Name\", admin_email as \"Administrator Email\"\nfrom sbe\nwhere cnt = (select max(cnt) from sbe)\norder by school_name;"
+   },
+   "latency_s": 0.014370700002473313,
+   "output_chars": 97,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cc8571d7-2526-4f54-b53e-a0cbe5752e0f",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cc8571d7-2526-4f54-b53e-a0cbe5752e0f",
+     "content": "3 tables in database california_schools:\n- frpm (9,986 rows, 29 columns): CDSCode, Academic Year, County Code, District Code, School Code, County Name, District Name, School Name, District Type, School Type, \u2026\n- satscores (2,269 rows, 11 columns): cds, rtype, sname, dname, cname, enroll12, NumTstTakr, AvgScrRead, AvgScrMath, AvgScrWrite, \u2026\n- schools (17,686 rows, 49 columns): CDSCode, NCESDist, NCESSchool, StatusType, County, District, School, Street, StreetAbr, City, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-839f7f0c-b051-49c1-973a-c1d522969ef5",
+     "name": "describe_table",
+     "input": {
+      "table": "schools"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-839f7f0c-b051-49c1-973a-c1d522969ef5",
+     "content": "Table schools: 17,686 rows\nColumns:\n- \"CDSCode\" VARCHAR, ~17,333 distinct, e.g. '01100170000000', '01100170109835', '01100170112607' | CDSCode\n- \"NCESDist\" VARCHAR, 6% null, ~1,210 distinct, e.g. '0622710', '0634320', '0628050' | National Center for Educational Statistics school district identification number: This field represents the 7-digit National Center for Educational Statistics (NCES) school district identification number. The first 2 digits identify the state and the last 5 digits identify the school district. Comb\u2026\n- \"NCESSchool\" VARCHAR, 28% null, ~12,780 distinct, e.g. '12271', '00042', '00374' | National Center for Educational Statistics school identification number: This field represents the 5-digit NCES school identification number. The NCESSchool combined with the NCESDist form a unique 12-digit ID for each school.\n- \"StatusType\" VARCHAR, ~4 distinct, e.g. 'Active', 'Closed', 'Merged' | This field identifies the status of the district. | values: Definitions of the valid status types are listed below: \u00b7 Active: The district is in operation and providing instructional services. \u00b7 Closed: The district is not in operation and no longer providing instructional services. \u00b7 Merged: The district has combined with another district or districts. \u00b7 P\u2026\n- \"County\" VARCHAR, ~59 distinct, e.g. 'Los Angeles', 'San Diego', 'Orange' | County name\n- \"District\" VARCHAR, ~1,338 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Los Angeles County Special Ed' | District\n- \"School\" VARCHAR, 8% null, ~14,023 distinct, e.g. 'Lincoln Elementary', 'Washington Elementary', 'Jefferson Elementary' | School\n- \"Street\" VARCHAR, 2% null, ~13,643 distinct, e.g. '1398 Sperber Road', '3939 13th Street', '6767 Green Valley Road' | Street\n- \"StreetAbr\" VARCHAR, 2% null, ~14,127 distinct, e.g. '1398 Sperber Rd.', '3939 13th St.', '6767 Green Valley Rd.' | street address: The abbreviated street address of the school, district, or administrative authority\u2019s physical location. | values: The abbreviated street address of the school, district, or administrative authority\u2019s physical location. Note: Some records (primarily records of closed or retired schools) may not have data in this field.\n- \"City\" VARCHAR, 2% null, ~1,141 distinct, e.g. 'Los Angeles', 'San Diego', 'San Jose' | City\n- \"Zip\" VARCHAR, 2% null, ~11,492 distinct, e.g. '91723', '94558', '95959' | Zip\n- \"State\" VARCHAR, 2% null, ~1 distinct, e.g. 'CA' | State\n- \"MailStreet\" VARCHAR, 2% null, ~12,483 distinct, e.g. '1234 Arcadia Avenue', '5130 Riverside Drive', '2985 Bear Street, Building A' | MailStreet | values: The unabbreviated mailing address of the school, district, or administrative authority. Note: 1) Some entities (primarily closed or retired schools) may not have data in this field; 2) Many active entities have not provided a mailing street address. For your convenience we have filled the unpopulat\u2026\n- \"MailStrAbr\" VARCHAR, 2% null, ~12,217 distinct, e.g. '1234 Arcadia Ave.', '5130 Riverside Dr.', '2985 Bear St., Bldg. A' | mailing street address | values: the abbreviated mailing street address of the school, district, or administrative authority.Note: Many active entities have not provided a mailing street address. For your convenience we have filled the unpopulated MailStrAbr cells with StreetAbr data.\n- \"MailCity\" VARCHAR, 2% null, ~1,096 distinct, e.g. 'Los Angeles', 'San Diego', 'San Jose' | mailing city | values: The city associated with the mailing address of the school, district, or administrative authority. Note: Many entities have not provided a mailing address city. For your convenience we have filled the unpopulated MailCity cells with City data.\n- \"MailZip\" VARCHAR, 2% null, ~10,536 distinct, e.g. '94606', '91710-4130', '92626-4300' | mailing zip | values: The zip code associated with the mailing address of the school, district, or administrative authority. Note: Many entities have not provided a mailing address zip code. For your convenience we have filled the unpopulated MailZip cells with Zip data.\n- \"MailState\" VARCHAR, 2% null, ~1 distinct, e.g. 'CA' | mailing state | values: The state within the mailing address. For your convenience we have filled the unpopulated MailState cells with State data.\n- \"Phone\" VARCHAR, 34% null, ~10,861 distinct, e.g. '(805) 581-0202', '(619) 243-5014', '(562) 698-8121' | Phone\n- \"Ext\" VARCHAR, 97% null, ~381 distinct, e.g. '200', '201', '111' | extension: The phone number extension of the school, district, or administrative authority. | values: The phone number extension of the school, district, or administrative authority.\n- \"Website\" VARCHAR, 61% null, ~4,147 distinct, e.g. 'www.fusd.net', 'www.pusd.org', 'www.vusd.org' | The website address of the school, district, or administrative authority. | values: The website address of the school, district, or administrative authority.\n- \"OpenDate\" DATE, 8% null, ~1,390 distinct, range 1850-07-01 .. 2017-09-22 | The date the school opened.\n- \"ClosedDate\" DATE, 68% null, ~942 distinct, range 1980-07-01 .. 2016-09-01 | The date the school closed.\n- \"Charter\" BIGINT, 8% null, ~2 distinct, range 0 .. 1 | This field identifies a charter school. | values: The field is coded as follows: \u00b7 1 = The school is a charter \u00b7 0 = The school is not a charter\n- \"CharterNum\" VARCHAR, 90% null, ~1,772 distinct, e.g. '00D2', '0756', '00D1' | The charter school number, | values: 4-digit number assigned to a charter school.\n- \"FundingType\" VARCHAR, 91% null, ~3 distinct, e.g. 'Directly funded', 'Locally funded', 'Not in CS funding model' | Indicates the charter school funding type | values: Values are as follows: \u00b7 Not in CS (California School) funding model \u00b7 Locally funded \u00b7 Directly funded\n- \"DOC\" VARCHAR, ~12 distinct, e.g. '54', '52', '00' | District Ownership Code: District Ownership Code | values: The District Ownership Code (DOC) is the numeric code used to identify the category of the Administrative Authority. \u2022 00 - County Office of Education \u2022 02 \u2013 State Board of Education \u2022 03 \u2013 Statewide Benefit Charter \u2022 31 \u2013 State Special Schools \u2022 34 \u2013 Non-school Location* \u2022 52 \u2013 Elementary School D\u2026\n- \"DOCType\" VARCHAR, ~12 distinct, e.g. 'Unified School District', 'Elementary School District', 'County Office of Education (COE)' | The District Ownership Code Type: The District Ownership Code Type is the text description of the DOC category. | values: (See text values in DOC field description above)\n- \"SOC\" VARCHAR, 8% null, ~20 distinct, e.g. '60', '66', '62' | School Ownership Code: The School Ownership Code is a numeric code used to identify the type of school. | values: \u2022 08 - Preschool \u2022 09 \u2013 Special Education Schools (Public) \u2022 11 \u2013 Youth Authority Facilities (CEA) \u2022 13 \u2013 Opportunity Schools \u2022 14 \u2013 Juvenile Court Schools \u2022 15 \u2013 Other County or District Programs \u2022 31 \u2013 State Special Schools \u2022 60 \u2013 Elementary School (Public) \u2022 61 \u2013 Elementary School in 1 School Di\u2026\n- \"SOCType\" VARCHAR, 8% null, ~20 distinct, e.g. 'Elementary Schools (Public)', 'High Schools (Public)', 'Intermediate/Middle Schools (Public)' | School Ownership Code Type: The School Ownership Code Type is the text description of the type of school. | values: The School Ownership Code Type is the text description of the type of school.\n- \"EdOpsCode\" VARCHAR, 32% null, ~13 distinct, e.g. 'TRAD', 'CON', 'COMMDAY' | Education Option Code: The Education Option Code is a short text description of the type of education offered. | values: \u2022 ALTSOC \u2013 Alternative School of Choice \u2022 COMM \u2013 County Community School \u2022 COMMDAY \u2013 Community Day School \u2022 CON \u2013 Continuation School \u2022 JUV \u2013 Juvenile Court School \u2022 OPP \u2013 Opportunity School \u2022 YTH \u2013 Youth Authority School \u2022 SSS \u2013 State Special School \u2022 SPEC \u2013 Special Education School \u2022 TRAD \u2013 Tradi\u2026\n- \"EdOpsName\" VARCHAR, 32% null, ~13 distinct, e.g. 'Traditional', 'Continuation School', 'Community Day School' | Educational Option Name: Educational Option Name | values: The Educational Option Name is the long text description of the type of education being offered.\n- \"EILCode\" VARCHAR, 8% null, ~7 distinct, e.g. 'ELEM', 'HS', 'UG' | Educational Instruction Level Code: The Educational Instruction Level Code is a short text description of the institution's type relative to the grade range served. | values: \u2022 A \u2013 Adult \u2022 ELEM \u2013 Elementary \u2022 ELEMHIGH \u2013 Elementary-High Combination \u2022 HS \u2013 High School \u2022 INTMIDJR \u2013 Intermediate/Middle/Junior High \u2022 PS \u2013 Preschool \u2022 UG \u2013 Ungraded\n- \"EILName\" VARCHAR, 8% null, ~7 distinct, e.g. 'Elementary', 'High School', 'Ungraded' | Educational Instruction Level Name: The Educational Instruction Level Name is the long text description of the institution\u2019s type relative to the grade range served. | values: The Educational Instruction Level Name is the long text description of the institution\u2019s type relative to the grade range served.\n- \"GSoffered\" VARCHAR, 22% null, ~96 distinct, e.g. 'K-5', '9-12', 'K-6' | grade span offered: The grade span offered is the lowest grade and the highest grade offered or supported by the school, district, or administrative authority. This field might differ from the grade span served as reported in the most recent certified California Longitudinal Pupil Achievement (CALP\u2026 | values: For example XYZ School might display the following data: GSoffered = P\u2013Adult GSserved = K\u201312\n- \"GSserved\" VARCHAR, 32% null, ~83 distinct, e.g. 'K-5', 'K-6', '9-12' | grade span served.: It is the lowest grade and the highest grade of student enrollment as reported in the most recent certified CALPADS Fall 1 data collection. Only K\u201312 enrollment is reported through CALPADS. This field may differ from the grade span offered. | values: commonsense evidence: 1. Only K\u201312 enrollment is reported through CALPADS 2. Note: Special programs at independent study, alternative education, and special education schools will often exceed the typical grade span for schools of that type\n- \"Virtual\" VARCHAR, 39% null, ~3 distinct, e.g. 'N', 'P', 'F' | This field identifies the type of virtual instruction offered by the school. Virtual instruction is instruction in which students and teachers are separated by time and/or location, and interaction occurs via computers and/or telecommunications technologies. | values: The field is coded as follows: \u00b7 F = Exclusively Virtual \u2013 The school has no physical building where students meet with each other or with teachers, all instruction is virtual. \u00b7 V = Primarily Virtual \u2013 The school focuses on a systematic program of virtual instruction but includes some physical mee\u2026\n- \"Magnet\" BIGINT, 40% null, ~2 distinct, range 0 .. 1 | This field identifies whether a school is a magnet school and/or provides a magnet program. | values: The field is coded as follows: \u00b7 1 = Magnet - The school is a magnet school and/or offers a magnet program. \u00b7 0 = Not Magnet - The school is not a magnet school and/or does not offer a magnet program. commonsense evidence: Note: Preschools and adult education centers do not contain a magnet school \u2026\n- \"Latitude\" DOUBLE, 27% null, ~11,524 distinct, range 32.547737 .. 44.219305 | The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the equator measured north to south. | values: The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the equator measured north to south.\n- \"Longitude\" DOUBLE, 27% null, ~11,309 distinct, range -124.28481 .. -83.781133 | The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the prime meridian (Greenwich, England) measured from west to east. | values: The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the prime meridian (Greenwich, England) measured from west to east.\n- \"AdmFName1\" VARCHAR, 34% null, ~2,274 distinct, e.g. 'David', 'Michael', 'John' | administrator's first name: administrator's first name | values: The superintendent\u2019s or principal\u2019s first name. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmLName1\" VARCHAR, 34% null, ~6,748 distinct, e.g. 'Johnson', 'Smith', 'Garcia' | administrator's last name: administrator's last name | values: The superintendent\u2019s or principal\u2019s last name. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmEmail1\" VARCHAR, 34% null, ~10,240 distinct, e.g. 'delphine.sherman@aspirepublicschools.org', 'jcrawford@campbellusd.org', 'snicol@yosemiteusd.org' | administrator's email address: administrator's email address | values: The superintendent\u2019s or principal\u2019s email address. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmFName2\" VARCHAR, 98% null, ~294 distinct, e.g. 'Steve', 'Delphine', 'Michael' | values: SAME as 1\n- \"AdmLName2\" VARCHAR, 98% null, ~356 distinct, e.g. 'Sherman', 'Jones', 'Atoian'\n- \"AdmEmail2\" VARCHAR, 98% null, ~372 distinct, e.g. 'delphine.sherman@aspirepublicschools.org', 'aatoian@maderacoe.us', 'cindy.petersen@gcccharters.org'\n- \"AdmFName3\" VARCHAR, 100% null, ~39 distinct, e.g. 'Eric', 'Mark', 'Alex' | values: not useful\n- \"AdmLName3\" VARCHAR, 100% null, ~43 distinct, e.g. 'Andreasen', 'Ayala', 'Bergmann' | values: not useful\n- \"AdmEmail3\" VARCHAR, 100% null, ~41 distinct, e.g. 'amos.nugent@gcccharters.org', 'andrew.estrada@cvesd.org', 'arojas@lpvrop.org' | values: not useful\n- \"LastUpdate\" DATE, ~779 distinct, range 1999-06-24 .. 2016-10-12 | values: when is this record updated last time"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cf7733bb-6f17-4e80-8e46-8b70b1c2fed3",
+     "name": "describe_table",
+     "input": {
+      "table": "satscores"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cf7733bb-6f17-4e80-8e46-8b70b1c2fed3",
+     "content": "Table satscores: 2,269 rows\nForeign keys: cds -> schools.CDSCode\nColumns:\n- \"cds\" VARCHAR, ~2,275 distinct, e.g. '01100170000000', '01100170109835', '01100170112607' | California Department Schools\n- \"rtype\" VARCHAR, ~2 distinct, e.g. 'S', 'D' | rtype | values: unuseful\n- \"sname\" VARCHAR, 23% null, ~1,615 distinct, e.g. 'Middle College High', 'Foothill High', 'Independence High' | school name: school name\n- \"dname\" VARCHAR, ~516 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | district name: district segment\n- \"cname\" VARCHAR, ~58 distinct, e.g. 'Los Angeles', 'San Diego', 'San Bernardino' | county name: county name\n- \"enroll12\" BIGINT, ~815 distinct, range 0 .. 43324 | enrollment (1st-12nd grade): enrollment (1st-12nd grade)\n- \"NumTstTakr\" BIGINT, ~541 distinct, range 0 .. 24305 | Number of Test Takers: Number of Test Takers in this school | values: number of test takers in each school\n- \"AvgScrRead\" BIGINT, 26% null, ~267 distinct, range 308 .. 653 | average scores in Reading: average scores in Reading | values: average scores in Reading\n- \"AvgScrMath\" BIGINT, 26% null, ~301 distinct, range 289 .. 699 | average scores in Math: average scores in Math | values: average scores in Math\n- \"AvgScrWrite\" BIGINT, 26% null, ~266 distinct, range 312 .. 671 | average scores in writing: average scores in writing | values: average scores in writing\n- \"NumGE1500\" BIGINT, 26% null, ~368 distinct, range 0 .. 5837 | Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 | values: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 commonsense evidence: Excellence Rate = NumGE1500 / NumTstTakr"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-efdea17c-a844-48f1-b12b-ff809cb21047",
+     "name": "run_sql",
+     "input": {
+      "sql": "with sbe as (\n  select s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n)\nselect \"School\", \"AdmEmail1\"\nfrom sbe\nwhere \"NumGE1500\" = (select max(\"NumGE1500\") from sbe)\norder by \"School\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-efdea17c-a844-48f1-b12b-ff809cb21047",
+     "content": "1 row\nSchool | AdmEmail1\nNULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3fd6f771-2644-4e2f-b82e-95373736a15e",
+     "name": "run_sql",
+     "input": {
+      "sql": "select \"DOC\", count(*) as cnt from schools group by \"DOC\" order by \"DOC\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3fd6f771-2644-4e2f-b82e-95373736a15e",
+     "content": "12 rows\nDOC | cnt\n00 | 1703\n02 | 69\n03 | 11\n31 | 6\n34 | 49\n42 | 2\n52 | 4378\n54 | 10190\n56 | 1079\n58 | 33\n98 | 156\n99 | 10"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-47c4be85-e156-413d-a466-a9ff2ff92a0b",
+     "name": "run_sql",
+     "input": {
+      "sql": "select s.\"CDSCode\", s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\nfrom schools s\nleft join satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by s.\"School\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-47c4be85-e156-413d-a466-a9ff2ff92a0b",
+     "content": "69 rows (showing first 20)\nCDSCode | School | AdmEmail1 | NumGE1500\n19769680109926 | Academia Avance Charter | ricardo.mireles@academiaavance.com | NULL\n19763310107235 | Academy of Culture and Technology | NULL | NULL\n19768850130799 | Anahuacalmecac International University Preparatory of North America | NULL | NULL\n19768850132928 | Anahuacalmecac International University Preparatory of North America | sembrador@dignidad.org | NULL\n37770320134577 | Audeo Charter II | jgarrity@audeocharterschool.net | NULL\n19765470118760 | Barack Obama Charter | cnorman@ingeniumschools.org | NULL\n33769430132522 | Baypoint Preparatory Academy | nspencer@bayshoreprep.org | NULL\n57766950121806 | California College, Career & Technical Education Center | NULL | NULL\n48766610108712 | Dixon Montessori Charter | NULL | NULL\n19765210117390 | Doris Topsy-Elvord Academy | NULL | NULL\n41764300110015 | High Tech High Bayshore | NULL | NULL\n19764970115725 | Lifeline Education Charter | pauladeg@yahoo.com | 0\n30768930130765 | Magnolia Science Academy Santa Ana | lbschlottman@magnoliapublicschools.org | NULL\n19756636120158 | New West Charter | sweir@newwestcharter.org | NULL\n36767110114017 | Nova Meridian Academy | NULL | NULL\n42769500132894 | Olive Grove Charter | lmudge.olivegrove@gmail.com | NULL\n38769190132159 | OnePurpose | antonio@onepurposeschool.org | NULL\n34769350132480 | Paramount Collegiate Academy | dcdouglas@pcaeducation.org | NULL\n19769920133900 | Prepa Tec Los Angeles High | j.salas.hs@prepatec.org | NULL\n15756301530500 | Ridgecrest Charter | miriam.hogg@rcharter.org | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6e433791-4add-43f2-b17c-a17e26915339",
+     "name": "run_sql",
+     "input": {
+      "sql": "select count(*) as total, count(sa.cds) as with_sat from schools s\nleft join satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6e433791-4add-43f2-b17c-a17e26915339",
+     "content": "1 row\ntotal | with_sat\n69 | 9"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8bd4a0c3-8a07-4baf-b2ec-a5382a410ca4",
+     "name": "run_sql",
+     "input": {
+      "sql": "select s.\"School\", s.\"AdmEmail1\", sa.\"NumGE1500\"\nfrom schools s\njoin satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by sa.\"NumGE1500\" desc nulls last;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8bd4a0c3-8a07-4baf-b2ec-a5382a410ca4",
+     "content": "9 rows\nSchool | AdmEmail1 | NumGE1500\nNULL | NULL | 45\nNULL | lberger@thesae.k12.ca.us | 10\nSchool of Arts and Enterprise | gnesbitt@thesae.k12.ca.us | 10\nNULL | NULL | 8\nSan Francisco Flex Academy | NULL | 8\nNULL | pauladeg@yahoo.com | 0\nLifeline Education Charter | pauladeg@yahoo.com | 0\nNULL | sembrador@dignidad.org | NULL\nAnahuacalmecac International University Preparatory of North America | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9715559f-38b6-4067-a2fd-d738c422a4a7",
+     "name": "run_sql",
+     "input": {
+      "sql": "select s.\"CDSCode\", s.\"School\", s.\"District\", s.\"AdmEmail1\", s.\"AdmEmail2\", sa.\"NumGE1500\", sa.\"sname\", sa.\"dname\"\nfrom schools s\njoin satscores sa on s.\"CDSCode\" = sa.cds\nwhere s.\"DOC\" = '02'\norder by sa.\"NumGE1500\" desc nulls last;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9715559f-38b6-4067-a2fd-d738c422a4a7",
+     "content": "9 rows\nCDSCode | School | District | AdmEmail1 | AdmEmail2 | NumGE1500 | sname | dname\n01766530000000 | NULL | SBE - Livermore Valley Charter Preparatory High | NULL | NULL | 45 | NULL | SBE - Livermore Valley Charter Preparatory High\n19756970000000 | NULL | SBE - The School of Arts and Enterprise | lberger@thesae.k12.ca.us | NULL | 10 | NULL | SBE - The School of Arts and Enterprise\n19756971996693 | School of Arts and Enterprise | SBE - The School of Arts and Enterprise | gnesbitt@thesae.k12.ca.us | lberger@thesae.k12.ca.us | 10 | School of Arts and Enterprise | SBE - The School of Arts and Enterprise\n38767030000000 | NULL | SBE - San Francisco Flex Academy | NULL | NULL | 8 | NULL | SBE - San Francisco Flex Academy\n38767030121814 | San Francisco Flex Academy | SBE - San Francisco Flex Academy | NULL | NULL | 8 | San Francisco Flex Academy | SBE - San Francisco Flex Academy\n19764970000000 | NULL | SBE - Lifeline Education Charter | pauladeg@yahoo.com | NULL | 0 | NULL | SBE - Lifeline Education Charter\n19764970115725 | Lifeline Education Charter | SBE - Lifeline Education Charter | pauladeg@yahoo.com | tiniacortez@ymail.com | 0 | Lifeline Education Charter | SBE - Lifeline Education Charter\n19768850000000 | NULL | SBE - Anahuacalmecac International University Preparatory of North America | sembrador@dignidad.org | NULL | NULL | NULL | SBE - Anahuacalmecac International Preparatory Hig\n19768850130799 | Anahuacalmecac International University Preparatory of North America | SBE - Anahuacalmecac International University Preparatory of North America | NULL | NULL | NULL | Anahuacalmecac International University Preparator | SBE - Anahuacalmecac International Preparatory Hig"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-472fd367-ea1c-4174-b10c-06e9a6f277a4",
+     "name": "run_sql",
+     "input": {
+      "sql": "select * from schools where \"District\" like '%Livermore Valley%' or \"School\" like '%Livermore Valley%';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-472fd367-ea1c-4174-b10c-06e9a6f277a4",
+     "content": "34 rows (showing first 20)\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01612000000000 | 0622110 | NULL | Active | Alameda | Livermore Valley Joint Unified | NULL | 685 East Jack London Boulevard | 685 East Jack London Blvd. | Livermore | 94551-1899 | CA | 685 East Jack London Boulevard | 685 East Jack London Blvd. | Livermore | 94551-1899 | CA | (925) 606-3200 | NULL | www.livermoreschools.com | NULL | NULL | NULL | NULL | NULL | 54 | Unified School District | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.689031 | -121.79177 | Kelly | Bowers | kbowers@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-23\n01612000107839 | 0622110 | 10736 | Active | Alameda | Livermore Valley Joint Unified | Livermore Valley Charter | 3142 Constitution Drive | 3142 Constitution Dr. | Livermore | 94551-7570 | CA | 3142 Constitution Drive | 3142 Constitution Dr. | Livermore | 94551-7570 | CA | (925) 443-1690 | NULL | www.lvcs.org | 2005-08-31 | NULL | 1 | 1565 | Directly funded | 54 | Unified School District | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-8 | N | 0 | 37.704857 | -121.81841 | Lynn | Lysko | llysko@trivalleylearning.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-09-26\n01612000120931 | 0622110 | 12554 | Active | Alameda | Livermore Valley Joint Unified | Livermore Valley Charter Preparatory High | 3090 Independence Drive | 3090 Independence Dr. | Livermore | 94551-9493 | CA | 3090 Independence Drive | 3090 Independence Dr. | Livermore | 94551-9493 | CA | (925) 456-9000 | NULL | www.lvcp.org | 2010-08-24 | NULL | 1 | 1124 | Directly funded | 54 | Unified School District | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.706796 | -121.81536 | Lynn | Lysko | llysko@trivalleylearning.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-09-28\n01612000123554 | 0622110 | 13251 | Closed | Alameda | Livermore Valley Joint Unified | Special Education Preschool | 5650 Senic Avenue | 5650 Senic Ave. | Livermore | 94551 | CA | 5650 Senic Avenue | 5650 Senic Ave. | Livermore | 94551 | CA | NULL | NULL | NULL | 1981-08-01 | 2015-09-25 | 0 | NULL | NULL | 54 | Unified School District | 08 | Preschool | SPEC | Special Education School | PS | Preschool | P | NULL | N | NULL | 37.717048 | -121.72761 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-25\n01612000130393 | 0622110 | 08877 | Active | Alameda | Livermore Valley Joint Unified | Vineyard Alternative | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550-5043 | CA | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550-5043 | CA | (925) 606-4722 | NULL | http://vineyard.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 63 | Alternative Schools of Choice | ALTSOC | Alternative School of Choice | ELEMHIGH | Elementary-High Combination | 1-12 | 2-12 | N | 0 | 37.677172 | -121.73987 | Alex | Eckert | aeckert@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-19\n01612000130492 | 0622110 | 01726 | Closed | Alameda | Livermore Valley Joint Unified | Phoenix High (Continuation) | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550-4549 | CA | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550-4549 | CA | NULL | NULL | www.livermoreschools.com | 1993-09-07 | 2013-09-18 | 0 | NULL | NULL | 54 | Unified School District | 68 | Continuation High Schools | CON | Continuation School | HS | High School | 9-12 | 10 | NULL | NULL | 37.678902 | -121.76674 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2013-10-18\n01612000132670 | 0622110 | 02621 | Active | Alameda | Livermore Valley Joint Unified | Del Valle Continuation High | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550-4549 | CA | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550-4549 | CA | (925) 606-4709 | NULL | http://dvchs.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 68 | Continuation High Schools | CON | Continuation School | HS | High School | 7-12 | 9-12 | N | 0 | 37.678902 | -121.76674 | Darrel | Avilla | davilla@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-16\n01612000133397 | 0622110 | 02626 | Active | Alameda | Livermore Valley Joint Unified | Granada High | 400 Wall Street | 400 Wall St. | Livermore | 94550-4066 | CA | 400 Wall Street | 400 Wall St. | Livermore | 94550-4066 | CA | (925) 606-4800 | NULL | www.granadahs.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.675206 | -121.78984 | PJ | Daley | pdaley@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-20\n01612000134536 | 0622110 | 02630 | Active | Alameda | Livermore Valley Joint Unified | Livermore High | 600 Maple Street | 600 Maple St. | Livermore | 94550-3298 | CA | 600 Maple Street | 600 Maple St. | Livermore | 94550-3298 | CA | (925) 606-4812 | NULL | www.livermorehs.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.680526 | -121.76173 | Vicki | Scudder | vscudder@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-15\n01612000138826 | 0622110 | 13601 | Active | Alameda | Livermore Valley Joint Unified | Livermore Adult | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550 | CA | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550 | CA | (925) 606-4722 | NULL | http://livermoreadulted.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 70 | Adult Education Centers | TRAD | Traditional | A | Adult | Adult | NULL | N | NULL | 37.676878 | -121.74036 | Alex | Eckert | aeckert@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-20\n01612006001218 | 0622110 | 02881 | Closed | Alameda | Livermore Valley Joint Unified | Almond Avenue Elementary | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550-5029 | CA | 1401 Almond Avenue | 1401 Almond Ave. | Livermore | 94550-5029 | CA | NULL | NULL | www.lvjusd.k12.ca.us | 1994-08-01 | 2004-07-01 | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | NULL | NULL | ELEM | Elementary | K-5 | K-5 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2009-01-30\n01612006001226 | 0622110 | NULL | Closed | Alameda | Livermore Valley Joint Unified | Alphonso Ladd Elem (TMR) | 2820 Ladd Avenue | 2820 Ladd Ave. | Livermore | 94550 | CA | 2820 Ladd Avenue | 2820 Ladd Ave. | Livermore | 94550 | CA | NULL | NULL | NULL | 1980-07-01 | 1989-06-30 | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | NULL | NULL | UG | Ungraded | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 1999-06-24\n01612006001234 | 0622110 | 02622 | Active | Alameda | Livermore Valley Joint Unified | Junction K-8 | 298 Junction Avenue | 298 Junction Ave. | Livermore | 94551-5903 | CA | 298 Junction Avenue | 298 Junction Ave. | Livermore | 94551-5903 | CA | (925) 606-4720 | NULL | http://jams.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-8 | N | 0 | 37.687022 | -121.76704 | Dayna | Taylor | dtaylor@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-20\n01612006001242 | 0622110 | 02623 | Active | Alameda | Livermore Valley Joint Unified | East Avenue Middle | 3951 East Avenue | 3951 East Ave. | Livermore | 94550-4830 | CA | 3951 East Avenue | 3951 East Ave. | Livermore | 94550-4830 | CA | (925) 606-4711 | NULL | http://eams.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 62 | Intermediate/Middle Schools (Public) | TRAD | Traditional | INTMIDJR | Intermediate/Middle/Junior High | 6-8 | 6-8 | N | 0 | 37.679821 | -121.75005 | Helen | Gladden | hgladden@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-15\n01612006001259 | 0622110 | 02624 | Active | Alameda | Livermore Valley Joint Unified | Emma C. Smith Elementary | 391 Ontario Drive | 391 Ontario Dr. | Livermore | 94550-5249 | CA | 391 Ontario Drive | 391 Ontario Dr. | Livermore | 94550-5249 | CA | (925) 606-4750 | NULL | http://smith.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-5 | K-5 | N | 0 | 37.667168 | -121.7964 | Tammy | Rankin | trankin@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-15\n01612006001267 | 0622110 | NULL | Closed | Alameda | Livermore Valley Joint Unified | Fifth Street Elementary | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550 | CA | 2253 Fifth Street | 2253 Fifth St. | Livermore | 94550 | CA | NULL | NULL | NULL | 1980-07-01 | 1989-06-30 | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | NULL | NULL | UG | Ungraded | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 1999-06-24\n01612006001275 | 0622110 | NULL | Closed | Alameda | Livermore Valley Joint Unified | Green Elementary | 715 Laughlin Road | 715 Laughlin Rd. | Livermore | 94550 | CA | 715 Laughlin Road | 715 Laughlin Rd. | Livermore | 94550 | CA | NULL | NULL | NULL | 1980-07-01 | 1989-06-30 | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | NULL | NULL | UG | Ungraded | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 1999-06-24\n01612006001283 | 0622110 | 02627 | Active | Alameda | Livermore Valley Joint Unified | Jackson Avenue Elementary | 554 Jackson Avenue | 554 Jackson Ave. | Livermore | 94550-3434 | CA | 554 Jackson Avenue | 554 Jackson Ave. | Livermore | 94550-3434 | CA | (925) 606-4717 | NULL | http://jackson.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-5 | K-5 | N | 0 | 37.684923 | -121.74262 | Shari | Johnston | sjohnston@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-15\n01612006001291 | 0622110 | 02628 | Active | Alameda | Livermore Valley Joint Unified | Joe Michell | 1001 Elaine Avenue | 1001 Elaine Ave. | Livermore | 94550-5414 | CA | 1001 Elaine Avenue | 1001 Elaine Ave. | Livermore | 94550-5414 | CA | (925) 606-4738 | NULL | http://joemichell.schoolloop.com/ | 1980-07-01 | NULL | 0 | NULL | NULL | 54 | Unified School District | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-8 | N | 0 | 37.669568 | -121.7835 | Laura | Lembo | llembo@lvjusd.k12.ca.us | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-15\n01612006001309 | 0622110 | 02629 | Closed | Alameda | Livermore Valley Joint Unified | Junction Avenue Middle | 298 Junction Avenue | 298 Junction Ave. | Livermore | 94551-5903 | CA | 298 Junction Avenue | 298 Junction Ave. | Livermore | 94551-5903 | CA | NULL | NULL | www.livermoreschools.com | 1980-07-01 | 2010-06-30 | 0 | NULL | NULL | 54 | Unified School District | 62 | Intermediate/Middle Schools (Public) | TRAD | Traditional | INTMIDJR | Intermediate/Middle/Junior High | 6-8 | 6-8 | NULL | NULL | 37.687022 | -121.76704 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2013-07-02"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1609e2c0-37c8-4230-8d99-c83dbeee3cca",
+     "name": "run_sql",
+     "input": {
+      "sql": "select * from schools where \"CDSCode\" = '01766530000000';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 11,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1609e2c0-37c8-4230-8d99-c83dbeee3cca",
+     "content": "1 row\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01766530000000 | 0601344 | NULL | Closed | Alameda | SBE - Livermore Valley Charter Preparatory High | NULL | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551-1756 | CA | 2451 Portola Avenue | 2451 Portola Ave. | Livermore | 94551-1756 | CA | NULL | NULL | www.tvlcboard.org | NULL | NULL | NULL | NULL | NULL | 02 | State Board of Education | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.691041 | -121.77055 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2016-01-14"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 12,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ef223dc2-b87e-4974-a4e5-dffe09716019",
+     "name": "run_sql",
+     "input": {
+      "sql": "select \"CDSCode\", \"School\", \"District\", \"AdmEmail1\" from schools where \"CDSCode\" like '0176653%';"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c55d0421-9476-49e1-bd60-a4423ae1662a",
+     "name": "run_sql",
+     "input": {
+      "sql": "select cds, rtype, sname, NumGE1500 from satscores where cds like '0176653%' or cds like '1975697%' or cds like '3876703%' or cds like '1976497%';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 12,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ef223dc2-b87e-4974-a4e5-dffe09716019",
+     "content": "1 row\nCDSCode | School | District | AdmEmail1\n01766530000000 | NULL | SBE - Livermore Valley Charter Preparatory High | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c55d0421-9476-49e1-bd60-a4423ae1662a",
+     "content": "7 rows\ncds | rtype | sname | NumGE1500\n01766530000000 | D | NULL | 45\n19756970000000 | D | NULL | 10\n19756971996693 | S | School of Arts and Enterprise | 10\n19764970000000 | D | NULL | 0\n19764970115725 | S | Lifeline Education Charter | 0\n38767030000000 | D | NULL | 8\n38767030121814 | S | San Francisco Flex Academy | 8"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 13,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6f60ddc6-7365-4f08-b7bb-a66e3a4149e4",
+     "name": "run_sql",
+     "input": {
+      "sql": "with sbe as (\n  select s.\"School\" as school_name, s.\"AdmEmail1\" as admin_email, sa.\"NumGE1500\" as cnt\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n    and s.\"School\" is not null\n)\nselect school_name as \"School Name\", admin_email as \"Administrator Email\"\nfrom sbe\nwhere cnt = (select max(cnt) from sbe)\norder by school_name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 13,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6f60ddc6-7365-4f08-b7bb-a66e3a4149e4",
+     "content": "1 row\nSchool Name | Administrator Email\nSchool of Arts and Enterprise | gnesbitt@thesae.k12.ca.us"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 14,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-478fd448-603c-4ae9-a333-4a5f24742ad9",
+     "name": "submit_answer",
+     "input": {
+      "sql": "with sbe_schools as (\n  select s.\"School\" as school_name, s.\"AdmEmail1\" as admin_email, sa.\"NumGE1500\" as cnt\n  from schools s\n  join satscores sa on s.\"CDSCode\" = sa.cds\n  where s.\"DOC\" = '02'\n    and s.\"School\" is not null\n    and sa.\"NumGE1500\" is not null\n)\nselect school_name as \"School Name\", admin_email as \"Administrator Email\"\nfrom sbe_schools\nwhere cnt = (select max(cnt) from sbe_schools)\norder by school_name;"
+     }
+    }
+   ]
+  }
+ ]
+}

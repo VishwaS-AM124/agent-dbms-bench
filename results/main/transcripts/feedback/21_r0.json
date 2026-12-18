@@ -1,0 +1,571 @@
+{
+ "prompt": "Database: california_schools\nQuestion: For the 2014-2015 academic year, what was the average number of enrolled students aged 5 to 17 eligible for free or reduced price meals per Youth Authority school? Count every Youth Authority school regardless of its status (active, closed, or merged), and treat a Youth Authority school with no meal-program record as zero. Please give me just that one number, rounded to two decimal places.\nHint: A Youth Authority school is a school the state directory classifies as a Youth Authority Facility.",
+ "gold_sql": "SELECT ROUND(SUM(COALESCE(T1.`FRPM Count (Ages 5-17)`, 0.0)) * 1.0 / COUNT(T2.CDSCode), 2) AS avg_frpm_ages_5_17 FROM schools AS T2 LEFT JOIN frpm AS T1 ON T1.CDSCode = T2.CDSCode WHERE T2.SOCType LIKE '%Youth Authority%'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH ya_schools AS (\n  SELECT CDSCode\n  FROM schools\n  WHERE SOCType = 'Youth Authority Facilities'\n),\nfrpm_ya AS (\n  SELECT y.CDSCode,\n         COALESCE(f.\"FRPM Count (Ages 5-17)\", 0) AS frpm_count\n  FROM ya_schools y\n  LEFT JOIN frpm f\n    ON f.CDSCode = y.CDSCode\n   AND f.\"Academic Year\" = '2014-2015'\n)\nSELECT ROUND(AVG(frpm_count)::numeric, 2) AS average_frpm_count\nFROM frpm_ya;",
+  "stop": "submitted",
+  "turns": 15,
+  "input_tokens": 24391,
+  "output_tokens": 3099,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 26016,
+  "llm_time_s": 73.30262089999087,
+  "tool_time_s": 0.34102330000678194,
+  "wall_time_s": 73.64896069999122,
+  "rate_limit_wait_s": 795.7598289000089,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 14,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 14
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.03522590000102355,
+   "output_chars": 61,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.028860100001111277,
+   "output_chars": 1253,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.030010200000106124,
+   "output_chars": 1253,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.023360799999863957,
+   "output_chars": 233,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.02918830000089656,
+   "output_chars": 233,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM schools LIMIT 5;"
+   },
+   "latency_s": 0.038286500002868706,
+   "output_chars": 4896,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.007544500000221888,
+   "output_chars": 1387,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.026740799999970477,
+   "output_chars": 372,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT DOCType FROM schools WHERE DOCType IS NOT NULL ORDER BY DOCType;"
+   },
+   "latency_s": 0.024864499999239342,
+   "output_chars": 363,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT SOCType FROM schools WHERE SOCType IS NOT NULL ORDER BY SOCType;"
+   },
+   "latency_s": 0.023854799997934606,
+   "output_chars": 572,
+   "is_error": false
+  },
+  {
+   "turn": 11,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.027696700002707075,
+   "output_chars": 372,
+   "is_error": false
+  },
+  {
+   "turn": 12,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position OFFSET 20;"
+   },
+   "latency_s": 0.010980399998516077,
+   "output_chars": 330,
+   "is_error": false
+  },
+  {
+   "turn": 13,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm;"
+   },
+   "latency_s": 0.009809800001676194,
+   "output_chars": 65,
+   "is_error": false
+  },
+  {
+   "turn": 14,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.SOCType, COUNT(*) FROM schools s WHERE s.SOCType = 'Youth Authority Facilities' GROUP BY s.SOCType;"
+   },
+   "latency_s": 0.024600000000646105,
+   "output_chars": 111,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ead1b0bb-b287-40f5-9e0a-673ac16f6185",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ead1b0bb-b287-40f5-9e0a-673ac16f6185",
+     "content": "3 rows\nColumn types: name VARCHAR\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8f5830fc-b8d2-4b62-9be5-ac76b520dede",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8f5830fc-b8d2-4b62-9be5-ac76b520dede",
+     "content": "49 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a6bafd52-2d73-4a8e-8139-e5f58f0f5592",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a6bafd52-2d73-4a8e-8139-e5f58f0f5592",
+     "content": "49 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cbe24710-30a0-4fc2-9abe-c847fb9a9d01",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cbe24710-30a0-4fc2-9abe-c847fb9a9d01",
+     "content": "49 rows (showing first 20)\nColumn types: column_name VARCHAR\ncolumn_name\nCDSCode\nNCESDist\nNCESSchool\nStatusType\nCounty\nDistrict\nSchool\nStreet\nStreetAbr\nCity\nZip\nState\nMailStreet\nMailStrAbr\nMailCity\nMailZip\nMailState\nPhone\nExt\nWebsite"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-56fd3365-4bb6-49ca-9d2b-d581c739a3f2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='schools' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-56fd3365-4bb6-49ca-9d2b-d581c739a3f2",
+     "content": "49 rows (showing first 20)\nColumn types: column_name VARCHAR\ncolumn_name\nCDSCode\nNCESDist\nNCESSchool\nStatusType\nCounty\nDistrict\nSchool\nStreet\nStreetAbr\nCity\nZip\nState\nMailStreet\nMailStrAbr\nMailCity\nMailZip\nMailState\nPhone\nExt\nWebsite"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bbb58bbf-7787-4b3d-b8b6-c9e681bf1a43",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM schools LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bbb58bbf-7787-4b3d-b8b6-c9e681bf1a43",
+     "content": "5 rows\nColumn types: CDSCode VARCHAR, NCESDist VARCHAR, NCESSchool VARCHAR, StatusType VARCHAR, County VARCHAR, District VARCHAR, School VARCHAR, Street VARCHAR, StreetAbr VARCHAR, City VARCHAR, Zip VARCHAR, State VARCHAR, MailStreet VARCHAR, MailStrAbr VARCHAR, MailCity VARCHAR, MailZip VARCHAR, MailState VARCHAR, Phone VARCHAR, Ext VARCHAR, Website VARCHAR, OpenDate DATE, ClosedDate DATE, Charter BIGINT, CharterNum VARCHAR, FundingType VARCHAR, DOC VARCHAR, DOCType VARCHAR, SOC VARCHAR, SOCType VARCHAR, EdOpsCode VARCHAR, EdOpsName VARCHAR, EILCode VARCHAR, EILName VARCHAR, GSoffered VARCHAR, GSserved VARCHAR, Virtual VARCHAR, Magnet BIGINT, Latitude DOUBLE, Longitude DOUBLE, AdmFName1 VARCHAR, AdmLName1 VARCHAR, AdmEmail1 VARCHAR, AdmFName2 VARCHAR, AdmLName2 VARCHAR, AdmEmail2 VARCHAR, AdmFName3 VARCHAR, AdmLName3 VARCHAR, AdmEmail3 VARCHAR, LastUpdate DATE\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01100170000000 | 0691051 | NULL | Active | Alameda | Alameda County Office of Education | NULL | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | (510) 887-0152 | NULL | www.acoe.org | NULL | NULL | NULL | NULL | NULL | 00 | County Office of Education (COE) | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.658212 | -122.09713 | L Karen | Monroe | lkmonroe@acoe.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-23\n01100170109835 | 0691051 | 10546 | Closed | Alameda | Alameda County Office of Education | FAME Public Charter | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | NULL | NULL | NULL | 2005-08-29 | 2015-07-31 | 1 | 0728 | Directly funded | 00 | County Office of Education (COE) | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | K-12 | K-12 | P | 0 | 37.521436 | -121.99391 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-01\n01100170112607 | 0691051 | 10947 | Active | Alameda | Alameda County Office of Education | Envision Academy for Arts & Technology | 1515 Webster Street | 1515 Webster St. | Oakland | 94612-3355 | CA | 1515 Webster Street | 1515 Webster St. | Oakland | 94612 | CA | (510) 596-8901 | NULL | www.envisionacademy.org/ | 2006-08-28 | NULL | 1 | 0811 | Directly funded | 00 | County Office of Education (COE) | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.80452 | -122.26815 | Laura | Robell | laura@envisionacademy.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-18\n01100170118489 | 0691051 | 12283 | Closed | Alameda | Alameda County Office of Education | Aspire California College Preparatory Academy | 2125 Jefferson Avenue | 2125 Jefferson Ave. | Berkeley | 94703-1414 | CA | 1001 22nd Avenue, Suite 100 | 1001 22nd Ave., Ste. 100 | Oakland | 94606 | CA | NULL | NULL | www.aspirepublicschools.org | 2008-08-21 | 2015-06-30 | 1 | 1049 | Directly funded | 00 | County Office of Education (COE) | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.868991 | -122.27844 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-07-01\n01100170123968 | 0691051 | 12844 | Active | Alameda | Alameda County Office of Education | Community School for Creative Education | 2111 International Boulevard | 2111 International Blvd. | Oakland | 94606-4903 | CA | 2111 International Boulevard | 2111 International Blvd. | Oakland | 94606-4903 | CA | (510) 686-4131 | NULL | www.communityschoolforcreativeeducation.org | 2011-08-22 | NULL | 1 | 1284 | Directly funded | 00 | County Office of Education (COE) | 60 | Elementary Schools (Public) | TRAD | Traditional | ELEM | Elementary | K-8 | K-7 | N | 0 | 37.784648 | -122.23863 | Clifford | Thompson | cliffordt@communityschoolforcreativeeducation.org | NULL | NULL | NULL | NULL | NULL | NULL | 2016-07-18\nDiagnosis:\n- Column \"Ext\" is NULL in every returned row.\n- Column \"AdmFName2\" is NULL in every returned row.\n- Column \"AdmLName2\" is NULL in every returned row.\n- Column \"AdmEmail2\" is NULL in every returned row.\n- Column \"AdmFName3\" is NULL in every returned row.\n- Column \"AdmLName3\" is NULL in every returned row.\n- Column \"AdmEmail3\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bb7fee3b-1391-4baa-b697-07d05ac6e1aa",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bb7fee3b-1391-4baa-b697-07d05ac6e1aa",
+     "content": "29 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b30ba9be-fdeb-48a6-9174-a4655cb3a8a0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b30ba9be-fdeb-48a6-9174-a4655cb3a8a0",
+     "content": "29 rows (showing first 20)\nColumn types: column_name VARCHAR\ncolumn_name\nCDSCode\nAcademic Year\nCounty Code\nDistrict Code\nSchool Code\nCounty Name\nDistrict Name\nSchool Name\nDistrict Type\nSchool Type\nEducational Option Type\nNSLP Provision Status\nCharter School (Y/N)\nCharter School Number\nCharter Funding Type\nIRC\nLow Grade\nHigh Grade\nEnrollment (K-12)\nFree Meal Count (K-12)"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1213335c-b514-46f3-ac35-ad3433a2d4ca",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT DOCType FROM schools WHERE DOCType IS NOT NULL ORDER BY DOCType;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1213335c-b514-46f3-ac35-ad3433a2d4ca",
+     "content": "12 rows\nColumn types: DOCType VARCHAR\nDOCType\nAdministration Only\nCommunity College District\nCounty Office of Education (COE)\nElementary School District\nHigh School District\nJoint Powers Authority (JPA)\nNon-School Locations\nRegional Occupation Center/Program (ROC/P)\nState Board of Education\nState Special Schools\nStatewide Benefit Charter\nUnified School District"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2c9bef22-c55c-41d7-9d3c-815984f48c66",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT SOCType FROM schools WHERE SOCType IS NOT NULL ORDER BY SOCType;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-2c9bef22-c55c-41d7-9d3c-815984f48c66",
+     "content": "20 rows\nColumn types: SOCType VARCHAR\nSOCType\nAdult Education Centers\nAlternative Schools of Choice\nContinuation High Schools\nCounty Community\nDistrict Community Day Schools\nElemen Schools In 1 School Dist. (Public)\nElementary Schools (Public)\nHigh Schools (Public)\nHigh Schools In 1 School Dist. (Public)\nIntermediate/Middle Schools (Public)\nJunior High Schools (Public)\nJuvenile Court Schools\nK-12 Schools (Public)\nOpportunity Schools\nOther County Or District Programs\nPreschool\nROC/ROP\nSpecial Education Schools (Public)\nState Special Schools\nYouth Authority Facilities"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dc73bc87-67e4-4838-925b-94a93f7ae304",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 11,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dc73bc87-67e4-4838-925b-94a93f7ae304",
+     "content": "29 rows (showing first 20)\nColumn types: column_name VARCHAR\ncolumn_name\nCDSCode\nAcademic Year\nCounty Code\nDistrict Code\nSchool Code\nCounty Name\nDistrict Name\nSchool Name\nDistrict Type\nSchool Type\nEducational Option Type\nNSLP Provision Status\nCharter School (Y/N)\nCharter School Number\nCharter Funding Type\nIRC\nLow Grade\nHigh Grade\nEnrollment (K-12)\nFree Meal Count (K-12)"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 12,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8af511db-42c1-4f72-832d-c0b4ba63c5e5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name FROM information_schema.columns WHERE table_name='frpm' ORDER BY ordinal_position OFFSET 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 12,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8af511db-42c1-4f72-832d-c0b4ba63c5e5",
+     "content": "9 rows\nColumn types: column_name VARCHAR\ncolumn_name\nPercent (%) Eligible Free (K-12)\nFRPM Count (K-12)\nPercent (%) Eligible FRPM (K-12)\nEnrollment (Ages 5-17)\nFree Meal Count (Ages 5-17)\nPercent (%) Eligible Free (Ages 5-17)\nFRPM Count (Ages 5-17)\nPercent (%) Eligible FRPM (Ages 5-17)\n2013-14 CALPADS Fall 1 Certification Status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 13,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e3fccdfd-92f9-4b05-92f2-53d0cdcbd38d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 13,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e3fccdfd-92f9-4b05-92f2-53d0cdcbd38d",
+     "content": "1 row\nColumn types: Academic Year VARCHAR\nAcademic Year\n2014-2015"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 14,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-94733835-76d7-4e25-bc0d-c2583da370af",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.SOCType, COUNT(*) FROM schools s WHERE s.SOCType = 'Youth Authority Facilities' GROUP BY s.SOCType;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 14,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-94733835-76d7-4e25-bc0d-c2583da370af",
+     "content": "1 row\nColumn types: SOCType VARCHAR, count_star() BIGINT\nSOCType | count_star()\nYouth Authority Facilities | 43"
+    },
+    {
+     "type": "text",
+     "text": "This is your last turn: call submit_answer now."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 15,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9960caa0-1134-4500-afac-37f1eac7e93e",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH ya_schools AS (\n  SELECT CDSCode\n  FROM schools\n  WHERE SOCType = 'Youth Authority Facilities'\n),\nfrpm_ya AS (\n  SELECT y.CDSCode,\n         COALESCE(f.\"FRPM Count (Ages 5-17)\", 0) AS frpm_count\n  FROM ya_schools y\n  LEFT JOIN frpm f\n    ON f.CDSCode = y.CDSCode\n   AND f.\"Academic Year\" = '2014-2015'\n)\nSELECT ROUND(AVG(frpm_count)::numeric, 2) AS average_frpm_count\nFROM frpm_ya;"
+     }
+    }
+   ]
+  }
+ ]
+}

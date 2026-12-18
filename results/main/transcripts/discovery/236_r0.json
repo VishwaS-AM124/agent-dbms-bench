@@ -1,0 +1,318 @@
+{
+ "prompt": "Database: financial\nQuestion: I'm planning services for our older female customers. For the clients who are female and were born before 1930, please look at the branches that hold their accounts, and then the districts those branches are located in. What is the average salary of those districts? Round the result to 2 decimal places. Note: born before 1930 means calendar birth dates before 1 January 1930.\nHint: Average salary refers to the district attribute describing average salary.",
+ "gold_sql": "SELECT ROUND(AVG(d.A11), 2) AS average_salary FROM district AS d WHERE d.district_id IN (SELECT a.district_id FROM account AS a JOIN disp AS x ON x.account_id = a.account_id JOIN client AS c ON c.client_id = x.client_id WHERE c.gender = 'F' AND c.birth_date < '1930-01-01')",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 1,
+  "gold_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(AVG(DISTINCT dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 14536,
+  "output_tokens": 3543,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 62.257688699992286,
+  "tool_time_s": 0.10072629999922356,
+  "wall_time_s": 62.36140589999923,
+  "rate_limit_wait_s": 397.4845353000019,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.008334400001331232,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.005629399998724693,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT gender FROM client;"
+   },
+   "latency_s": 0.007199099996796576,
+   "output_chars": 17,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT birth_date FROM client LIMIT 5;"
+   },
+   "latency_s": 0.006290099998295773,
+   "output_chars": 72,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) FROM client WHERE gender = 'female' AND birth_date < '1930-01-01';"
+   },
+   "latency_s": 0.005592700003035134,
+   "output_chars": 20,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) FROM client WHERE gender = 'F' AND birth_date < '1930-01-01';"
+   },
+   "latency_s": 0.006086199999117525,
+   "output_chars": 22,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT ROUND(AVG(DISTINCT dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';"
+   },
+   "latency_s": 0.03214940000179922,
+   "output_chars": 28,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT ROUND(AVG(dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';"
+   },
+   "latency_s": 0.0294450000001234,
+   "output_chars": 28,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-49dd0c14-f0b3-4b0b-9307-af43507d708c",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-49dd0c14-f0b3-4b0b-9307-af43507d708c",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d46e8cac-3f97-4f7d-875d-49b6bfdc8ffd",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d46e8cac-3f97-4f7d-875d-49b6bfdc8ffd",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-47a2e876-e97d-4ce2-bf28-3d8eb466565b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT gender FROM client;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-19738e15-28c3-491a-bb42-ba0360ec59b1",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT birth_date FROM client LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-15a083ce-ac0a-4365-b1ec-53ba3c624464",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM client WHERE gender = 'female' AND birth_date < '1930-01-01';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-47a2e876-e97d-4ce2-bf28-3d8eb466565b",
+     "content": "2 rows\ngender\nF\nM"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-19738e15-28c3-491a-bb42-ba0360ec59b1",
+     "content": "5 rows\nbirth_date\n1970-12-13\n1945-02-04\n1940-10-09\n1956-12-01\n1960-07-03"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-15a083ce-ac0a-4365-b1ec-53ba3c624464",
+     "content": "1 row\ncount_star()\n0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e91eb2bd-4a9a-48ef-ad47-af1c48c72798",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM client WHERE gender = 'F' AND birth_date < '1930-01-01';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e91eb2bd-4a9a-48ef-ad47-af1c48c72798",
+     "content": "1 row\ncount_star()\n294"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-85831dba-2e2b-48d6-9e51-bf2c053ed4a7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT ROUND(AVG(DISTINCT dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-85831dba-2e2b-48d6-9e51-bf2c053ed4a7",
+     "content": "1 row\naverage_salary\n9054.78"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fde3b2e0-5445-41e9-92f9-da09591c3dc5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT ROUND(AVG(dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fde3b2e0-5445-41e9-92f9-da09591c3dc5",
+     "content": "1 row\naverage_salary\n9469.44"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dc667e9e-80b9-4e04-9f0a-bfaba632a953",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(AVG(DISTINCT dist.A11), 2) AS average_salary\nFROM client c\nJOIN disp d ON c.client_id = d.client_id\nJOIN account a ON d.account_id = a.account_id\nJOIN district dist ON a.district_id = dist.district_id\nWHERE c.gender = 'F' AND c.birth_date < '1930-01-01';"
+     }
+    }
+   ]
+  }
+ ]
+}

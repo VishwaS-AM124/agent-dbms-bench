@@ -1,0 +1,402 @@
+{
+ "prompt": "Database: formula_1\nQuestion: I'm profiling drivers whose first name alone doesn't identify them. Across all races in the dataset throughout Formula 1 history, how many qualifying 1 times slower than two minutes were set by drivers who share their first name with at least one other driver and who have no code? I want just that single count.\nHint: A driver's code is their three-letter abbreviation (e.g. 'HAM'); having no code means no such abbreviation is on record for them. The qualifying 1 time is the time a driver set in the first qualifying session of a race, one per race they took part in.",
+ "gold_sql": "SELECT COUNT(*) AS n FROM qualifying q JOIN drivers d ON d.driverId = q.driverId WHERE d.code IS NULL AND EXISTS (SELECT 1 FROM drivers o WHERE o.forename = d.forename AND o.driverId <> d.driverId) AND q.q1 IS NOT NULL AND (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS REAL) > 2 OR (CAST(substr(q.q1, 1, instr(q.q1, ':') - 1) AS REAL) = 2 AND CAST(substr(q.q1, instr(q.q1, ':') + 1) AS REAL) > 0))",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH eligible_drivers AS (\n    SELECT driverId\n    FROM drivers\n    WHERE (code IS NULL OR code = '')\n      AND forename IN (\n        SELECT forename FROM drivers GROUP BY forename HAVING COUNT(*) > 1\n      )\n)\nSELECT COUNT(*) as count_q1_slower_than_2min\nFROM qualifying q\nJOIN eligible_drivers ed ON q.driverId = ed.driverId\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;",
+  "stop": "submitted",
+  "turns": 8,
+  "input_tokens": 18108,
+  "output_tokens": 2840,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 8672,
+  "llm_time_s": 41.97057320084423,
+  "tool_time_s": 0.21829219814389944,
+  "wall_time_s": 42.19233750086278,
+  "rate_limit_wait_s": 382.18567719869316,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 11,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 8
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.011686500161886215,
+   "output_chars": 1305,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "drivers"
+   },
+   "latency_s": 0.009608199819922447,
+   "output_chars": 1035,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "qualifying"
+   },
+   "latency_s": 0.005919199436903,
+   "output_chars": 2058,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT forename, COUNT(*) as cnt\nFROM drivers\nGROUP BY forename\nHAVING COUNT(*) > 1\nORDER BY forename;"
+   },
+   "latency_s": 0.02724429965019226,
+   "output_chars": 297,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT driverId, forename, surname, code\nFROM drivers\nWHERE code IS NULL OR code = ''\nORDER BY forename, surname;"
+   },
+   "latency_s": 0.01557570043951273,
+   "output_chars": 769,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT q1 FROM qualifying \nWHERE q1 IS NOT NULL AND q1 != '' \nORDER BY q1 DESC \nLIMIT 20;"
+   },
+   "latency_s": 0.014410500414669514,
+   "output_chars": 215,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT d.driverId, d.forename, d.surname, d.code\nFROM drivers d\nWHERE (d.code IS NULL OR d.code = '')\n  AND EXISTS (\n    SELECT 1 FROM drivers d2 \n    WHERE d2.forename = d.forename \n      AND d2.driverId != d.driverId\n  )\nORDER BY d.forename, d.surname;"
+   },
+   "latency_s": 0.014152499847114086,
+   "output_chars": 784,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT q1 \nFROM qualifying \nWHERE q1 IS NOT NULL AND q1 != '' \n  AND q1 NOT LIKE '%:%'\nLIMIT 20;"
+   },
+   "latency_s": 0.04463819973170757,
+   "output_chars": 153,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT q1, \n       split_part(q1, ':', 1) as part1,\n       split_part(q1, ':', 2) as part2,\n       split_part(q1, ':', 3) as part3\nFROM qualifying \nWHERE q1 IS NOT NULL AND q1 != ''\nLIMIT 10;"
+   },
+   "latency_s": 0.01321479957550764,
+   "output_chars": 354,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH eligible_drivers AS (\n    SELECT driverId\n    FROM drivers\n    WHERE (code IS NULL OR code = '')\n      AND forename IN (\n        SELECT forename FROM drivers GROUP BY forename HAVING COUNT(*) > 1\n      )\n)\nSELECT COUNT(*) as count_q1_slower_than_2min\nFROM qualifying q\nJOIN eligible_drivers ed ON q.driverId = ed.driverId\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;"
+   },
+   "latency_s": 0.023305599577724934,
+   "output_chars": 81,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) as total_q1_over_2min\nFROM qualifying q\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;"
+   },
+   "latency_s": 0.03853669948875904,
+   "output_chars": 68,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c5b2ffaa-7f91-4020-83e3-09e836811415",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c5b2ffaa-7f91-4020-83e3-09e836811415",
+     "content": "13 tables in database formula_1:\n- circuits (72 rows, 9 columns): circuitId, circuitRef, name, location, country, lat, lng, alt, url\n- constructorResults (11,082 rows, 5 columns): constructorResultsId, raceId, constructorId, points, status\n- constructorStandings (11,836 rows, 7 columns): constructorStandingsId, raceId, constructorId, points, position, positionText, wins\n- constructors (208 rows, 5 columns): constructorId, constructorRef, name, nationality, url\n- driverStandings (31,578 rows, 7 columns): driverStandingsId, raceId, driverId, points, position, positionText, wins\n- drivers (840 rows, 9 columns): driverId, driverRef, number, code, forename, surname, dob, nationality, url\n- lapTimes (400,524 rows, 6 columns): raceId, driverId, lap, position, time, milliseconds\n- pitStops (5,815 rows, 7 columns): raceId, driverId, stop, lap, time, duration, milliseconds\n- qualifying (6,967 rows, 9 columns): qualifyId, raceId, driverId, constructorId, number, position, q1, q2, q3\n- races (954 rows, 8 columns): raceId, year, round, circuitId, name, date, time, url\n- results (23,179 rows, 18 columns): resultId, raceId, driverId, constructorId, number, grid, position, positionText, positionOrder, points, \u2026\n- seasons (68 rows, 2 columns): year, url\n- status (134 rows, 2 columns): statusId, status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c9f1e275-b846-41e2-802c-e04f5282f3b7",
+     "name": "describe_table",
+     "input": {
+      "table": "drivers"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3d7e0b7e-1742-4313-8bef-e17979298969",
+     "name": "describe_table",
+     "input": {
+      "table": "qualifying"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c9f1e275-b846-41e2-802c-e04f5282f3b7",
+     "content": "Table drivers: 840 rows\nColumns:\n- \"driverId\" BIGINT, ~831 distinct, range 1 .. 841 | driver ID: the unique identification number identifying each driver\n- \"driverRef\" VARCHAR, ~856 distinct, e.g. 'Cannoc', 'Changy', 'abate' | driver reference name: driver reference name\n- \"number\" BIGINT, 96% null, ~36 distinct, range 2 .. 99 | number\n- \"code\" VARCHAR, 90% null, ~81 distinct, e.g. 'BIA', 'MAG', 'VER' | abbreviated code for drivers | values: if \"null\" or empty, it means it doesn't have code\n- \"forename\" VARCHAR, ~474 distinct, e.g. 'John', 'Mike', 'Peter' | forename\n- \"surname\" VARCHAR, ~780 distinct, e.g. 'Taylor', 'Wilson', 'Brabham' | surname\n- \"dob\" DATE, 0% null, ~789 distinct, range 1896-12-28 .. 1998-10-29 | date of birth: date of birth\n- \"nationality\" VARCHAR, ~42 distinct, e.g. 'British', 'American', 'Italian' | nationality of drivers\n- \"url\" VARCHAR, ~838 distinct, e.g. '', 'http://en.wikipedia.org/wiki/%C3%89lie_Bayol', 'http://en.wikipedia.org/wiki/%C3%89ric_Bernard' | the introduction website of the drivers"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3d7e0b7e-1742-4313-8bef-e17979298969",
+     "content": "Table qualifying: 6,967 rows\nForeign keys: constructorId -> constructors.constructorId; driverId -> drivers.driverId; raceId -> races.raceId\nColumns:\n- \"qualifyId\" BIGINT, ~6,735 distinct, range 23 .. 7419 | qualify Id: the unique identification number identifying qualifying | values: How does F1 Sprint qualifying work? Sprint qualifying is essentially a short-form Grand Prix \u2013 a race that is one-third the number of laps of the main event on Sunday. However, the drivers are battling for positions on the grid for the start of Sunday's race.\n- \"raceId\" BIGINT, ~316 distinct, range 2 .. 982 | race Id: the identification number identifying each race\n- \"driverId\" BIGINT, ~152 distinct, range 1 .. 841 | driver Id: the identification number identifying each driver\n- \"constructorId\" BIGINT, ~41 distinct, range 1 .. 210 | constructor id: constructor Id\n- \"number\" BIGINT, ~48 distinct, range 0 .. 99 | number\n- \"position\" BIGINT, ~28 distinct, range 1 .. 28 | position or track of circuit\n- \"q1\" VARCHAR, 2% null, ~6,311 distinct, e.g. '1:20.888', '1:12.409', '1:14.412' | qualifying 1: time in qualifying 1 | values: in minutes / seconds / ... commonsense evidence: Q1 lap times determine pole position and the order of the front 10 positions on the grid. The slowest driver in Q1 starts 10th, the next starts ninth and so on. All 20 F1 drivers participate in the first period, called Q1, with each trying to set the\u2026\n- \"q2\" VARCHAR, 51% null, ~3,193 distinct, e.g. '', '1:15.150', '1:15.974' | qualifying 2: time in qualifying 2 | values: in minutes / seconds / ... commonsense evidence: only top 15 in the q1 has the record of q2 Q2 is slightly shorter but follows the same format. Drivers try to put down their best times to move on to Q1 as one of the 10 fastest cars. The five outside of the top 10 are eliminated and start the race f\u2026\n- \"q3\" VARCHAR, 71% null, ~1,967 distinct, e.g. '', '1:35.766', '1:38.513' | qualifying 3: time in qualifying 3 | values: in minutes / seconds / ... commonsense evidence: only top 10 in the q2 has the record of q3"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-57a21a87-9aea-4b12-b5cf-b057c0b75d5b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT forename, COUNT(*) as cnt\nFROM drivers\nGROUP BY forename\nHAVING COUNT(*) > 1\nORDER BY forename;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bc7b159c-7eb5-4bbc-b7bd-23cb83044631",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT driverId, forename, surname, code\nFROM drivers\nWHERE code IS NULL OR code = ''\nORDER BY forename, surname;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-57a21a87-9aea-4b12-b5cf-b057c0b75d5b",
+     "content": "148 rows (showing first 20)\nColumn types: forename VARCHAR, cnt BIGINT\nforename | cnt\nAl | 3\nAlain | 2\nAlan | 5\nAlberto | 4\nAlessandro | 4\nAlex | 5\nAlexander | 2\nAlfonso | 2\nAndrea | 4\nAndr\u00e9 | 6\nAndy | 2\nAnthony | 2\nAntonio | 2\nArt | 2\nArthur | 2\nBernard | 2\nBill | 11\nBob | 10\nBobby | 4\nBrian | 7"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bc7b159c-7eb5-4bbc-b7bd-23cb83044631",
+     "content": "757 rows (showing first 20)\nColumn types: driverId BIGINT, forename VARCHAR, surname VARCHAR, code VARCHAR\ndriverId | forename | surname | code\n750 | Adolf | Brudes | NULL\n698 | Adolfo | Cruz | NULL\n167 | Adri\u00e1n | Campos | NULL\n88 | Aguri | Suzuki | NULL\n538 | Al | Herman | NULL\n558 | Al | Keller | NULL\n371 | Al | Pease | NULL\n117 | Alain | Prost | NULL\n550 | Alain | de Changy | NULL\n689 | Alan | Brown | NULL\n178 | Alan | Jones | NULL\n390 | Alan | Rees | NULL\n421 | Alan | Rollinson | NULL\n502 | Alan | Stacey | NULL\n719 | Albert | Scherrer | NULL\n647 | Alberto | Ascari | NULL\n244 | Alberto | Colombo | NULL\n761 | Alberto | Crespo | NULL\n623 | Alberto | Uria | NULL\n497 | Alberto Rodriguez | Larreta | NULL\nDiagnosis:\n- Column \"code\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-682c8599-f646-4864-90e3-78d15b2c09cd",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT q1 FROM qualifying \nWHERE q1 IS NOT NULL AND q1 != '' \nORDER BY q1 DESC \nLIMIT 20;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-67d28f22-bd24-4983-a5d1-d4ce276f9239",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT d.driverId, d.forename, d.surname, d.code\nFROM drivers d\nWHERE (d.code IS NULL OR d.code = '')\n  AND EXISTS (\n    SELECT 1 FROM drivers d2 \n    WHERE d2.forename = d.forename \n      AND d2.driverId != d.driverId\n  )\nORDER BY d.forename, d.surname;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-682c8599-f646-4864-90e3-78d15b2c09cd",
+     "content": "20 rows\nColumn types: q1 VARCHAR\nq1\n2:33.885\n2:31.755\n2:30.931\n2:28.979\n2:28.156\n2:27.212\n2:27.155\n2:26.901\n2:26.738\n2:26.079\n2:26.044\n2:25.695\n2:25.114\n2:24.117\n2:24.048\n2:23.895\n2:23.326\n2:22.634\n2:22.441\n2:22.359"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-67d28f22-bd24-4983-a5d1-d4ce276f9239",
+     "content": "484 rows (showing first 20)\nColumn types: driverId BIGINT, forename VARCHAR, surname VARCHAR, code VARCHAR\ndriverId | forename | surname | code\n538 | Al | Herman | NULL\n558 | Al | Keller | NULL\n371 | Al | Pease | NULL\n117 | Alain | Prost | NULL\n550 | Alain | de Changy | NULL\n689 | Alan | Brown | NULL\n178 | Alan | Jones | NULL\n390 | Alan | Rees | NULL\n421 | Alan | Rollinson | NULL\n502 | Alan | Stacey | NULL\n647 | Alberto | Ascari | NULL\n244 | Alberto | Colombo | NULL\n761 | Alberto | Crespo | NULL\n623 | Alberto | Uria | NULL\n145 | Alessandro | Nannini | NULL\n284 | Alessandro | Pesenti-Rossi | NULL\n70 | Alessandro | Zanardi | NULL\n573 | Alessandro | de Tomaso | NULL\n417 | Alex | Blignaut | NULL\n133 | Alex | Caffi | NULL\nDiagnosis:\n- Column \"code\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6305d6b4-2a4b-4f40-b604-889cf6f97741",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT q1 \nFROM qualifying \nWHERE q1 IS NOT NULL AND q1 != '' \n  AND q1 NOT LIKE '%:%'\nLIMIT 20;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3f3958ad-e597-4726-9d37-7823e42fe671",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT q1, \n       split_part(q1, ':', 1) as part1,\n       split_part(q1, ':', 2) as part2,\n       split_part(q1, ':', 3) as part3\nFROM qualifying \nWHERE q1 IS NOT NULL AND q1 != ''\nLIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6305d6b4-2a4b-4f40-b604-889cf6f97741",
+     "content": "0 rows\nColumn types: q1 VARCHAR\nq1\nDiagnosis:\n- Without the condition `q1 NOT LIKE '%:%'` the query returns 20 rows, so this condition removes every row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3f3958ad-e597-4726-9d37-7823e42fe671",
+     "content": "10 rows\nColumn types: q1 VARCHAR, part1 VARCHAR, part2 VARCHAR, part3 VARCHAR\nq1 | part1 | part2 | part3\n1:35.347 | 1 | 35.347 | \n1:35.645 | 1 | 35.645 | \n1:35.227 | 1 | 35.227 | \n1:35.392 | 1 | 35.392 | \n1:35.205 | 1 | 35.205 | \n1:35.794 | 1 | 35.794 | \n1:35.729 | 1 | 35.729 | \n1:35.440 | 1 | 35.440 | \n1:35.983 | 1 | 35.983 | \n1:35.891 | 1 | 35.891 | "
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b660fc25-d5d5-4aa9-b200-b083326c4847",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH eligible_drivers AS (\n    SELECT driverId\n    FROM drivers\n    WHERE (code IS NULL OR code = '')\n      AND forename IN (\n        SELECT forename FROM drivers GROUP BY forename HAVING COUNT(*) > 1\n      )\n)\nSELECT COUNT(*) as count_q1_slower_than_2min\nFROM qualifying q\nJOIN eligible_drivers ed ON q.driverId = ed.driverId\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b660fc25-d5d5-4aa9-b200-b083326c4847",
+     "content": "1 row\nColumn types: count_q1_slower_than_2min BIGINT\ncount_q1_slower_than_2min\n23"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d20f3bb4-5ce2-4505-8328-7e356f1151c5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) as total_q1_over_2min\nFROM qualifying q\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d20f3bb4-5ce2-4505-8328-7e356f1151c5",
+     "content": "1 row\nColumn types: total_q1_over_2min BIGINT\ntotal_q1_over_2min\n157"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2c678f3c-c3ea-41ce-be8a-dfc72b260197",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH eligible_drivers AS (\n    SELECT driverId\n    FROM drivers\n    WHERE (code IS NULL OR code = '')\n      AND forename IN (\n        SELECT forename FROM drivers GROUP BY forename HAVING COUNT(*) > 1\n      )\n)\nSELECT COUNT(*) as count_q1_slower_than_2min\nFROM qualifying q\nJOIN eligible_drivers ed ON q.driverId = ed.driverId\nWHERE q.q1 IS NOT NULL AND q.q1 != ''\n  AND (CAST(split_part(q.q1, ':', 1) AS DOUBLE) * 60 + CAST(split_part(q.q1, ':', 2) AS DOUBLE)) > 120;"
+     }
+    }
+   ]
+  }
+ ]
+}

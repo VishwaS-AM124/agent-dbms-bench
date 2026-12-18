@@ -1,0 +1,287 @@
+{
+ "prompt": "Database: debit_card_specializing\nQuestion: I want to compare how much a typical Czech-koruna-billed client spent versus a euro-billed client during 2012, to see whether the two currency segments behave differently. Please give me the difference between the average 2012 consumption of a CZK-paying customer and the average 2012 consumption of an EUR-paying customer, with the EUR average subtracted from the CZK average. Only include customers who had consumption in 2012 in each average, and the period is calendar year 2012. Just send me that one number, rounded to the nearest whole unit.\nHint: Consumption means the monthly consumption amount recorded per customer.",
+ "gold_sql": "WITH per_customer AS (SELECT CustomerID, SUM(Consumption) AS tot_2012 FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2012' GROUP BY CustomerID) SELECT ROUND(AVG(CASE WHEN c.Currency = 'CZK' THEN p.tot_2012 END) - AVG(CASE WHEN c.Currency = 'EUR' THEN p.tot_2012 END), 0) AS diff FROM customers AS c JOIN per_customer AS p ON c.CustomerID = p.CustomerID",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  ROUND(AVG(CASE WHEN Currency = 'CZK' THEN total_2012 END) - AVG(CASE WHEN Currency = 'EUR' THEN total_2012 END)) AS difference_czk_minus_eur\nFROM cust_2012;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 10556,
+  "output_tokens": 2667,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 38.75890920000165,
+  "tool_time_s": 0.1330338000007032,
+  "wall_time_s": 38.89398209999854,
+  "rate_limit_wait_s": 390.80990660000316,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.003272000001743436,
+   "output_chars": 447,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "customers"
+   },
+   "latency_s": 0.0031486999978369568,
+   "output_chars": 284,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "yearmonth"
+   },
+   "latency_s": 0.002608699996926589,
+   "output_chars": 369,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Currency FROM customers ORDER BY Currency;"
+   },
+   "latency_s": 0.01762100000269129,
+   "output_chars": 23,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Date FROM yearmonth ORDER BY Date LIMIT 40;"
+   },
+   "latency_s": 0.017371199999615783,
+   "output_chars": 171,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  ROUND(AVG(CASE WHEN Currency='CZK' THEN total_2012 END) - AVG(CASE WHEN Currency='EUR' THEN total_2012 END)) AS diff\nFROM cust_2012;"
+   },
+   "latency_s": 0.03996430000188411,
+   "output_chars": 16,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  Currency,\n  COUNT(*) AS n_customers,\n  AVG(total_2012) AS avg_2012_consumption\nFROM cust_2012\nGROUP BY Currency;"
+   },
+   "latency_s": 0.04904790000000503,
+   "output_chars": 103,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ed5f3af4-89bd-4e8f-9972-198b437e15d0",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ed5f3af4-89bd-4e8f-9972-198b437e15d0",
+     "content": "5 tables in database debit_card_specializing:\n- customers (32,461 rows, 3 columns): CustomerID, Segment, Currency\n- gasstations (5,716 rows, 4 columns): GasStationID, ChainID, Country, Segment\n- products (591 rows, 2 columns): ProductID, Description\n- transactions_1k (1,000 rows, 9 columns): TransactionID, Date, Time, CustomerID, CardID, GasStationID, ProductID, Amount, Price\n- yearmonth (383,282 rows, 3 columns): CustomerID, Date, Consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8625b323-d823-455c-b597-c31972fa9e83",
+     "name": "describe_table",
+     "input": {
+      "table": "customers"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b2fd6a1c-491c-488a-88e4-7d59af4200f9",
+     "name": "describe_table",
+     "input": {
+      "table": "yearmonth"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8625b323-d823-455c-b597-c31972fa9e83",
+     "content": "Table customers: 32,461 rows\nColumns:\n- \"CustomerID\" BIGINT, ~32,658 distinct, range 3 .. 53314 | identification of the customer\n- \"Segment\" VARCHAR, ~3 distinct, e.g. 'SME', 'LAM', 'KAM' | client segment: client segment\n- \"Currency\" VARCHAR, ~2 distinct, e.g. 'CZK', 'EUR' | Currency"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b2fd6a1c-491c-488a-88e4-7d59af4200f9",
+     "content": "Table yearmonth: 383,282 rows\nForeign keys: CustomerID -> customers.CustomerID; CustomerID -> customers.CustomerID\nColumns:\n- \"CustomerID\" BIGINT, ~30,834 distinct, range 5 .. 52353 | Customer ID: Customer ID\n- \"Date\" VARCHAR, ~21 distinct, e.g. '201305', '201304', '201306' | Date\n- \"Consumption\" DOUBLE, ~268,280 distinct, range -582092.86 .. 2052187.11 | consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-041f1ca6-a384-4ded-b3ca-4b4c2541bf68",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Currency FROM customers ORDER BY Currency;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f93a9f57-b22f-4a5d-8fd0-e8b5ad1e45b1",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Date FROM yearmonth ORDER BY Date LIMIT 40;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-041f1ca6-a384-4ded-b3ca-4b4c2541bf68",
+     "content": "2 rows\nCurrency\nCZK\nEUR"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f93a9f57-b22f-4a5d-8fd0-e8b5ad1e45b1",
+     "content": "21 rows (showing first 20)\nDate\n201112\n201201\n201202\n201203\n201204\n201205\n201206\n201207\n201208\n201209\n201301\n201302\n201303\n201304\n201305\n201306\n201307\n201308\n201309\n201310"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7178a831-25c3-4a11-8e6f-c654ba28229a",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  ROUND(AVG(CASE WHEN Currency='CZK' THEN total_2012 END) - AVG(CASE WHEN Currency='EUR' THEN total_2012 END)) AS diff\nFROM cust_2012;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7178a831-25c3-4a11-8e6f-c654ba28229a",
+     "content": "1 row\ndiff\n14308"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bed4a9a5-f58c-46eb-86f0-f3fae39d577f",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  Currency,\n  COUNT(*) AS n_customers,\n  AVG(total_2012) AS avg_2012_consumption\nFROM cust_2012\nGROUP BY Currency;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bed4a9a5-f58c-46eb-86f0-f3fae39d577f",
+     "content": "2 rows\nCurrency | n_customers | avg_2012_consumption\nCZK | 25963 | 15588.22108\nEUR | 1713 | 1279.867957"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query confirms: CZK customers average 15,588.22 in 2012 consumption, EUR customers average 1,279.87, giving a difference of 14,308 (rounded).\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e8aa0f9a-3c7f-4424-a31d-59c0e82e347d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH cust_2012 AS (\n  SELECT ym.CustomerID, c.Currency, SUM(ym.Consumption) AS total_2012\n  FROM yearmonth ym\n  JOIN customers c ON c.CustomerID = ym.CustomerID\n  WHERE ym.Date >= '201201' AND ym.Date <= '201212'\n  GROUP BY ym.CustomerID, c.Currency\n)\nSELECT\n  ROUND(AVG(CASE WHEN Currency = 'CZK' THEN total_2012 END) - AVG(CASE WHEN Currency = 'EUR' THEN total_2012 END)) AS difference_czk_minus_eur\nFROM cust_2012;"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,341 @@
+{
+ "prompt": "Database: toxicology\nQuestion: Among carcinogenic molecules with at least one single bond, what is the average number of single bonds per molecule?\nHint: In this dataset, '+' denotes a carcinogenic molecule and '-' denotes a single bond.",
+ "gold_sql": "SELECT AVG(single_bond_count) FROM (SELECT b.molecule_id, COUNT(*) AS single_bond_count FROM bond AS b JOIN molecule AS m ON m.molecule_id = b.molecule_id WHERE m.label = '+' AND b.bond_type = '-' GROUP BY b.molecule_id) AS per_molecule",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH single_bond_counts AS (\n  SELECT b.molecule_id, COUNT(*) AS single_bond_count\n  FROM bond b\n  WHERE b.bond_type = '-'\n  GROUP BY b.molecule_id\n)\nSELECT AVG(sbc.single_bond_count)::DOUBLE AS avg_single_bonds\nFROM single_bond_counts sbc\nJOIN molecule m ON m.molecule_id = sbc.molecule_id\nWHERE m.label = '+';",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 5173,
+  "output_tokens": 1111,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 11.515140699222684,
+  "tool_time_s": 0.1451706001535058,
+  "wall_time_s": 11.661871200427413,
+  "rate_limit_wait_s": 681.5239773998037,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 10,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 10
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.04926180001348257,
+   "output_chars": 40,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE molecule;"
+   },
+   "latency_s": 0.011605999432504177,
+   "output_chars": 155,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE bond;"
+   },
+   "latency_s": 0.009785500355064869,
+   "output_chars": 204,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE atom;"
+   },
+   "latency_s": 0.007529499940574169,
+   "output_chars": 202,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE connected;"
+   },
+   "latency_s": 0.006007799878716469,
+   "output_chars": 199,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM molecule LIMIT 10;"
+   },
+   "latency_s": 0.016037600114941597,
+   "output_chars": 127,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM bond LIMIT 10;"
+   },
+   "latency_s": 0.01022849977016449,
+   "output_chars": 265,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT bond_type FROM bond;"
+   },
+   "latency_s": 0.008644400164484978,
+   "output_chars": 22,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT label FROM molecule;"
+   },
+   "latency_s": 0.0064650001004338264,
+   "output_chars": 16,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH single_bond_counts AS (\n  SELECT b.molecule_id, COUNT(*) AS single_bond_count\n  FROM bond b\n  WHERE b.bond_type = '-'\n  GROUP BY b.molecule_id\n)\nSELECT AVG(sbc.single_bond_count)::DOUBLE AS avg_single_bonds\nFROM single_bond_counts sbc\nJOIN molecule m ON m.molecule_id = sbc.molecule_id\nWHERE m.label = '+';"
+   },
+   "latency_s": 0.019604500383138657,
+   "output_chars": 28,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9864fd59-02a8-4135-87cd-64d587b16abd",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9864fd59-02a8-4135-87cd-64d587b16abd",
+     "content": "4 rows\nname\natom\nbond\nconnected\nmolecule"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f001cb4b-ae4a-402b-bc99-4a61cc36bc57",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE molecule;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ef09089d-5806-4150-954a-c27fdc0adf2a",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0e8c18cb-5657-4b8d-8303-6cd2c6f3b75a",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE atom;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0d17442c-e4c0-42af-bec0-f5b62cce913b",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE connected;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f001cb4b-ae4a-402b-bc99-4a61cc36bc57",
+     "content": "2 rows\ncolumn_name | column_type | null | key | default | extra\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nlabel | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ef09089d-5806-4150-954a-c27fdc0adf2a",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\nbond_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nbond_type | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0e8c18cb-5657-4b8d-8303-6cd2c6f3b75a",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nelement | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0d17442c-e4c0-42af-bec0-f5b62cce913b",
+     "content": "3 rows\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\natom_id2 | VARCHAR | YES | NULL | NULL | NULL\nbond_id | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8a6023c5-537e-4c7d-8835-a7f043670a89",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM molecule LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2690b2af-510f-4a8b-89ff-9fa03da3d12e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM bond LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e0c1ca26-ea65-4f1b-8395-d40c2ede12ad",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT bond_type FROM bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-221b6a58-5391-4b92-8705-dac7542c2e99",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT label FROM molecule;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8a6023c5-537e-4c7d-8835-a7f043670a89",
+     "content": "10 rows\nmolecule_id | label\nTR000 | +\nTR001 | +\nTR002 | -\nTR004 | -\nTR006 | +\nTR007 | -\nTR008 | -\nTR009 | -\nTR010 | -\nTR011 | -"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-2690b2af-510f-4a8b-89ff-9fa03da3d12e",
+     "content": "10 rows\nbond_id | molecule_id | bond_type\nTR000_1_2 | TR000 | -\nTR000_2_3 | TR000 | -\nTR000_2_4 | TR000 | -\nTR000_2_5 | TR000 | -\nTR001_10_11 | TR001 | =\nTR001_1_12 | TR001 | -\nTR001_1_2 | TR001 | -\nTR001_1_7 | TR001 | -\nTR001_1_8 | TR001 | -\nTR001_2_14 | TR001 | -"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e0c1ca26-ea65-4f1b-8395-d40c2ede12ad",
+     "content": "3 rows\nbond_type\n=\n-\n#"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-221b6a58-5391-4b92-8705-dac7542c2e99",
+     "content": "2 rows\nlabel\n+\n-"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d1c41402-52bc-4706-bee1-517056d8060e",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH single_bond_counts AS (\n  SELECT b.molecule_id, COUNT(*) AS single_bond_count\n  FROM bond b\n  WHERE b.bond_type = '-'\n  GROUP BY b.molecule_id\n)\nSELECT AVG(sbc.single_bond_count)::DOUBLE AS avg_single_bonds\nFROM single_bond_counts sbc\nJOIN molecule m ON m.molecule_id = sbc.molecule_id\nWHERE m.label = '+';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d1c41402-52bc-4706-bee1-517056d8060e",
+     "content": "1 row\navg_single_bonds\n20.25"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5332d3fa-693c-4bec-ad91-94148393e0a0",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH single_bond_counts AS (\n  SELECT b.molecule_id, COUNT(*) AS single_bond_count\n  FROM bond b\n  WHERE b.bond_type = '-'\n  GROUP BY b.molecule_id\n)\nSELECT AVG(sbc.single_bond_count)::DOUBLE AS avg_single_bonds\nFROM single_bond_counts sbc\nJOIN molecule m ON m.molecule_id = sbc.molecule_id\nWHERE m.label = '+';"
+     }
+    }
+   ]
+  }
+ ]
+}

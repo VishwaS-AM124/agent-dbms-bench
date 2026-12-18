@@ -1,0 +1,206 @@
+{
+ "prompt": "Database: financial\nQuestion: For branch districts of accounts with loans still running in debt and recorded unemployment rates in both 1995 and 1996, list each district and the percentage change in its unemployment rate from 1995 to 1996, rounded to two decimal places.\nHint: Loan status 'D' denotes a running contract with the client in debt.",
+ "gold_sql": "SELECT DISTINCT d.A2, ROUND(100.0 * (CAST(d.A13 AS DECIMAL(10, 2)) - CAST(d.A12 AS DECIMAL(10, 2))) / NULLIF(CAST(d.A12 AS DECIMAL(10, 2)), 0), 2) FROM loan AS l JOIN account AS a ON l.account_id = a.account_id JOIN district AS d ON a.district_id = d.district_id WHERE l.status = 'D' AND d.A12 <> 0 AND d.A13 IS NOT NULL ORDER BY d.A2",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 29
+ },
+ "summary": {
+  "submitted_sql": "SELECT DISTINCT d.A2 AS district,\n       ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN account a ON d.district_id = a.district_id\nJOIN loan l ON a.account_id = l.account_id\nWHERE l.status = 'D'\n  AND d.A12 IS NOT NULL\n  AND d.A13 IS NOT NULL\nORDER BY district",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 8597,
+  "output_tokens": 1653,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 29.84536369983107,
+  "tool_time_s": 0.08490290027111769,
+  "wall_time_s": 29.932044900022447,
+  "rate_limit_wait_s": 151.86092349980026,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.009583700448274612,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.011673199944198132,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "loan"
+   },
+   "latency_s": 0.00953300017863512,
+   "output_chars": 934,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "account"
+   },
+   "latency_s": 0.004846800118684769,
+   "output_chars": 523,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT d.A2 AS district,\n       ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN account a ON d.district_id = a.district_id\nJOIN loan l ON a.account_id = l.account_id\nWHERE l.status = 'D'\n  AND d.A12 IS NOT NULL\n  AND d.A13 IS NOT NULL\nORDER BY district"
+   },
+   "latency_s": 0.049266199581325054,
+   "output_chars": 455,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-de10c1e1-d880-48a4-aec0-3e81393ff52d",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-de10c1e1-d880-48a4-aec0-3e81393ff52d",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-36d73627-2e4d-49dc-be63-bc3c2dd96197",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a6e7e534-d088-4cd5-a1f1-a1bc2e14b1f6",
+     "name": "describe_table",
+     "input": {
+      "table": "loan"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3be1867a-c79b-482f-adbd-55a87e1b8ba2",
+     "name": "describe_table",
+     "input": {
+      "table": "account"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-36d73627-2e4d-49dc-be63-bc3c2dd96197",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a6e7e534-d088-4cd5-a1f1-a1bc2e14b1f6",
+     "content": "Table loan: 682 rows\nForeign keys: account_id -> account.account_id\nColumns:\n- \"loan_id\" BIGINT, ~672 distinct, range 4959 .. 7308 | the id number identifying the loan data\n- \"account_id\" BIGINT, ~667 distinct, range 2 .. 11362 | the id number identifying the account\n- \"date\" DATE, ~549 distinct, range 1993-07-05 .. 1998-12-08 | the date when the loan is approved\n- \"amount\" BIGINT, ~654 distinct, range 4980 .. 590820 | approved amount | values: unit\uff1aUS dollar\n- \"duration\" BIGINT, ~5 distinct, range 12 .. 60 | loan duration | values: unit\uff1amonth\n- \"payments\" DOUBLE, ~567 distinct, range 304.0 .. 9910.0 | monthly payments: monthly payments | values: unit\uff1amonth\n- \"status\" VARCHAR, ~4 distinct, e.g. 'C', 'A', 'D' | repayment status | values: 'A' stands for contract finished, no problems; 'B' stands for contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client in debt"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3be1867a-c79b-482f-adbd-55a87e1b8ba2",
+     "content": "Table account: 4,500 rows\nForeign keys: district_id -> district.district_id\nColumns:\n- \"account_id\" BIGINT, ~4,304 distinct, range 1 .. 11382 | account id: the id of the account\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"frequency\" VARCHAR, ~3 distinct, e.g. 'POPLATEK MESICNE', 'POPLATEK TYDNE', 'POPLATEK PO OBRATU' | frequency of the acount\n- \"date\" DATE, ~1,513 distinct, range 1993-01-01 .. 1997-12-29 | the creation date of the account | values: in the form YYMMDD"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9521a2df-61ca-4daf-b97f-80ecef1cdfa7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT d.A2 AS district,\n       ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN account a ON d.district_id = a.district_id\nJOIN loan l ON a.account_id = l.account_id\nWHERE l.status = 'D'\n  AND d.A12 IS NOT NULL\n  AND d.A13 IS NOT NULL\nORDER BY district"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9521a2df-61ca-4daf-b97f-80ecef1cdfa7",
+     "content": "29 rows (showing first 20)\nColumn types: district VARCHAR, pct_change DOUBLE\ndistrict | pct_change\nBeroun | 16.32\nBlansko | 42.4\nBrno - mesto | 22.5\nBrno - venkov | 35\nBruntal | 14.91\nCeske Budejovice | 22.14\nChrudim | 39.26\nDomazlice | 13.64\nHavlickuv Brod | 22.5\nHl.m. Praha | 115\nHradec Kralove | 47.06\nKarvina | 17.42\nKladno | 9.78\nKlatovy | 11.67\nKromeriz | 8.44\nKutna Hora | 38.62\nMlada Boleslav | 20\nNovy Jicin | -5.59\nOlomouc | 26.05\nOpava | 13.33"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-319f49f1-a9ea-46c5-accd-da9633664b1d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT DISTINCT d.A2 AS district,\n       ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN account a ON d.district_id = a.district_id\nJOIN loan l ON a.account_id = l.account_id\nWHERE l.status = 'D'\n  AND d.A12 IS NOT NULL\n  AND d.A13 IS NOT NULL\nORDER BY district"
+     }
+    }
+   ]
+  }
+ ]
+}

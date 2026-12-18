@@ -1,0 +1,219 @@
+{
+ "prompt": "Database: financial\nQuestion: For each account-disposition type other than OWNER found in districts with average salary above 8000 and at most 9000, give the type and the number of distinct associated accounts.",
+ "gold_sql": "SELECT d.type, COUNT(DISTINCT a.account_id) FROM district AS x JOIN account AS a ON a.district_id = x.district_id JOIN disp AS d ON d.account_id = a.account_id WHERE d.type <> 'OWNER' AND x.A11 > 8000 AND x.A11 <= 9000 GROUP BY d.type ORDER BY d.type",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT d.type AS type, COUNT(DISTINCT d.account_id) AS account_count\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district di ON di.district_id = a.district_id\nWHERE d.type <> 'OWNER'\n  AND di.A11 > 8000\n  AND di.A11 <= 9000\nGROUP BY d.type\nORDER BY d.type;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 9926,
+  "output_tokens": 1418,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 17.651207599788904,
+  "tool_time_s": 0.1776148984208703,
+  "wall_time_s": 17.830242599360645,
+  "rate_limit_wait_s": 43.04725790116936,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.014286099933087826,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.034459599293768406,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT type FROM disp ORDER BY type;"
+   },
+   "latency_s": 0.0846501998603344,
+   "output_chars": 54,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT district_id, A11 FROM district WHERE A11 > 8000 AND A11 <= 9000 ORDER BY A11;"
+   },
+   "latency_s": 0.006122799590229988,
+   "output_chars": 288,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT d.type AS type, COUNT(DISTINCT d.account_id) AS account_count\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district di ON di.district_id = a.district_id\nWHERE d.type <> 'OWNER'\n  AND di.A11 > 8000\n  AND di.A11 <= 9000\nGROUP BY d.type\nORDER BY d.type;"
+   },
+   "latency_s": 0.03809619974344969,
+   "output_chars": 91,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-df926982-ef6e-4273-9a2e-91b95cd8a99b",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-df926982-ef6e-4273-9a2e-91b95cd8a99b",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ca41b99c-0ad4-41af-96f9-922421450339",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ca41b99c-0ad4-41af-96f9-922421450339",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1e163853-f138-4713-9aba-033ea4845be3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT type FROM disp ORDER BY type;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-10632da1-289e-455f-bf45-2f38544d19e2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT district_id, A11 FROM district WHERE A11 > 8000 AND A11 <= 9000 ORDER BY A11;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1e163853-f138-4713-9aba-033ea4845be3",
+     "content": "2 rows\nColumn types: type VARCHAR\ntype\nDISPONENT\nOWNER"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-10632da1-289e-455f-bf45-2f38544d19e2",
+     "content": "50 rows (showing first 20)\nColumn types: district_id BIGINT, A11 BIGINT\ndistrict_id | A11\n67 | 8110\n17 | 8114\n69 | 8173\n50 | 8187\n49 | 8208\n53 | 8240\n44 | 8254\n63 | 8288\n52 | 8363\n76 | 8369\n46 | 8369\n42 | 8388\n45 | 8390\n19 | 8402\n65 | 8403\n16 | 8427\n60 | 8441\n59 | 8444\n2 | 8507\n66 | 8512"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1ceb214a-2bc0-4661-8b1b-adfcbbbbfacc",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT d.type AS type, COUNT(DISTINCT d.account_id) AS account_count\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district di ON di.district_id = a.district_id\nWHERE d.type <> 'OWNER'\n  AND di.A11 > 8000\n  AND di.A11 <= 9000\nGROUP BY d.type\nORDER BY d.type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1ceb214a-2bc0-4661-8b1b-adfcbbbbfacc",
+     "content": "1 row\nColumn types: type VARCHAR, account_count BIGINT\ntype | account_count\nDISPONENT | 461"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d80b5eae-be7b-4024-b0b4-30b1b01e08e4",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT d.type AS type, COUNT(DISTINCT d.account_id) AS account_count\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district di ON di.district_id = a.district_id\nWHERE d.type <> 'OWNER'\n  AND di.A11 > 8000\n  AND di.A11 <= 9000\nGROUP BY d.type\nORDER BY d.type;"
+     }
+    }
+   ]
+  }
+ ]
+}

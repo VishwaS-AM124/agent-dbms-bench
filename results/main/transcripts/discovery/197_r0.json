@@ -1,0 +1,256 @@
+{
+ "prompt": "Database: financial\nQuestion: For the account associated with the loan dated 1993-07-05, what was the percentage increase in its recorded balance from 1993-03-22 to 1998-12-27?",
+ "gold_sql": "SELECT CAST((SUM(IIF(T3.date = '1998-12-27', T3.balance, 0)) - SUM(IIF(T3.date = '1993-03-22', T3.balance, 0))) AS REAL) * 100 / SUM(IIF(T3.date = '1993-03-22', T3.balance, 0)) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T3.account_id = T2.account_id WHERE T1.date = '1993-07-05'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH b AS (\n  SELECT date, balance\n  FROM trans\n  WHERE account_id = (SELECT account_id FROM loan WHERE date = '1993-07-05')\n    AND date IN ('1993-03-22', '1998-12-27')\n)\nSELECT ((MAX(CASE WHEN date = '1998-12-27' THEN balance END)\n       - MAX(CASE WHEN date = '1993-03-22' THEN balance END)) * 100.0\n      / MAX(CASE WHEN date = '1993-03-22' THEN balance END)) AS percentage_increase\nFROM b;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 12540,
+  "output_tokens": 1113,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 20.368968000002496,
+  "tool_time_s": 0.09228000000075554,
+  "wall_time_s": 20.46262239999851,
+  "rate_limit_wait_s": 349.49104050000096,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.006540599999425467,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "loan"
+   },
+   "latency_s": 0.01184339999963413,
+   "output_chars": 934,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "trans"
+   },
+   "latency_s": 0.006929600000148639,
+   "output_chars": 1691,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT account_id, date FROM loan WHERE date = '1993-07-05';"
+   },
+   "latency_s": 0.02072749999933876,
+   "output_chars": 41,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT account_id, date, balance FROM trans WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27') ORDER BY date;"
+   },
+   "latency_s": 0.025316000002931105,
+   "output_chars": 84,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH b AS (\n  SELECT date, balance FROM trans\n  WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27')\n)\nSELECT MAX(CASE WHEN date = '1998-12-27' THEN balance END) AS end_balance,\n       MAX(CASE WHEN date = '1993-03-22' THEN balance END) AS start_balance,\n       (MAX(CASE WHEN date = '1998-12-27' THEN balance END) - MAX(CASE WHEN date = '1993-03-22' THEN balance END)) * 100.0\n         / MAX(CASE WHEN date = '1993-03-22' THEN balance END) AS pct_increase\nFROM b;"
+   },
+   "latency_s": 0.020922899999277433,
+   "output_chars": 74,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-da7f462b-9096-4623-a4c3-e9cf7977a072",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-da7f462b-9096-4623-a4c3-e9cf7977a072",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-85cdb989-2834-47ab-a828-14228794e5e1",
+     "name": "describe_table",
+     "input": {
+      "table": "loan"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9c00d133-bc08-4fa5-9f64-f02aba55835d",
+     "name": "describe_table",
+     "input": {
+      "table": "trans"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-85cdb989-2834-47ab-a828-14228794e5e1",
+     "content": "Table loan: 682 rows\nForeign keys: account_id -> account.account_id\nColumns:\n- \"loan_id\" BIGINT, ~672 distinct, range 4959 .. 7308 | the id number identifying the loan data\n- \"account_id\" BIGINT, ~667 distinct, range 2 .. 11362 | the id number identifying the account\n- \"date\" DATE, ~549 distinct, range 1993-07-05 .. 1998-12-08 | the date when the loan is approved\n- \"amount\" BIGINT, ~654 distinct, range 4980 .. 590820 | approved amount | values: unit\uff1aUS dollar\n- \"duration\" BIGINT, ~5 distinct, range 12 .. 60 | loan duration | values: unit\uff1amonth\n- \"payments\" DOUBLE, ~567 distinct, range 304.0 .. 9910.0 | monthly payments: monthly payments | values: unit\uff1amonth\n- \"status\" VARCHAR, ~4 distinct, e.g. 'C', 'A', 'D' | repayment status | values: 'A' stands for contract finished, no problems; 'B' stands for contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client in debt"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9c00d133-bc08-4fa5-9f64-f02aba55835d",
+     "content": "Table trans: 1,056,320 rows\nForeign keys: account_id -> account.account_id\nColumns:\n- \"trans_id\" BIGINT, ~1,014,430 distinct, range 1 .. 3682987 | transaction id: transaction id\n- \"account_id\" BIGINT, ~4,304 distinct, range 1 .. 11382\n- \"date\" DATE, ~2,143 distinct, range 1993-01-01 .. 1998-12-31 | date of transaction: date of transaction\n- \"type\" VARCHAR, ~3 distinct, e.g. 'VYDAJ', 'PRIJEM', 'VYBER' | +/- transaction: +/- transaction | values: \"PRIJEM\" stands for credit \"VYDAJ\" stands for withdrawal\n- \"operation\" VARCHAR, 17% null, ~5 distinct, e.g. 'VYBER', 'PREVOD NA UCET', 'VKLAD' | mode of transaction: mode of transaction | values: \"VYBER KARTOU\": credit card withdrawal \"VKLAD\": credit in cash \"PREVOD Z UCTU\" :collection from another bank \"VYBER\": withdrawal in cash \"PREVOD NA UCET\": remittance to another bank\n- \"amount\" BIGINT, ~37,220 distinct, range 0 .. 87400 | amount of money: amount of money | values: Unit\uff1aUSD\n- \"balance\" BIGINT, ~113,133 distinct, range -41126 .. 209637 | balance after transaction: balance after transaction | values: Unit\uff1aUSD\n- \"k_symbol\" VARCHAR, 46% null, ~8 distinct, e.g. 'UROK', 'SLUZBY', 'SIPO' | characterization of the transaction | values: \"POJISTNE\": stands for insurrance payment \"SLUZBY\": stands for payment for statement \"UROK\": stands for interest credited \"SANKC. UROK\": sanction interest if negative balance \"SIPO\": stands for household \"DUCHOD\": stands for old-age pension \"UVER\": stands for loan payment\n- \"bank\" VARCHAR, 74% null, ~13 distinct, e.g. 'QR', 'AB', 'ST' | bank of the partner | values: each bank has unique two-letter code\n- \"account\" BIGINT, 72% null, ~7,624 distinct, range 0 .. 99994199 | account of the partner"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7d657025-7be2-4231-a450-2fc9a43990c2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT account_id, date FROM loan WHERE date = '1993-07-05';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7d657025-7be2-4231-a450-2fc9a43990c2",
+     "content": "1 row\naccount_id | date\n1787 | 1993-07-05"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c8ee1da6-106d-46cd-82e7-cd2c8d302d49",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT account_id, date, balance FROM trans WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27') ORDER BY date;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c8ee1da6-106d-46cd-82e7-cd2c8d302d49",
+     "content": "2 rows\naccount_id | date | balance\n1787 | 1993-03-22 | 1100\n1787 | 1998-12-27 | 5835"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-56099931-3364-4165-8888-79ebf0ecd5ff",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH b AS (\n  SELECT date, balance FROM trans\n  WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27')\n)\nSELECT MAX(CASE WHEN date = '1998-12-27' THEN balance END) AS end_balance,\n       MAX(CASE WHEN date = '1993-03-22' THEN balance END) AS start_balance,\n       (MAX(CASE WHEN date = '1998-12-27' THEN balance END) - MAX(CASE WHEN date = '1993-03-22' THEN balance END)) * 100.0\n         / MAX(CASE WHEN date = '1993-03-22' THEN balance END) AS pct_increase\nFROM b;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-56099931-3364-4165-8888-79ebf0ecd5ff",
+     "content": "1 row\nend_balance | start_balance | pct_increase\n5835 | 1100 | 430.4545455"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dbd6d2b5-d881-450a-be70-8792ac89ac27",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH b AS (\n  SELECT date, balance\n  FROM trans\n  WHERE account_id = (SELECT account_id FROM loan WHERE date = '1993-07-05')\n    AND date IN ('1993-03-22', '1998-12-27')\n)\nSELECT ((MAX(CASE WHEN date = '1998-12-27' THEN balance END)\n       - MAX(CASE WHEN date = '1993-03-22' THEN balance END)) * 100.0\n      / MAX(CASE WHEN date = '1993-03-22' THEN balance END)) AS percentage_increase\nFROM b;"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,244 @@
+{
+ "prompt": "Database: superhero\nQuestion: List superheroes whose known eye, hair and skin colours are all the same, along with any recorded publisher name.",
+ "gold_sql": "SELECT s.superhero_name, p.publisher_name FROM superhero AS s LEFT JOIN publisher AS p ON p.id = s.publisher_id JOIN colour AS c ON c.id = s.eye_colour_id WHERE s.eye_colour_id = s.hair_colour_id AND s.eye_colour_id = s.skin_colour_id AND c.colour <> 'No Colour'",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 157,
+  "gold_rows": 4
+ },
+ "summary": {
+  "submitted_sql": "SELECT \n  s.superhero_name,\n  p.publisher_name\nFROM superhero s\nJOIN publisher p ON p.id = s.publisher_id\nWHERE s.eye_colour_id = s.hair_colour_id\n  AND s.hair_colour_id = s.skin_colour_id\nORDER BY s.superhero_name;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 10111,
+  "output_tokens": 931,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 14.074447199702263,
+  "tool_time_s": 0.07346289977431297,
+  "wall_time_s": 14.149829398840666,
+  "rate_limit_wait_s": 314.99386240076274,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.010708599351346493,
+   "output_chars": 657,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "superhero"
+   },
+   "latency_s": 0.010646499693393707,
+   "output_chars": 2134,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "colour"
+   },
+   "latency_s": 0.008043100126087666,
+   "output_chars": 225,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "publisher"
+   },
+   "latency_s": 0.005291299894452095,
+   "output_chars": 223,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) AS total,\n  COUNT(eye_colour_id) AS eye_not_null,\n  COUNT(hair_colour_id) AS hair_not_null,\n  COUNT(skin_colour_id) AS skin_not_null,\n  COUNT(*) - COUNT(eye_colour_id) AS eye_null,\n  COUNT(*) - COUNT(hair_colour_id) AS hair_null,\n  COUNT(*) - COUNT(skin_colour_id) AS skin_null\nFROM superhero;"
+   },
+   "latency_s": 0.028226600028574467,
+   "output_chars": 272,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  s.superhero_name,\n  p.publisher_name\nFROM superhero s\nJOIN publisher p ON p.id = s.publisher_id\nWHERE s.eye_colour_id = s.hair_colour_id\n  AND s.hair_colour_id = s.skin_colour_id\nORDER BY s.superhero_name;"
+   },
+   "latency_s": 0.010546800680458546,
+   "output_chars": 587,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-51a0a9ce-cb8a-4060-97e5-f65405300727",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-51a0a9ce-cb8a-4060-97e5-f65405300727",
+     "content": "10 tables in database superhero:\n- alignment (4 rows, 2 columns): id, alignment\n- attribute (6 rows, 2 columns): id, attribute_name\n- colour (35 rows, 2 columns): id, colour\n- gender (3 rows, 2 columns): id, gender\n- hero_attribute (3,738 rows, 3 columns): hero_id, attribute_id, attribute_value\n- hero_power (5,825 rows, 2 columns): hero_id, power_id\n- publisher (25 rows, 2 columns): id, publisher_name\n- race (61 rows, 2 columns): id, race\n- superhero (750 rows, 12 columns): id, superhero_name, full_name, gender_id, eye_colour_id, hair_colour_id, skin_colour_id, race_id, publisher_id, alignment_id, \u2026\n- superpower (167 rows, 2 columns): id, power_name"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-15e00939-dfa1-4a59-98b6-3de7bb036b39",
+     "name": "describe_table",
+     "input": {
+      "table": "superhero"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ca85bbd1-fa96-4dd5-b522-5db1d7e759f2",
+     "name": "describe_table",
+     "input": {
+      "table": "colour"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6c812746-ad29-4bf6-ad4b-25c8c40c2c40",
+     "name": "describe_table",
+     "input": {
+      "table": "publisher"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-15e00939-dfa1-4a59-98b6-3de7bb036b39",
+     "content": "Table superhero: 750 rows\nForeign keys: skin_colour_id -> colour.id; race_id -> race.id; publisher_id -> publisher.id; hair_colour_id -> colour.id; gender_id -> gender.id; eye_colour_id -> colour.id; alignment_id -> alignment.id\nColumns:\n- \"id\" BIGINT, ~749 distinct, range 1 .. 756 | the unique identifier of the superhero\n- \"superhero_name\" VARCHAR, ~724 distinct, e.g. 'Atlas', 'Angel', 'Ares' | superhero name: the name of the superhero\n- \"full_name\" VARCHAR, 16% null, ~477 distinct, e.g. '-', 'Bartholomew Allen II', 'Richard John Grayson' | full name: the full name of the superhero | values: commonsense evidence: The full name of a person typically consists of their given name, also known as their first name or personal name, and their surname, also known as their last name or family name. For example, if someone's given name is \"John\" and their surname is \"Smith,\" their full name woul\u2026\n- \"gender_id\" BIGINT, ~3 distinct, range 1 .. 3 | gender id: the id of the superhero's gender\n- \"eye_colour_id\" BIGINT, ~21 distinct, range 1 .. 35 | eye colour id: the id of the superhero's eye color\n- \"hair_colour_id\" BIGINT, ~26 distinct, range 1 .. 33 | hair colour id: the id of the superhero's hair color\n- \"skin_colour_id\" BIGINT, ~16 distinct, range 1 .. 33 | skin colour id: the id of the superhero's skin color\n- \"race_id\" BIGINT, 1% null, ~61 distinct, range 1 .. 61 | race id: the id of the superhero's race\n- \"publisher_id\" BIGINT, 0% null, ~25 distinct, range 1 .. 25 | publisher id: the id of the publisher\n- \"alignment_id\" BIGINT, 1% null, ~3 distinct, range 1 .. 3 | alignment id: the id of the superhero's alignment\n- \"height_cm\" BIGINT, 8% null, ~57 distinct, range 0 .. 30480 | height cm: the height of the superhero | values: commonsense evidence: The unit of height is centimeter. If the height_cm is NULL or 0, it means the height of the superhero is missing.\n- \"weight_kg\" BIGINT, 9% null, ~144 distinct, range 0 .. 90000000 | weight kg: the weight of the superhero | values: commonsense evidence: The unit of weight is kilogram. If the weight_kg is NULL or 0, it means the weight of the superhero is missing."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ca85bbd1-fa96-4dd5-b522-5db1d7e759f2",
+     "content": "Table colour: 35 rows\nColumns:\n- \"id\" BIGINT, ~36 distinct, range 1 .. 35 | the unique identifier of the color\n- \"colour\" VARCHAR, ~35 distinct, e.g. 'Amber', 'Auburn', 'Black' | the color of the superhero's skin/eye/hair/etc"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6c812746-ad29-4bf6-ad4b-25c8c40c2c40",
+     "content": "Table publisher: 25 rows\nColumns:\n- \"id\" BIGINT, ~25 distinct, range 1 .. 25 | the unique identifier of the publisher\n- \"publisher_name\" VARCHAR, ~24 distinct, e.g. '', 'ABC Studios', 'DC Comics' | the name of the publisher"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-64902e06-79e0-48ff-a6ec-40c637fc0d35",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) AS total,\n  COUNT(eye_colour_id) AS eye_not_null,\n  COUNT(hair_colour_id) AS hair_not_null,\n  COUNT(skin_colour_id) AS skin_not_null,\n  COUNT(*) - COUNT(eye_colour_id) AS eye_null,\n  COUNT(*) - COUNT(hair_colour_id) AS hair_null,\n  COUNT(*) - COUNT(skin_colour_id) AS skin_null\nFROM superhero;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-64902e06-79e0-48ff-a6ec-40c637fc0d35",
+     "content": "1 row\nColumn types: total BIGINT, eye_not_null BIGINT, hair_not_null BIGINT, skin_not_null BIGINT, eye_null BIGINT, hair_null BIGINT, skin_null BIGINT\ntotal | eye_not_null | hair_not_null | skin_not_null | eye_null | hair_null | skin_null\n750 | 750 | 750 | 750 | 0 | 0 | 0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-538b0007-df16-4491-81fd-1e213f83bfd0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  s.superhero_name,\n  p.publisher_name\nFROM superhero s\nJOIN publisher p ON p.id = s.publisher_id\nWHERE s.eye_colour_id = s.hair_colour_id\n  AND s.hair_colour_id = s.skin_colour_id\nORDER BY s.superhero_name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-538b0007-df16-4491-81fd-1e213f83bfd0",
+     "content": "157 rows (showing first 20)\nColumn types: superhero_name VARCHAR, publisher_name VARCHAR\nsuperhero_name | publisher_name\nAgent Zero | Marvel Comics\nAlex Mercer | Wildstorm\nAlex Woolsly | NBC - Heroes\nAllan Quatermain | Wildstorm\nAndo Masahashi | NBC - Heroes\nAngel | Dark Horse Comics\nAngela | Image Comics\nAnti-Spawn | Image Comics\nArsenal | DC Comics\nAztar | DC Comics\nBananaman | \nBane | DC Comics\nBatgirl III | DC Comics\nBatgirl V | DC Comics\nBeast | Marvel Comics\nBeast Boy | DC Comics\nBeetle | Marvel Comics\nBen 10 | DC Comics\nBeta Ray Bill | Marvel Comics\nBeyonder | Marvel Comics"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2ac5f879-7977-4895-a429-2a87be2a032d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT \n  s.superhero_name,\n  p.publisher_name\nFROM superhero s\nJOIN publisher p ON p.id = s.publisher_id\nWHERE s.eye_colour_id = s.hair_colour_id\n  AND s.hair_colour_id = s.skin_colour_id\nORDER BY s.superhero_name;"
+     }
+    }
+   ]
+  }
+ ]
+}

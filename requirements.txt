@@ -1,0 +1,9 @@
+anthropic==2.22.0
+duckdb==2.0.1
+matplotlib==3.11.2
+mcp==2.3.0
+openai==3.72.0
+pyarrow==26.0.1
+pytest==9.2.0
+python-dotenv==1.2.4
+sqlglot==30.40.0

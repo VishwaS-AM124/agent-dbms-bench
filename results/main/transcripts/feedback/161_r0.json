@@ -1,0 +1,293 @@
+{
+ "prompt": "Database: debit_card_specializing\nQuestion: I'm sizing a premium offer for our heaviest corporate fuel buyers ahead of renewals. How many KAM-segment customers paying in CZK had total fuel consumption above 1 million (1,000,000) in calendar year 2013? I just need that number of customers.\nHint: KAM is one of our client segments.",
+ "gold_sql": "SELECT COUNT(*) AS customer_count FROM (SELECT T2.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'CZK' AND T1.Segment = 'KAM' AND T2.Date LIKE '2013%' GROUP BY T2.CustomerID HAVING SUM(T2.Consumption) > 1000000)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH ksm_czk AS (\n  SELECT CustomerID FROM customers WHERE Segment = 'KAM' AND Currency = 'CZK'\n),\ncons_2013 AS (\n  SELECT CustomerID, SUM(Consumption) AS total_consumption\n  FROM yearmonth\n  WHERE Date BETWEEN '201301' AND '201312'\n  GROUP BY CustomerID\n)\nSELECT COUNT(*) AS customer_count\nFROM ksm_czk k\nJOIN cons_2013 c ON k.CustomerID = c.CustomerID\nWHERE c.total_consumption > 1000000;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 7296,
+  "output_tokens": 1556,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 30.216289299998607,
+  "tool_time_s": 0.18108039999424363,
+  "wall_time_s": 30.398785999997926,
+  "rate_limit_wait_s": 199.94250660000034,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 8
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT table_name FROM information_schema.tables ORDER BY table_name;"
+   },
+   "latency_s": 0.023579799999424722,
+   "output_chars": 107,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'customers' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.018684599999687634,
+   "output_chars": 140,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'transactions_1k' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.010601199999655364,
+   "output_chars": 241,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'yearmonth' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.010576299999229377,
+   "output_chars": 139,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM customers LIMIT 10;"
+   },
+   "latency_s": 0.01941369999985909,
+   "output_chars": 251,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM yearmonth LIMIT 10;"
+   },
+   "latency_s": 0.015948799999023322,
+   "output_chars": 304,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM transactions_1k LIMIT 10;"
+   },
+   "latency_s": 0.02382459999716957,
+   "output_chars": 929,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH ksm_czk AS (\n  SELECT CustomerID FROM customers WHERE Segment = 'KAM' AND Currency = 'CZK'\n),\ncons_2013 AS (\n  SELECT CustomerID, SUM(Consumption) AS total_consumption\n  FROM yearmonth\n  WHERE Date BETWEEN '201301' AND '201312'\n  GROUP BY CustomerID\n)\nSELECT COUNT(*) AS customer_count\nFROM ksm_czk k\nJOIN cons_2013 c ON k.CustomerID = c.CustomerID\nWHERE c.total_consumption > 1000000;"
+   },
+   "latency_s": 0.05845140000019455,
+   "output_chars": 60,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5c0a67b8-d9bb-4645-b0d9-ce68c49d7495",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT table_name FROM information_schema.tables ORDER BY table_name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5c0a67b8-d9bb-4645-b0d9-ce68c49d7495",
+     "content": "5 rows\nColumn types: table_name VARCHAR\ntable_name\ncustomers\ngasstations\nproducts\ntransactions_1k\nyearmonth"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-481320e5-3e83-43ad-8de7-56dfe890e304",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'customers' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ee89afb1-ef82-4bbf-b533-a983af64f052",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'transactions_1k' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4dc79b77-eeeb-4521-8d82-3509f15e3a4a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'yearmonth' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-481320e5-3e83-43ad-8de7-56dfe890e304",
+     "content": "3 rows\nColumn types: column_name VARCHAR, data_type VARCHAR\ncolumn_name | data_type\nCustomerID | BIGINT\nSegment | VARCHAR\nCurrency | VARCHAR"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ee89afb1-ef82-4bbf-b533-a983af64f052",
+     "content": "9 rows\nColumn types: column_name VARCHAR, data_type VARCHAR\ncolumn_name | data_type\nTransactionID | BIGINT\nDate | DATE\nTime | VARCHAR\nCustomerID | BIGINT\nCardID | BIGINT\nGasStationID | BIGINT\nProductID | BIGINT\nAmount | BIGINT\nPrice | DOUBLE"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4dc79b77-eeeb-4521-8d82-3509f15e3a4a",
+     "content": "3 rows\nColumn types: column_name VARCHAR, data_type VARCHAR\ncolumn_name | data_type\nCustomerID | BIGINT\nDate | VARCHAR\nConsumption | DOUBLE"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3a2a87a4-45f0-43d5-8b31-0b5e34fc7fa0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM customers LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3f2d4457-b909-4095-99d1-3524ad5208dc",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM yearmonth LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b071077b-cf3d-4d50-a7d1-f9e5528bf1b4",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM transactions_1k LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3a2a87a4-45f0-43d5-8b31-0b5e34fc7fa0",
+     "content": "10 rows\nColumn types: CustomerID BIGINT, Segment VARCHAR, Currency VARCHAR\nCustomerID | Segment | Currency\n3 | SME | EUR\n5 | LAM | EUR\n6 | SME | EUR\n7 | LAM | EUR\n9 | SME | EUR\n10 | LAM | EUR\n20 | KAM | EUR\n35 | LAM | EUR\n37 | SME | EUR\n38 | SME | EUR"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3f2d4457-b909-4095-99d1-3524ad5208dc",
+     "content": "10 rows\nColumn types: CustomerID BIGINT, Date VARCHAR, Consumption DOUBLE\nCustomerID | Date | Consumption\n5 | 201207 | 528.3\n5 | 201302 | 1598.28\n5 | 201303 | 1931.36\n5 | 201304 | 1497.14\n6 | 201203 | 51.06\n6 | 201205 | 49.34\n6 | 201207 | 43.67\n6 | 201302 | 294.38\n6 | 201303 | 439.49\n6 | 201304 | 509.39"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b071077b-cf3d-4d50-a7d1-f9e5528bf1b4",
+     "content": "10 rows\nColumn types: TransactionID BIGINT, Date DATE, Time VARCHAR, CustomerID BIGINT, CardID BIGINT, GasStationID BIGINT, ProductID BIGINT, Amount BIGINT, Price DOUBLE\nTransactionID | Date | Time | CustomerID | CardID | GasStationID | ProductID | Amount | Price\n1 | 2012-08-24 | 09:41:00 | 31543 | 486621 | 3704 | 2 | 28 | 672.64\n2 | 2012-08-24 | 10:03:00 | 46707 | 550134 | 3704 | 2 | 18 | 430.72\n3 | 2012-08-24 | 10:03:00 | 46707 | 550134 | 3704 | 23 | 1 | 121.99\n4 | 2012-08-24 | 13:53:00 | 7654 | 684220 | 656 | 5 | 5 | 120.74\n5 | 2012-08-24 | 08:49:00 | 17373 | 536109 | 741 | 2 | 28 | 645.05\n6 | 2012-08-24 | 08:53:00 | 7881 | 99745 | 741 | 5 | 4 | 96.84\n7 | 2012-08-24 | 14:20:00 | 17241 | 571420 | 1152 | 5 | 4 | 81.94\n8 | 2012-08-24 | 14:01:00 | 17320 | 729387 | 636 | 11 | 0 | 21.75\n9 | 2012-08-24 | 14:01:00 | 17320 | 729387 | 636 | 2 | 34 | 771.06\n10 | 2012-08-24 | 14:38:00 | 19111 | 726672 | 636 | 2 | 21 | 477.68"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c53e7aba-ee9f-446d-bc57-9071f1a8ee94",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH ksm_czk AS (\n  SELECT CustomerID FROM customers WHERE Segment = 'KAM' AND Currency = 'CZK'\n),\ncons_2013 AS (\n  SELECT CustomerID, SUM(Consumption) AS total_consumption\n  FROM yearmonth\n  WHERE Date BETWEEN '201301' AND '201312'\n  GROUP BY CustomerID\n)\nSELECT COUNT(*) AS customer_count\nFROM ksm_czk k\nJOIN cons_2013 c ON k.CustomerID = c.CustomerID\nWHERE c.total_consumption > 1000000;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c53e7aba-ee9f-446d-bc57-9071f1a8ee94",
+     "content": "1 row\nColumn types: customer_count BIGINT\ncustomer_count\n335"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9b9ca6f8-d67f-470d-8397-1bb213f6fb73",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH ksm_czk AS (\n  SELECT CustomerID FROM customers WHERE Segment = 'KAM' AND Currency = 'CZK'\n),\ncons_2013 AS (\n  SELECT CustomerID, SUM(Consumption) AS total_consumption\n  FROM yearmonth\n  WHERE Date BETWEEN '201301' AND '201312'\n  GROUP BY CustomerID\n)\nSELECT COUNT(*) AS customer_count\nFROM ksm_czk k\nJOIN cons_2013 c ON k.CustomerID = c.CustomerID\nWHERE c.total_consumption > 1000000;"
+     }
+    }
+   ]
+  }
+ ]
+}

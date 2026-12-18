@@ -1,0 +1,195 @@
+{
+ "prompt": "Database: european_football_2\nQuestion: List the name of leagues in which the average goals by the home team is higher than the away team in the 2009/2010 season.",
+ "gold_sql": "SELECT t1.name FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id WHERE t2.season = '2009/2010' GROUP BY t1.name HAVING (CAST(SUM(t2.home_team_goal) AS REAL) / COUNT(DISTINCT t2.id)) - (CAST(SUM(t2.away_team_goal) AS REAL) / COUNT(DISTINCT t2.id)) > 0",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 11
+ },
+ "summary": {
+  "submitted_sql": "SELECT l.name\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 12308,
+  "output_tokens": 771,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 8672,
+  "llm_time_s": 19.302063899998757,
+  "tool_time_s": 0.11519460000272375,
+  "wall_time_s": 19.418890299995837,
+  "rate_limit_wait_s": 290.2038517000037,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.014684600002510706,
+   "output_chars": 907,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "Match"
+   },
+   "latency_s": 0.014868099999148399,
+   "output_chars": 10434,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT l.name\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+   },
+   "latency_s": 0.05700240000078338,
+   "output_chars": 241,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT l.name, AVG(m.home_team_goal) as avg_home, AVG(m.away_team_goal) as avg_away\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nORDER BY avg_home DESC;"
+   },
+   "latency_s": 0.02863950000028126,
+   "output_chars": 559,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7f1af6b9-433f-4003-ae3f-f0299b012f77",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7f1af6b9-433f-4003-ae3f-f0299b012f77",
+     "content": "7 tables in database european_football_2:\n- Country (11 rows, 2 columns): id, name\n- League (11 rows, 3 columns): id, country_id, name\n- Match (25,979 rows, 115 columns): id, country_id, league_id, season, stage, date, match_api_id, home_team_api_id, away_team_api_id, home_team_goal, \u2026\n- Player (11,060 rows, 7 columns): id, player_api_id, player_name, player_fifa_api_id, birthday, height, weight\n- Player_Attributes (183,978 rows, 42 columns): id, player_fifa_api_id, player_api_id, date, overall_rating, potential, preferred_foot, attacking_work_rate, defensive_work_rate, crossing, \u2026\n- Team (299 rows, 5 columns): id, team_api_id, team_fifa_api_id, team_long_name, team_short_name\n- Team_Attributes (1,458 rows, 25 columns): id, team_fifa_api_id, team_api_id, date, buildUpPlaySpeed, buildUpPlaySpeedClass, buildUpPlayDribbling, buildUpPlayDribblingClass, buildUpPlayPassing, buildUpPlayPassingClass, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4935a491-3cb5-4c1b-9470-10d0140a84ba",
+     "name": "describe_table",
+     "input": {
+      "table": "Match"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4935a491-3cb5-4c1b-9470-10d0140a84ba",
+     "content": "Table Match: 25,979 rows\nForeign keys: away_player_11 -> Player.player_api_id; away_player_10 -> Player.player_api_id; away_player_9 -> Player.player_api_id; away_player_8 -> Player.player_api_id; away_player_7 -> Player.player_api_id; away_player_6 -> Player.player_api_id; away_player_5 -> Player.player_api_id; away_player_4 -> Player.player_api_id; away_player_3 -> Player.player_api_id; away_player_2 -> Player.player_api_id; away_player_1 -> Player.player_api_id; home_player_11 -> Player.player_api_id; home_player_10 -> Player.player_api_id; home_player_9 -> Player.player_api_id; home_player_8 -> Player.player_api_id; home_player_7 -> Player.player_api_id; home_player_6 -> Player.player_api_id; home_player_5 -> Player.player_api_id; home_player_4 -> Player.player_api_id; home_player_3 -> Player.player_api_id; home_player_2 -> Player.player_api_id; home_player_1 -> Player.player_api_id; away_team_api_id -> Team.team_api_id; home_team_api_id -> Team.team_api_id; league_id -> League.id; country_id -> Country.id\nColumns:\n- \"id\" BIGINT, ~26,289 distinct, range 1 .. 25979 | the unique id for matches\n- \"country_id\" BIGINT, ~11 distinct, range 1 .. 24558 | country id: country id\n- \"league_id\" BIGINT, ~11 distinct, range 1 .. 24558 | league id: league id\n- \"season\" VARCHAR, ~8 distinct, e.g. '2008/2009', '2015/2016', '2014/2015' | the season of the match\n- \"stage\" BIGINT, ~39 distinct, range 1 .. 38 | the stage of the match\n- \"date\" VARCHAR, ~1,770 distinct, e.g. '2009-04-11 00:00:00', '2015-04-04 00:00:00', '2009-05-16 00:00:00' | the date of the match | values: e.g. 2008-08-17 00:00:00\n- \"match_api_id\" BIGINT, ~24,907 distinct, range 483129 .. 2216672 | match api id: the id of the match api\n- \"home_team_api_id\" BIGINT, ~288 distinct, range 1601 .. 274581 | home team api id: the id of the home team api\n- \"away_team_api_id\" BIGINT, ~288 distinct, range 1601 .. 274581 | away team api id: the id of the away team api\n- \"home_team_goal\" BIGINT, ~11 distinct, range 0 .. 10 | home team goal: the goal of the home team\n- \"away_team_goal\" BIGINT, ~10 distinct, range 0 .. 9 | away team goal: the goal of the away team\n- \"home_player_X1\" BIGINT, 7% null, ~3 distinct, range 0 .. 2\n- \"home_player_X2\" BIGINT, 7% null, ~9 distinct, range 0 .. 8\n- \"home_player_X3\" BIGINT, 7% null, ~8 distinct, range 1 .. 8\n- \"home_player_X4\" BIGINT, 7% null, ~7 distinct, range 2 .. 8\n- \"home_player_X5\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X6\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X7\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X8\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X9\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X10\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"home_player_X11\" BIGINT, 7% null, ~6 distinct, range 1 .. 7\n- \"away_player_X1\" BIGINT, 7% null, ~3 distinct, range 1 .. 6\n- \"away_player_X2\" BIGINT, 7% null, ~8 distinct, range 1 .. 8\n- \"away_player_X3\" BIGINT, 7% null, ~8 distinct, range 2 .. 9\n- \"away_player_X4\" BIGINT, 7% null, ~8 distinct, range 1 .. 8\n- \"away_player_X5\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X6\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X7\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X8\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X9\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X10\" BIGINT, 7% null, ~9 distinct, range 1 .. 9\n- \"away_player_X11\" BIGINT, 7% null, ~6 distinct, range 3 .. 8\n- \"home_player_Y1\" BIGINT, 7% null, ~3 distinct, range 0 .. 3\n- \"home_player_Y2\" BIGINT, 7% null, ~2 distinct, range 0 .. 3\n- \"home_player_Y3\" BIGINT, 7% null, ~2 distinct, range 3 .. 5\n- \"home_player_Y4\" BIGINT, 7% null, ~2 distinct, range 3 .. 5\n- \"home_player_Y5\" BIGINT, 7% null, ~5 distinct, range 3 .. 8\n- \"home_player_Y6\" BIGINT, 7% null, ~6 distinct, range 3 .. 9\n- \"home_player_Y7\" BIGINT, 7% null, ~6 distinct, range 3 .. 9\n- \"home_player_Y8\" BIGINT, 7% null, ~7 distinct, range 3 .. 10\n- \"home_player_Y9\" BIGINT, 7% null, ~6 distinct, range 1 .. 10\n- \"home_player_Y10\" BIGINT, 7% null, ~7 distinct, range 3 .. 11\n- \"home_player_Y11\" BIGINT, 7% null, ~4 distinct, range 1 .. 11\n- \"away_player_Y1\" BIGINT, 7% null, ~2 distinct, range 1 .. 3\n- \"away_player_Y2\" BIGINT, 7% null, ~1 distinct, range 3 .. 3\n- \"away_player_Y3\" BIGINT, 7% null, ~2 distinct, range 3 .. 7\n- \"away_player_Y4\" BIGINT, 7% null, ~3 distinct, range 3 .. 7\n- \"away_player_Y5\" BIGINT, 7% null, ~5 distinct, range 3 .. 9\n- \"away_player_Y6\" BIGINT, 7% null, ~7 distinct, range 3 .. 10\n- \"away_player_Y7\" BIGINT, 7% null, ~7 distinct, range 3 .. 10\n- \"away_player_Y8\" BIGINT, 7% null, ~7 distinct, range 3 .. 10\n- \"away_player_Y9\" BIGINT, 7% null, ~7 distinct, range 5 .. 11\n- \"away_player_Y10\" BIGINT, 7% null, ~6 distinct, range 6 .. 11\n- \"away_player_Y11\" BIGINT, 7% null, ~4 distinct, range 7 .. 11\n- \"home_player_1\" BIGINT, 5% null, ~906 distinct, range 2984 .. 698273\n- \"home_player_2\" BIGINT, 5% null, ~2,449 distinct, range 2802 .. 748432\n- \"home_player_3\" BIGINT, 5% null, ~2,291 distinct, range 2752 .. 705484\n- \"home_player_4\" BIGINT, 5% null, ~2,519 distinct, range 2752 .. 723037\n- \"home_player_5\" BIGINT, 5% null, ~2,818 distinct, range 2752 .. 733787\n- \"home_player_6\" BIGINT, 5% null, ~3,808 distinct, range 2625 .. 750584\n- \"home_player_7\" BIGINT, 5% null, ~3,450 distinct, range 2625 .. 692984\n- \"home_player_8\" BIGINT, 5% null, ~4,162 distinct, range 2625 .. 693171\n- \"home_player_9\" BIGINT, 5% null, ~4,207 distinct, range 2625 .. 730065\n- \"home_player_10\" BIGINT, 6% null, ~3,600 distinct, range 2625 .. 742405\n- \"home_player_11\" BIGINT, 6% null, ~2,803 distinct, range 2802 .. 726956\n- \"away_player_1\" BIGINT, 5% null, ~925 distinct, range 2796 .. 698273\n- \"away_player_2\" BIGINT, 5% null, ~2,458 distinct, range 2790 .. 748432\n- \"away_player_3\" BIGINT, 5% null, ~2,436 distinct, range 2752 .. 705484\n- \"away_player_4\" BIGINT, 5% null, ~2,603 distinct, range 2752 .. 728414\n- \"away_player_5\" BIGINT, 5% null, ~2,771 distinct, range 2790 .. 746419\n- \"away_player_6\" BIGINT, 5% null, ~3,996 distinct, range 2625 .. 722766\n- \"away_player_7\" BIGINT, 5% null, ~3,584 distinct, range 2625 .. 750435\n- \"away_player_8\" BIGINT, 5% null, ~4,258 distinct, range 2625 .. 717248\n- \"away_player_9\" BIGINT, 5% null, ~4,323 distinct, range 2625 .. 722766\n- \"away_player_10\" BIGINT, 6% null, ~3,738 distinct, range 2770 .. 722766\n- \"away_player_11\" BIGINT, 6% null, ~2,995 distinct, range 2802 .. 726956\n- \"goal\" VARCHAR, 45% null, ~13,266 distinct, e.g. '<goal />', '<goal> <value> <comment>n</comment> <stats> <goals>1</goals\u2026', '<goal><value><comment>dg</comment><elapsed_plus>1</elapsed_\u2026' | the goal of the match\n- \"shoton\" VARCHAR, 45% null, ~8,612 distinct, e.g. '<shoton />', '<shoton> <value> <stats> <shoton>1</shoton> </stats> <event\u2026', '<shoton><value><elapsed_plus>2</elapsed_plus><event_inciden\u2026' | shot on: the shot on goal of the match | values: commonsense reasoning: A shot on goal is a shot that enters the goal or would have entered the goal if it had not been blocked by the goalkeeper or another defensive player.\n- \"shotoff\" VARCHAR, 45% null, ~8,526 distinct, e.g. '<shotoff />', '<shotoff> <value> <stats> <shotoff>1</shotoff> </stats> <ev\u2026', '<shotoff><value><event_incident_typefk>589</event_incident_\u2026' | shot off: the shot off goal of the match, which is the opposite of shot on\n- \"foulcommit\" VARCHAR, 45% null, ~8,157 distinct, e.g. '<foulcommit />', '<foulcommit> <value> <stats> <foulscommitted>1</foulscommit\u2026', '<foulcommit><value><event_incident_typefk>162</event_incide\u2026' | foul commit: the fouls occurred in the match\n- \"card\" VARCHAR, 45% null, ~13,653 distinct, e.g. '<card />', '<card> <value> <comment>y</comment> <stats> <ycards>1</ycar\u2026', '<card><value><comment>r</comment><event_incident_typefk>270\u2026' | the cards given in the match\n- \"cross\" VARCHAR, 45% null, ~8,569 distinct, e.g. '<cross />', '<cross> <value> <stats> <crosses>1</crosses> </stats> <even\u2026', '<cross><value><event_incident_typefk>123</event_incident_ty\u2026' | Balls sent into the opposition team's area from a wide position in the match\n- \"corner\" VARCHAR, 45% null, ~8,630 distinct, e.g. '<corner />', '<corner> <value> <stats> <corners>1</corners> </stats> <eve\u2026', '<corner><value><stats><corners>1</corners></stats><elapsed_\u2026' | Ball goes out of play for a corner kick in the match\n- \"possession\" VARCHAR, 45% null, ~8,243 distinct, e.g. '<possession />', '<possession> <value> <comment>58</comment> <event_incident_\u2026', '<possession><value><comment>11</comment><event_incident_typ\u2026' | The duration from a player taking over the ball in the match\n- \"B365H\" DOUBLE, 13% null, ~120 distinct, range 1.04 .. 26.0\n- \"B365D\" DOUBLE, 13% null, ~71 distinct, range 1.4 .. 17.0\n- \"B365A\" DOUBLE, 13% null, ~112 distinct, range 1.08 .. 51.0\n- \"BWH\" DOUBLE, 13% null, ~233 distinct, range 1.03 .. 34.0\n- \"BWD\" DOUBLE, 13% null, ~132 distinct, range 1.65 .. 19.5\n- \"BWA\" DOUBLE, 13% null, ~249 distinct, range 1.1 .. 51.0\n- \"IWH\" DOUBLE, 13% null, ~145 distinct, range 1.03 .. 20.0\n- \"IWD\" DOUBLE, 13% null, ~73 distinct, range 1.5 .. 11.0\n- \"IWA\" DOUBLE, 13% null, ~153 distinct, range 1.1 .. 25.0\n- \"LBH\" DOUBLE, 13% null, ~127 distinct, range 1.04 .. 26.0\n- \"LBD\" DOUBLE, 13% null, ~71 distinct, range 1.4 .. 19.0\n- \"LBA\" DOUBLE, 13% null, ~124 distinct, range 1.1 .. 51.0\n- \"PSH\" DOUBLE, 57% null, ~938 distinct, range 1.04 .. 36.0\n- \"PSD\" DOUBLE, 57% null, ~658 distinct, range 2.2 .. 29.0\n- \"PSA\" DOUBLE, 57% null, ~1,451 distinct, range 1.09 .. 47.5\n- \"WHH\" DOUBLE, 13% null, ~122 distinct, range 1.02 .. 26.0\n- \"WHD\" DOUBLE, 13% null, ~80 distinct, range 1.02 .. 17.0\n- \"WHA\" DOUBLE, 13% null, ~129 distinct, range 1.08 .. 51.0\n- \"SJH\" DOUBLE, 34% null, ~133 distinct, range 1.04 .. 23.0\n- \"SJD\" DOUBLE, 34% null, ~79 distinct, range 1.4 .. 15.0\n- \"SJA\" DOUBLE, 34% null, ~130 distinct, range 1.1 .. 41.0\n- \"VCH\" DOUBLE, 13% null, ~159 distinct, range 1.03 .. 36.0\n- \"VCD\" DOUBLE, 13% null, ~80 distinct, range 1.62 .. 26.0\n- \"VCA\" DOUBLE, 13% null, ~148 distinct, range 1.08 .. 67.0\n- \"GBH\" DOUBLE, 45% null, ~154 distinct, range 1.05 .. 21.0\n- \"GBD\" DOUBLE, 45% null, ~83 distinct, range 1.45 .. 11.0\n- \"GBA\" DOUBLE, 45% null, ~163 distinct, range 1.12 .. 34.0\n- \"BSH\" DOUBLE, 45% null, ~100 distinct, range 1.04 .. 17.0\n- \"BSD\" DOUBLE, 45% null, ~60 distinct, range 1.33 .. 13.0\n- \"BSA\" DOUBLE, 45% null, ~94 distinct, range 1.12 .. 34.0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9ab574bb-bca4-4582-b19a-a6a02759c23f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT l.name\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9ab574bb-bca4-4582-b19a-a6a02759c23f",
+     "content": "11 rows\nname\nBelgium Jupiler League\nEngland Premier League\nFrance Ligue 1\nGermany 1. Bundesliga\nItaly Serie A\nNetherlands Eredivisie\nPoland Ekstraklasa\nPortugal Liga ZON Sagres\nScotland Premier League\nSpain LIGA BBVA\nSwitzerland Super League"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a1cf4084-8dd9-4730-8357-bed4bc809a37",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT l.name, AVG(m.home_team_goal) as avg_home, AVG(m.away_team_goal) as avg_away\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nORDER BY avg_home DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a1cf4084-8dd9-4730-8357-bed4bc809a37",
+     "content": "11 rows\nname | avg_home | avg_away\nSwitzerland Super League | 1.994444444 | 1.333333333\nNetherlands Eredivisie | 1.725490196 | 1.189542484\nEngland Premier League | 1.697368421 | 1.073684211\nSpain LIGA BBVA | 1.6 | 1.113157895\nItaly Serie A | 1.542105263 | 1.068421053\nGermany 1. Bundesliga | 1.513071895 | 1.316993464\nBelgium Jupiler League | 1.466666667 | 1.223809524\nScotland Premier League | 1.407894737 | 1.157894737\nFrance Ligue 1 | 1.389473684 | 1.021052632\nPortugal Liga ZON Sagres | 1.3875 | 1.116666667\nPoland Ekstraklasa | 1.245833333 | 0.9708333333"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d79b72d6-afd9-484c-b4bb-12afb23b5709",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT l.name\nFROM \"Match\" m\nJOIN League l ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+     }
+    }
+   ]
+  }
+ ]
+}

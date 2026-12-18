@@ -1,0 +1,343 @@
+{
+ "prompt": "Database: financial\nQuestion: Among female clients living in the district with the lowest average salary, give the account IDs of the oldest client and the difference between the highest and lowest district-average salaries.",
+ "gold_sql": "WITH oldest AS (SELECT c.client_id FROM client AS c JOIN district AS d ON d.district_id = c.district_id WHERE c.gender = 'F' AND d.A11 = (SELECT MIN(A11) FROM district) ORDER BY c.birth_date, c.client_id LIMIT 1) SELECT DISTINCT a.account_id, (SELECT MAX(A11) - MIN(A11) FROM district) FROM oldest AS o JOIN disp AS x ON x.client_id = o.client_id JOIN account AS a ON a.account_id = x.account_id ORDER BY a.account_id",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH oldest AS (\n    SELECT d.account_id\n    FROM disp d\n    JOIN client c ON c.client_id = d.client_id\n    WHERE c.gender = 'F'\n      AND c.district_id = (SELECT district_id FROM district ORDER BY A11 ASC LIMIT 1)\n    ORDER BY c.birth_date ASC\n    LIMIT 1\n),\ndiff AS (\n    SELECT MAX(A11) - MIN(A11) AS salary_difference FROM district\n)\nSELECT o.account_id, diff.salary_difference\nFROM oldest o, diff;",
+  "stop": "submitted",
+  "turns": 9,
+  "input_tokens": 20847,
+  "output_tokens": 1553,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 29.271473499014974,
+  "tool_time_s": 0.24377849884331226,
+  "wall_time_s": 29.51892310101539,
+  "rate_limit_wait_s": 501.68146129883826,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.016556600108742714,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.009447899647057056,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT district_id, A2 AS district_name, A11 AS avg_salary\nFROM district\nORDER BY A11 ASC\nLIMIT 5;"
+   },
+   "latency_s": 0.07505740039050579,
+   "output_chars": 223,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT client_id, birth_date\nFROM client\nWHERE gender = 'female' AND district_id = 67\nORDER BY birth_date ASC\nLIMIT 5;"
+   },
+   "latency_s": 0.048798699863255024,
+   "output_chars": 286,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT client_id, birth_date\nFROM client\nWHERE gender = 'F' AND district_id = 67\nORDER BY birth_date ASC\nLIMIT 5;"
+   },
+   "latency_s": 0.020499800331890583,
+   "output_chars": 165,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(A11) AS max_salary, MIN(A11) AS min_salary\nFROM district;"
+   },
+   "latency_s": 0.019036099314689636,
+   "output_chars": 93,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT d.account_id\nFROM disp d\nJOIN client c ON c.client_id = d.client_id\nWHERE c.gender = 'F' AND c.district_id = 67\nORDER BY c.birth_date ASC\nLIMIT 1;"
+   },
+   "latency_s": 0.03363669943064451,
+   "output_chars": 53,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH oldest AS (\n    SELECT d.account_id\n    FROM disp d\n    JOIN client c ON c.client_id = d.client_id\n    WHERE c.gender = 'F' AND c.district_id = (SELECT district_id FROM district ORDER BY A11 ASC LIMIT 1)\n    ORDER BY c.birth_date ASC\n    LIMIT 1\n),\ndiff AS (\n    SELECT MAX(A11) - MIN(A11) AS salary_difference FROM district\n)\nSELECT o.account_id, diff.salary_difference\nFROM oldest o, diff;"
+   },
+   "latency_s": 0.020745299756526947,
+   "output_chars": 272,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5525aab4-aca9-4b15-b6b2-f5f1b47731c9",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5525aab4-aca9-4b15-b6b2-f5f1b47731c9",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-98f2c1b5-5d60-49ad-8bd4-4f4d5666b5a6",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-98f2c1b5-5d60-49ad-8bd4-4f4d5666b5a6",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dafe49ed-30fb-4185-9ab7-42ee6e3470f3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT district_id, A2 AS district_name, A11 AS avg_salary\nFROM district\nORDER BY A11 ASC\nLIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dafe49ed-30fb-4185-9ab7-42ee6e3470f3",
+     "content": "5 rows\nColumn types: district_id BIGINT, district_name VARCHAR, avg_salary BIGINT\ndistrict_id | district_name | avg_salary\n67 | Bruntal | 8110\n17 | Pelhrimov | 8114\n69 | Jesenik | 8173\n50 | Svitavy | 8187\n49 | Semily | 8208"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fcd00444-09aa-4f1c-a414-110079c6dc0f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT client_id, birth_date\nFROM client\nWHERE gender = 'female' AND district_id = 67\nORDER BY birth_date ASC\nLIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fcd00444-09aa-4f1c-a414-110079c6dc0f",
+     "content": "0 rows\nColumn types: client_id BIGINT, birth_date DATE\nclient_id | birth_date\nDiagnosis:\n- Without the condition `gender = 'female'` the query returns 5 rows, so this condition removes every row.\n- The value 'female' never occurs in \"client\".\"gender\". Closest existing values: 'F', 'M'."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-916cbbe2-8efc-482f-9be3-eaa6e2dcbf87",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT client_id, birth_date\nFROM client\nWHERE gender = 'F' AND district_id = 67\nORDER BY birth_date ASC\nLIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-916cbbe2-8efc-482f-9be3-eaa6e2dcbf87",
+     "content": "5 rows\nColumn types: client_id BIGINT, birth_date DATE\nclient_id | birth_date\n3888 | 1916-10-27\n3234 | 1919-08-04\n832 | 1923-12-23\n3240 | 1937-12-10\n633 | 1938-06-12"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3fe3c77c-4a8e-4bea-91b9-06a24cea0246",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(A11) AS max_salary, MIN(A11) AS min_salary\nFROM district;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3fe3c77c-4a8e-4bea-91b9-06a24cea0246",
+     "content": "1 row\nColumn types: max_salary BIGINT, min_salary BIGINT\nmax_salary | min_salary\n12541 | 8110"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c652f5f6-b12b-4bf1-923f-8d301ae03f16",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT d.account_id\nFROM disp d\nJOIN client c ON c.client_id = d.client_id\nWHERE c.gender = 'F' AND c.district_id = 67\nORDER BY c.birth_date ASC\nLIMIT 1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c652f5f6-b12b-4bf1-923f-8d301ae03f16",
+     "content": "1 row\nColumn types: account_id BIGINT\naccount_id\n3214"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-35224833-a8bf-4fb2-bb21-00ab9926fbcd",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH oldest AS (\n    SELECT d.account_id\n    FROM disp d\n    JOIN client c ON c.client_id = d.client_id\n    WHERE c.gender = 'F' AND c.district_id = (SELECT district_id FROM district ORDER BY A11 ASC LIMIT 1)\n    ORDER BY c.birth_date ASC\n    LIMIT 1\n),\ndiff AS (\n    SELECT MAX(A11) - MIN(A11) AS salary_difference FROM district\n)\nSELECT o.account_id, diff.salary_difference\nFROM oldest o, diff;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-35224833-a8bf-4fb2-bb21-00ab9926fbcd",
+     "content": "1 row\nColumn types: account_id BIGINT, salary_difference BIGINT\naccount_id | salary_difference\n3214 | 4431\nDiagnosis:\n- The plan contains a CROSS_PRODUCT: two tables are combined without a join condition. Check that every joined table has an ON/WHERE condition linking it."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7bd0a7cb-b483-4b8e-80d6-e5a3bbab411c",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH oldest AS (\n    SELECT d.account_id\n    FROM disp d\n    JOIN client c ON c.client_id = d.client_id\n    WHERE c.gender = 'F'\n      AND c.district_id = (SELECT district_id FROM district ORDER BY A11 ASC LIMIT 1)\n    ORDER BY c.birth_date ASC\n    LIMIT 1\n),\ndiff AS (\n    SELECT MAX(A11) - MIN(A11) AS salary_difference FROM district\n)\nSELECT o.account_id, diff.salary_difference\nFROM oldest o, diff;"
+     }
+    }
+   ]
+  }
+ ]
+}

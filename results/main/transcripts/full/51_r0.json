@@ -1,0 +1,244 @@
+{
+ "prompt": "Database: card_games\nQuestion: What percentage of all card printings have a Simplified Chinese translation? Round to two decimals.",
+ "gold_sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c.uuid) FROM cards AS c JOIN foreign_data AS f ON f.uuid = c.uuid WHERE f.language = 'Chinese Simplified') / NULLIF((SELECT COUNT(*) FROM cards), 0), 2)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(COUNT(DISTINCT uuid) * 100.0 / (SELECT COUNT(*) FROM cards), 2) AS percentage_simplified_chinese\nFROM foreign_data\nWHERE language = 'Chinese Simplified';",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 9000,
+  "output_tokens": 849,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 19.214162100106478,
+  "tool_time_s": 0.742808198556304,
+  "wall_time_s": 19.95888540148735,
+  "rate_limit_wait_s": 270.1353010991588,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "search_values": 1,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.00442070048302412,
+   "output_chars": 644,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "foreign_data"
+   },
+   "latency_s": 0.009348499588668346,
+   "output_chars": 1099,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "search_values",
+   "arguments": {
+    "keyword": "Simplified Chinese"
+   },
+   "latency_s": 0.6688270000740886,
+   "output_chars": 83,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT language, COUNT(*) AS n FROM foreign_data GROUP BY language ORDER BY n DESC;"
+   },
+   "latency_s": 0.02490949910134077,
+   "output_chars": 330,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) AS total_cards FROM cards;"
+   },
+   "latency_s": 0.01646109949797392,
+   "output_chars": 56,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(DISTINCT uuid) AS cards_with_sc FROM foreign_data WHERE language = 'Chinese Simplified';"
+   },
+   "latency_s": 0.018841399811208248,
+   "output_chars": 60,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cd362b7c-6a74-4855-bfd4-3d15659ff82e",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cd362b7c-6a74-4855-bfd4-3d15659ff82e",
+     "content": "6 tables in database card_games:\n- cards (56,822 rows, 74 columns): id, artist, asciiName, availability, borderColor, cardKingdomFoilId, cardKingdomId, colorIdentity, colorIndicator, colors, \u2026\n- foreign_data (229,186 rows, 8 columns): id, flavorText, language, multiverseid, name, text, type, uuid\n- legalities (427,907 rows, 4 columns): id, format, status, uuid\n- rulings (87,769 rows, 4 columns): id, date, text, uuid\n- set_translations (1,210 rows, 4 columns): id, language, setCode, translation\n- sets (551 rows, 21 columns): id, baseSetSize, block, booster, code, isFoilOnly, isForeignOnly, isNonFoilOnly, isOnlineOnly, isPartialPreview, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6f7a1b08-5dc5-48cc-8371-14dec8cb7b38",
+     "name": "describe_table",
+     "input": {
+      "table": "foreign_data"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ba16d01a-fc36-4569-b40d-212506eaf430",
+     "name": "search_values",
+     "input": {
+      "keyword": "Simplified Chinese"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6f7a1b08-5dc5-48cc-8371-14dec8cb7b38",
+     "content": "Table foreign_data: 229,186 rows\nForeign keys: uuid -> cards.uuid\nColumns:\n- \"id\" BIGINT, ~219,432 distinct, range 1 .. 229205 | unique id number identifying this row of data\n- \"flavorText\" VARCHAR, ~115,932 distinct, e.g. '', '\u5168\u3066\u306e\u7a2e\u306b\u306f\u7e4b\u304c\u308a\u304c\u3042\u308a\u3001\u4e92\u3044\u3092\u7121\u9650\u306e\u5f7c\u65b9\u304b\u3089\u547c\u3073\u5408\u3046\u3002', '\u6587\u660e\u306e\u624b\u306b\u3088\u308b\u4ecb\u5165\u304c\u306a\u3051\u308c\u3070\u3001\u81ea\u7136\u306f\u5fc5\u305a\u305d\u306e\u5fc5\u8981\u306b\u5fdc\u3058\u3066\u81ea\u3089\u3092\u5909\u5bb9\u3055\u305b\u308b\u3002' | flavor Text: The foreign flavor text of the card.\n- \"language\" VARCHAR, ~16 distinct, e.g. 'Japanese', 'French', 'German' | The foreign language of card.\n- \"multiverseid\" BIGINT, 17% null, ~181,583 distinct, range 73246 .. 507640 | The foreign multiverse identifier of the card.\n- \"name\" VARCHAR, ~162,987 distinct, e.g. 'Pacifismo', 'Naturalizar', 'Desencantar' | The foreign name of the card.\n- \"text\" VARCHAR, ~162,449 distinct, e.g. '', '\u98db\u884c', 'Fliegend' | The foreign text ruling of the card.\n- \"type\" VARCHAR, ~16,102 distinct, e.g. '', 'Spontanzauber', 'Hexerei' | The foreign type of the card. Includes any supertypes and subtypes.\n- \"uuid\" VARCHAR, ~33,397 distinct, e.g. '0003caab-9ff5-5d1a-bc06-976dd0457f19', '0004a4fb-92c6-59b2-bdbe-ceb584a9e401', '0005d268-3fd0-5424-bc6b-573ecd713aa1'"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ba16d01a-fc36-4569-b40d-212506eaf430",
+     "content": "No text value containing 'Simplified Chinese' was found (78 text columns searched)."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-50c6da8a-6e7b-4820-9959-6c09deb7ebaf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT language, COUNT(*) AS n FROM foreign_data GROUP BY language ORDER BY n DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-50c6da8a-6e7b-4820-9959-6c09deb7ebaf",
+     "content": "16 rows\nColumn types: language VARCHAR, n BIGINT\nlanguage | n\nJapanese | 31226\nFrench | 29301\nGerman | 28891\nItalian | 28698\nSpanish | 28639\nPortuguese (Brazil) | 25641\nChinese Simplified | 20106\nRussian | 15878\nChinese Traditional | 11106\nKorean | 9692\nPhyrexian | 3\nLatin | 1\nHebrew | 1\nArabic | 1\nSanskrit | 1\nAncient Greek | 1"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-db48a3d0-6a03-4cee-9a88-2ea7c59ff9a8",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) AS total_cards FROM cards;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-85b23787-7f7e-4a0b-b54a-733985cc0fe9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT uuid) AS cards_with_sc FROM foreign_data WHERE language = 'Chinese Simplified';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-db48a3d0-6a03-4cee-9a88-2ea7c59ff9a8",
+     "content": "1 row\nColumn types: total_cards BIGINT\ntotal_cards\n56822"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-85b23787-7f7e-4a0b-b54a-733985cc0fe9",
+     "content": "1 row\nColumn types: cards_with_sc BIGINT\ncards_with_sc\n20106"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-38f2d38f-293a-4051-8fc0-49a7e2dda887",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(COUNT(DISTINCT uuid) * 100.0 / (SELECT COUNT(*) FROM cards), 2) AS percentage_simplified_chinese\nFROM foreign_data\nWHERE language = 'Chinese Simplified';"
+     }
+    }
+   ]
+  }
+ ]
+}

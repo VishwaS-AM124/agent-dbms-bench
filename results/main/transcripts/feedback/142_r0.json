@@ -1,0 +1,204 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm auditing accounts on the stats forum. What is the id of the youngest user account whose display name is Michael? If two or more such accounts tie as the youngest, give me the smallest id.",
+ "gold_sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' AND Age = (SELECT MIN(Age) FROM users WHERE DisplayName = 'Michael') ORDER BY Id LIMIT 1",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC LIMIT 1;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 5641,
+  "output_tokens": 665,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 18.568837700004224,
+  "tool_time_s": 0.08712180000293301,
+  "wall_time_s": 18.657569899998634,
+  "rate_limit_wait_s": 404.49148219999915,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.042780100000527455,
+   "output_chars": 99,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE users;"
+   },
+   "latency_s": 0.010049700002127793,
+   "output_chars": 980,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC LIMIT 1;"
+   },
+   "latency_s": 0.012434500000381377,
+   "output_chars": 38,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, Age, CreationDate FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC;"
+   },
+   "latency_s": 0.02185749999989639,
+   "output_chars": 832,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-37865ff3-796c-435d-ba88-1315058a934b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-37865ff3-796c-435d-ba88-1315058a934b",
+     "content": "8 rows\nColumn types: name VARCHAR\nname\nbadges\ncomments\npostHistory\npostLinks\nposts\ntags\nusers\nvotes"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1e2058da-9ca6-4b6a-bd64-0294adbe3d85",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE users;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1e2058da-9ca6-4b6a-bd64-0294adbe3d85",
+     "content": "14 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nReputation | BIGINT | YES | NULL | NULL | NULL\nCreationDate | VARCHAR | YES | NULL | NULL | NULL\nDisplayName | VARCHAR | YES | NULL | NULL | NULL\nLastAccessDate | VARCHAR | YES | NULL | NULL | NULL\nWebsiteUrl | VARCHAR | YES | NULL | NULL | NULL\nLocation | VARCHAR | YES | NULL | NULL | NULL\nAboutMe | VARCHAR | YES | NULL | NULL | NULL\nViews | BIGINT | YES | NULL | NULL | NULL\nUpVotes | BIGINT | YES | NULL | NULL | NULL\nDownVotes | BIGINT | YES | NULL | NULL | NULL\nAccountId | BIGINT | YES | NULL | NULL | NULL\nAge | BIGINT | YES | NULL | NULL | NULL\nProfileImageUrl | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6f8d2f2e-950b-4b96-9f74-3d29ef63c832",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC LIMIT 1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6f8d2f2e-950b-4b96-9f74-3d29ef63c832",
+     "content": "1 row\nColumn types: Id BIGINT\nId\n27969"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bd566b1e-42fb-4115-a54c-965745ed62b3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, Age, CreationDate FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bd566b1e-42fb-4115-a54c-965745ed62b3",
+     "content": "52 rows (showing first 20)\nColumn types: Id BIGINT, Age BIGINT, CreationDate VARCHAR\nId | Age | CreationDate\n27969 | 17 | 2013-07-12 20:43:06.0\n30151 | 28 | 2013-09-11 01:27:57.0\n53419 | 29 | 2014-08-05 06:25:22.0\n52492 | 42 | 2014-07-21 21:24:17.0\n1987 | NULL | 2010-11-14 22:12:27.0\n5133 | NULL | 2011-06-22 20:00:28.0\n5194 | NULL | 2011-06-27 15:40:01.0\n5464 | NULL | 2011-07-19 07:34:22.0\n5495 | NULL | 2011-07-21 04:25:00.0\n6399 | NULL | 2011-09-20 18:55:27.0\n7654 | NULL | 2011-11-28 14:05:08.0\n8524 | NULL | 2012-01-13 22:08:33.0\n10284 | NULL | 2012-04-01 13:24:45.0\n10838 | NULL | 2012-04-24 10:02:06.0\n11224 | NULL | 2012-05-10 05:03:32.0\n12047 | NULL | 2012-06-17 18:13:34.0\n12333 | NULL | 2012-06-30 19:20:54.0\n12447 | NULL | 2012-07-06 14:08:10.0\n13753 | NULL | 2012-08-31 18:26:51.0\n14578 | NULL | 2012-10-02 21:07:29.0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query correctly identifies Id 27969 as the youngest Michael account with Age 17 (NULL ages are sorted last).\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4fb13326-75d6-4dba-b8cf-b56970c49306",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT Id FROM users WHERE DisplayName = 'Michael' ORDER BY Age ASC NULLS LAST, Id ASC LIMIT 1;"
+     }
+    }
+   ]
+  }
+ ]
+}

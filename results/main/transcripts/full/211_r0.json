@@ -1,0 +1,207 @@
+{
+ "prompt": "Database: financial\nQuestion: I'm putting together a periodic report on large payments made by a specific customer cohort, split by what the payment was for. Among payments over $4000 (strictly more than $4000) made from the accounts of male customers born between 1974 and 1976, I need two figures: how many were household payments, and how many were made for a purpose other than household payment. A few rules to keep in mind: born between 1974 and 1976 means the birth year is 1974, 1975 or 1976; a customer's accounts are the ones they hold a disposition on; payments are the individual transactions executed on the account, not standing payment orders; a payment counts as other-purpose only if it has a recorded purpose different from household payment, and a payment with no purpose recorded counts in neither bucket.\nHint: SIPO stands for household payment.",
+ "gold_sql": "SELECT COUNT(DISTINCT CASE WHEN t.k_symbol = 'SIPO' THEN t.trans_id END) AS household_payments, COUNT(DISTINCT CASE WHEN t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> '' AND t.k_symbol <> 'SIPO' THEN t.trans_id END) AS other_purpose_payments FROM trans AS t JOIN disp AS d ON d.account_id = t.account_id JOIN client AS c ON c.client_id = d.client_id WHERE c.gender = 'M' AND CAST(strftime('%Y', c.birth_date) AS INTEGER) BETWEEN 1974 AND 1976 AND t.amount > 4000",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 1,
+  "gold_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT \n  COUNT(CASE WHEN k_symbol = 'SIPO' THEN 1 END) AS household_payments,\n  COUNT(CASE WHEN k_symbol IS NOT NULL AND k_symbol <> 'SIPO' THEN 1 END) AS other_purpose_payments\nFROM trans t\nJOIN disp d ON t.account_id = d.account_id\nJOIN client c ON d.client_id = c.client_id\nWHERE c.gender = 'M'\n  AND EXTRACT(YEAR FROM c.birth_date) BETWEEN 1974 AND 1976\n  AND t.amount > 4000;\n",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 8443,
+  "output_tokens": 1342,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 49.54415180161595,
+  "tool_time_s": 0.09147110022604465,
+  "wall_time_s": 49.63674930110574,
+  "rate_limit_wait_s": 125.64069719891995,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.003565499559044838,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "client"
+   },
+   "latency_s": 0.010768800042569637,
+   "output_chars": 407,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "trans"
+   },
+   "latency_s": 0.00939169991761446,
+   "output_chars": 1691,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "disp"
+   },
+   "latency_s": 0.00789680052548647,
+   "output_chars": 610,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(CASE WHEN k_symbol = 'SIPO' THEN 1 END) AS household_payments,\n  COUNT(CASE WHEN k_symbol IS NOT NULL AND k_symbol <> 'SIPO' THEN 1 END) AS other_purpose_payments\nFROM trans t\nJOIN disp d ON t.account_id = d.account_id\nJOIN client c ON d.client_id = c.client_id\nWHERE c.gender = 'M'\n  AND EXTRACT(YEAR FROM c.birth_date) BETWEEN 1974 AND 1976\n  AND t.amount > 4000;\n"
+   },
+   "latency_s": 0.05984830018132925,
+   "output_chars": 131,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-75cac0a2-8d04-4146-9e32-e97eb2135af2",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-75cac0a2-8d04-4146-9e32-e97eb2135af2",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5a66b731-a50d-46e5-b03e-d0572a0796cb",
+     "name": "describe_table",
+     "input": {
+      "table": "client"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b2cbb640-8f77-4891-89e1-1373371b74eb",
+     "name": "describe_table",
+     "input": {
+      "table": "trans"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-92823ad6-68b0-42c3-bbf6-c563ef38caad",
+     "name": "describe_table",
+     "input": {
+      "table": "disp"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5a66b731-a50d-46e5-b03e-d0572a0796cb",
+     "content": "Table client: 5,369 rows\nForeign keys: district_id -> district.district_id\nColumns:\n- \"client_id\" BIGINT, ~5,344 distinct, range 1 .. 13998 | the unique number\n- \"gender\" VARCHAR, ~2 distinct, e.g. 'M', 'F' | values: F\uff1afemale M\uff1amale\n- \"birth_date\" DATE, ~4,496 distinct, range 1911-08-20 .. 1987-09-27 | birth date\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b2cbb640-8f77-4891-89e1-1373371b74eb",
+     "content": "Table trans: 1,056,320 rows\nForeign keys: account_id -> account.account_id\nColumns:\n- \"trans_id\" BIGINT, ~1,014,430 distinct, range 1 .. 3682987 | transaction id: transaction id\n- \"account_id\" BIGINT, ~4,304 distinct, range 1 .. 11382\n- \"date\" DATE, ~2,143 distinct, range 1993-01-01 .. 1998-12-31 | date of transaction: date of transaction\n- \"type\" VARCHAR, ~3 distinct, e.g. 'VYDAJ', 'PRIJEM', 'VYBER' | +/- transaction: +/- transaction | values: \"PRIJEM\" stands for credit \"VYDAJ\" stands for withdrawal\n- \"operation\" VARCHAR, 17% null, ~5 distinct, e.g. 'VYBER', 'PREVOD NA UCET', 'VKLAD' | mode of transaction: mode of transaction | values: \"VYBER KARTOU\": credit card withdrawal \"VKLAD\": credit in cash \"PREVOD Z UCTU\" :collection from another bank \"VYBER\": withdrawal in cash \"PREVOD NA UCET\": remittance to another bank\n- \"amount\" BIGINT, ~37,220 distinct, range 0 .. 87400 | amount of money: amount of money | values: Unit\uff1aUSD\n- \"balance\" BIGINT, ~113,133 distinct, range -41126 .. 209637 | balance after transaction: balance after transaction | values: Unit\uff1aUSD\n- \"k_symbol\" VARCHAR, 46% null, ~8 distinct, e.g. 'UROK', 'SLUZBY', 'SIPO' | characterization of the transaction | values: \"POJISTNE\": stands for insurrance payment \"SLUZBY\": stands for payment for statement \"UROK\": stands for interest credited \"SANKC. UROK\": sanction interest if negative balance \"SIPO\": stands for household \"DUCHOD\": stands for old-age pension \"UVER\": stands for loan payment\n- \"bank\" VARCHAR, 74% null, ~13 distinct, e.g. 'QR', 'AB', 'ST' | bank of the partner | values: each bank has unique two-letter code\n- \"account\" BIGINT, 72% null, ~7,624 distinct, range 0 .. 99994199 | account of the partner"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-92823ad6-68b0-42c3-bbf6-c563ef38caad",
+     "content": "Table disp: 5,369 rows\nForeign keys: client_id -> client.client_id; account_id -> account.account_id\nColumns:\n- \"disp_id\" BIGINT, ~5,343 distinct, range 1 .. 13690 | disposition id: unique number of identifying this row of record\n- \"client_id\" BIGINT, ~5,344 distinct, range 1 .. 13998 | id number of client\n- \"account_id\" BIGINT, ~4,304 distinct, range 1 .. 11382 | id number of account\n- \"type\" VARCHAR, ~2 distinct, e.g. 'OWNER', 'DISPONENT' | type of disposition | values: \"OWNER\" : \"USER\" : \"DISPONENT\" commonsense evidence: the account can only have the right to issue permanent orders or apply for loans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a57d6e76-1e2b-4587-a9ed-f6ea632be40e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(CASE WHEN k_symbol = 'SIPO' THEN 1 END) AS household_payments,\n  COUNT(CASE WHEN k_symbol IS NOT NULL AND k_symbol <> 'SIPO' THEN 1 END) AS other_purpose_payments\nFROM trans t\nJOIN disp d ON t.account_id = d.account_id\nJOIN client c ON d.client_id = c.client_id\nWHERE c.gender = 'M'\n  AND EXTRACT(YEAR FROM c.birth_date) BETWEEN 1974 AND 1976\n  AND t.amount > 4000;\n"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a57d6e76-1e2b-4587-a9ed-f6ea632be40e",
+     "content": "1 row\nColumn types: household_payments BIGINT, other_purpose_payments BIGINT\nhousehold_payments | other_purpose_payments\n1556 | 486"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d63be8a9-6879-4663-868f-30485e827811",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT \n  COUNT(CASE WHEN k_symbol = 'SIPO' THEN 1 END) AS household_payments,\n  COUNT(CASE WHEN k_symbol IS NOT NULL AND k_symbol <> 'SIPO' THEN 1 END) AS other_purpose_payments\nFROM trans t\nJOIN disp d ON t.account_id = d.account_id\nJOIN client c ON d.client_id = c.client_id\nWHERE c.gender = 'M'\n  AND EXTRACT(YEAR FROM c.birth_date) BETWEEN 1974 AND 1976\n  AND t.amount > 4000;\n"
+     }
+    }
+   ]
+  }
+ ]
+}

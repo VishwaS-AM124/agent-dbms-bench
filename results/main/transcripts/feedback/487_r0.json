@@ -1,0 +1,527 @@
+{
+ "prompt": "Database: toxicology\nQuestion: I'm building a control group of nitrogen-containing structures for a carcinogenicity review. How many molecules in the database contain at least one nitrogen atom, where none of those nitrogen atoms takes part in a double bond or a triple bond? A nitrogen held only by single bonds is fine; any nitrogen in a double or triple bond disqualifies the molecule. Molecules with no nitrogen at all don't count. I just need the single number of such molecules.\nHint: Nitrogen refers to the element code 'n'; '=' denotes a double bond; '#' denotes a triple bond; '-' denotes a single bond.",
+ "gold_sql": "SELECT COUNT(*) AS number_of_molecules FROM molecule AS m WHERE EXISTS (SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'n') AND NOT EXISTS (SELECT 1 FROM atom AS a2 INNER JOIN connected AS c ON c.atom_id = a2.atom_id OR c.atom_id2 = a2.atom_id INNER JOIN bond AS b ON b.bond_id = c.bond_id WHERE a2.molecule_id = m.molecule_id AND a2.element = 'n' AND b.bond_type <> '-')",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH mol_with_n AS (\n    SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'\n),\nbad_mol AS (\n    SELECT DISTINCT a.molecule_id\n    FROM atom a\n    JOIN connected c ON a.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a.element = 'n' AND b.bond_type IN ('=', '#')\n)\nSELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol);",
+  "stop": "submitted",
+  "turns": 9,
+  "input_tokens": 18589,
+  "output_tokens": 3587,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 69.92430319999403,
+  "tool_time_s": 0.4331979999842588,
+  "wall_time_s": 70.36215290000109,
+  "rate_limit_wait_s": 158.04966419999982,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 15,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 15
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.03471360000548884,
+   "output_chars": 67,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE atom;"
+   },
+   "latency_s": 0.014000700000906363,
+   "output_chars": 471,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE bond;"
+   },
+   "latency_s": 0.012011599996185396,
+   "output_chars": 473,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE connected;"
+   },
+   "latency_s": 0.010519099996599834,
+   "output_chars": 468,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE molecule;"
+   },
+   "latency_s": 0.013123500000801869,
+   "output_chars": 424,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT bond_type FROM bond;"
+   },
+   "latency_s": 0.016635499996482395,
+   "output_chars": 54,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT element FROM atom;"
+   },
+   "latency_s": 0.015811999997822568,
+   "output_chars": 89,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM atom LIMIT 10;"
+   },
+   "latency_s": 0.006216299996594898,
+   "output_chars": 316,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM bond LIMIT 10;"
+   },
+   "latency_s": 0.005974100000457838,
+   "output_chars": 335,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM connected LIMIT 10;"
+   },
+   "latency_s": 0.005228699999861419,
+   "output_chars": 409,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM molecule LIMIT 10;"
+   },
+   "latency_s": 0.004458899995370302,
+   "output_chars": 176,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(DISTINCT a.molecule_id) AS count\nFROM atom a\nWHERE a.element = 'n'\nAND NOT EXISTS (\n    SELECT 1\n    FROM connected c\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE c.atom_id = a.atom_id\n      AND b.bond_type IN ('=', '#')\n);"
+   },
+   "latency_s": 0.0770427999959793,
+   "output_chars": 42,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(DISTINCT a.molecule_id) AS count\nFROM atom a\nWHERE a.element = 'n'\nAND NOT EXISTS (\n    SELECT 1\n    FROM atom a2\n    JOIN connected c ON a2.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a2.molecule_id = a.molecule_id\n      AND a2.element = 'n'\n      AND b.bond_type IN ('=', '#')\n);"
+   },
+   "latency_s": 0.06167610000557033,
+   "output_chars": 42,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH mol_with_n AS (\n    SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'\n),\nbad_mol AS (\n    SELECT DISTINCT a.molecule_id\n    FROM atom a\n    JOIN connected c ON a.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a.element = 'n' AND b.bond_type IN ('=', '#')\n)\nSELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol);"
+   },
+   "latency_s": 0.08328469999833032,
+   "output_chars": 56,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH mol_with_n AS (SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'),\nbad_mol AS (SELECT DISTINCT a.molecule_id FROM atom a JOIN connected c ON a.atom_id = c.atom_id JOIN bond b ON c.bond_id = b.bond_id WHERE a.element = 'n' AND b.bond_type IN ('=', '#'))\nSELECT (SELECT COUNT(*) FROM mol_with_n) AS mol_with_nitrogen,\n       (SELECT COUNT(*) FROM bad_mol) AS mol_with_nitrogen_in_double_or_triple,\n       (SELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol)) AS answer;"
+   },
+   "latency_s": 0.07250039999780711,
+   "output_chars": 353,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6881d76e-126f-4647-9c77-aa6f88f1506c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6881d76e-126f-4647-9c77-aa6f88f1506c",
+     "content": "4 rows\nColumn types: name VARCHAR\nname\natom\nbond\nconnected\nmolecule"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4d3ef72d-6184-4d2a-947d-fa8a156ba87f",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE atom;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-745c0b0d-7c27-4d98-a5a1-ca0968eb18b4",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cf60188e-acd0-4416-bdf7-68cb25e5cedc",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE connected;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0299f818-6584-46e5-9b49-9fe947c6e107",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE molecule;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4d3ef72d-6184-4d2a-947d-fa8a156ba87f",
+     "content": "3 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nelement | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-745c0b0d-7c27-4d98-a5a1-ca0968eb18b4",
+     "content": "3 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nbond_id | VARCHAR | YES | NULL | NULL | NULL\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nbond_type | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cf60188e-acd0-4416-bdf7-68cb25e5cedc",
+     "content": "3 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\natom_id | VARCHAR | YES | NULL | NULL | NULL\natom_id2 | VARCHAR | YES | NULL | NULL | NULL\nbond_id | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0299f818-6584-46e5-9b49-9fe947c6e107",
+     "content": "2 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nmolecule_id | VARCHAR | YES | NULL | NULL | NULL\nlabel | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0adaa8cd-548b-492a-9ce3-d6550c16aed5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT bond_type FROM bond;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-86e39dce-9f71-4e13-9064-fba2d3e2b279",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT element FROM atom;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0adaa8cd-548b-492a-9ce3-d6550c16aed5",
+     "content": "3 rows\nColumn types: bond_type VARCHAR\nbond_type\n-\n#\n="
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-86e39dce-9f71-4e13-9064-fba2d3e2b279",
+     "content": "18 rows\nColumn types: element VARCHAR\nelement\nc\nh\ni\nsn\npb\ncl\no\ns\nn\np\nna\nbr\nf\nca\nzn\nk\ncu\ny"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5c791d5d-1ea1-4ca3-a437-80eba2285de2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM atom LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3f61649a-732c-4141-97de-fbbd3d731004",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM bond LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ecf3e23e-9190-4331-af3c-9c8b1492150d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM connected LIMIT 10;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b312bcf5-574e-4cd5-9fb7-4cfbf9eb8f33",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM molecule LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5c791d5d-1ea1-4ca3-a437-80eba2285de2",
+     "content": "10 rows\nColumn types: atom_id VARCHAR, molecule_id VARCHAR, element VARCHAR\natom_id | molecule_id | element\nTR000_1 | TR000 | cl\nTR000_2 | TR000 | c\nTR000_3 | TR000 | cl\nTR000_4 | TR000 | cl\nTR000_5 | TR000 | h\nTR001_1 | TR001 | c\nTR001_10 | TR001 | c\nTR001_11 | TR001 | o\nTR001_12 | TR001 | cl\nTR001_13 | TR001 | cl"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3f61649a-732c-4141-97de-fbbd3d731004",
+     "content": "10 rows\nColumn types: bond_id VARCHAR, molecule_id VARCHAR, bond_type VARCHAR\nbond_id | molecule_id | bond_type\nTR000_1_2 | TR000 | -\nTR000_2_3 | TR000 | -\nTR000_2_4 | TR000 | -\nTR000_2_5 | TR000 | -\nTR001_10_11 | TR001 | =\nTR001_1_12 | TR001 | -\nTR001_1_2 | TR001 | -\nTR001_1_7 | TR001 | -\nTR001_1_8 | TR001 | -\nTR001_2_14 | TR001 | -"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ecf3e23e-9190-4331-af3c-9c8b1492150d",
+     "content": "10 rows\nColumn types: atom_id VARCHAR, atom_id2 VARCHAR, bond_id VARCHAR\natom_id | atom_id2 | bond_id\nTR000_1 | TR000_2 | TR000_1_2\nTR000_2 | TR000_1 | TR000_1_2\nTR000_2 | TR000_3 | TR000_2_3\nTR000_3 | TR000_2 | TR000_2_3\nTR000_2 | TR000_4 | TR000_2_4\nTR000_4 | TR000_2 | TR000_2_4\nTR000_2 | TR000_5 | TR000_2_5\nTR000_5 | TR000_2 | TR000_2_5\nTR001_10 | TR001_11 | TR001_10_11\nTR001_11 | TR001_10 | TR001_10_11"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b312bcf5-574e-4cd5-9fb7-4cfbf9eb8f33",
+     "content": "10 rows\nColumn types: molecule_id VARCHAR, label VARCHAR\nmolecule_id | label\nTR000 | +\nTR001 | +\nTR002 | -\nTR004 | -\nTR006 | +\nTR007 | -\nTR008 | -\nTR009 | -\nTR010 | -\nTR011 | -"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cc67ab98-a5d4-4476-a84e-fcd57ccbeb17",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT a.molecule_id) AS count\nFROM atom a\nWHERE a.element = 'n'\nAND NOT EXISTS (\n    SELECT 1\n    FROM connected c\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE c.atom_id = a.atom_id\n      AND b.bond_type IN ('=', '#')\n);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cc67ab98-a5d4-4476-a84e-fcd57ccbeb17",
+     "content": "1 row\nColumn types: count BIGINT\ncount\n151"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7c6d7dbf-dee1-42fe-8dec-39171960957a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT a.molecule_id) AS count\nFROM atom a\nWHERE a.element = 'n'\nAND NOT EXISTS (\n    SELECT 1\n    FROM atom a2\n    JOIN connected c ON a2.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a2.molecule_id = a.molecule_id\n      AND a2.element = 'n'\n      AND b.bond_type IN ('=', '#')\n);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7c6d7dbf-dee1-42fe-8dec-39171960957a",
+     "content": "1 row\nColumn types: count BIGINT\ncount\n110"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The first query was flawed \u2014 it counted molecules having *at least one* nitrogen with only single bonds, but other nitrogens in the same molecule could still be in double/triple bonds. The question requires that **none** of the molecule's nitrogen atoms participate in a double or triple bond. Let me verify with an alternative formulation:\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-766fa6b3-868e-4386-b7e2-20e084120368",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH mol_with_n AS (\n    SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'\n),\nbad_mol AS (\n    SELECT DISTINCT a.molecule_id\n    FROM atom a\n    JOIN connected c ON a.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a.element = 'n' AND b.bond_type IN ('=', '#')\n)\nSELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-766fa6b3-868e-4386-b7e2-20e084120368",
+     "content": "1 row\nColumn types: count_star() BIGINT\ncount_star()\n110"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Both formulations agree: 110 molecules. Let me do a final sanity check on the component counts:\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-218202c3-b4cf-4162-a1d0-62c8b5ceb783",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH mol_with_n AS (SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'),\nbad_mol AS (SELECT DISTINCT a.molecule_id FROM atom a JOIN connected c ON a.atom_id = c.atom_id JOIN bond b ON c.bond_id = b.bond_id WHERE a.element = 'n' AND b.bond_type IN ('=', '#'))\nSELECT (SELECT COUNT(*) FROM mol_with_n) AS mol_with_nitrogen,\n       (SELECT COUNT(*) FROM bad_mol) AS mol_with_nitrogen_in_double_or_triple,\n       (SELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol)) AS answer;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-218202c3-b4cf-4162-a1d0-62c8b5ceb783",
+     "content": "1 row\nColumn types: mol_with_nitrogen BIGINT, mol_with_nitrogen_in_double_or_triple BIGINT, answer BIGINT\nmol_with_nitrogen | mol_with_nitrogen_in_double_or_triple | answer\n187 | 77 | 110\nDiagnosis:\n- The plan contains a CROSS_PRODUCT: two tables are combined without a join condition. Check that every joined table has an ON/WHERE condition linking it."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-38a163cf-5592-4aeb-95fa-ba0019843f27",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH mol_with_n AS (\n    SELECT DISTINCT molecule_id FROM atom WHERE element = 'n'\n),\nbad_mol AS (\n    SELECT DISTINCT a.molecule_id\n    FROM atom a\n    JOIN connected c ON a.atom_id = c.atom_id\n    JOIN bond b ON c.bond_id = b.bond_id\n    WHERE a.element = 'n' AND b.bond_type IN ('=', '#')\n)\nSELECT COUNT(*) FROM mol_with_n WHERE molecule_id NOT IN (SELECT molecule_id FROM bad_mol);"
+     }
+    }
+   ]
+  }
+ ]
+}

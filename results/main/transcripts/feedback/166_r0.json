@@ -1,0 +1,245 @@
+{
+ "prompt": "Database: european_football_2\nQuestion: List the name of leagues in which the average goals by the home team is higher than the away team in the 2009/2010 season.",
+ "gold_sql": "SELECT t1.name FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id WHERE t2.season = '2009/2010' GROUP BY t1.name HAVING (CAST(SUM(t2.home_team_goal) AS REAL) / COUNT(DISTINCT t2.id)) - (CAST(SUM(t2.away_team_goal) AS REAL) / COUNT(DISTINCT t2.id)) > 0",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 11
+ },
+ "summary": {
+  "submitted_sql": "SELECT l.name\nFROM League l\nJOIN Match m ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 6394,
+  "output_tokens": 629,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 11.572700100001384,
+  "tool_time_s": 0.1922381000003952,
+  "wall_time_s": 11.766227400003118,
+  "rate_limit_wait_s": 340.8760127999958,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.10277050000149757,
+   "output_chars": 105,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE League;"
+   },
+   "latency_s": 0.012955199999851175,
+   "output_chars": 460,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE Match;"
+   },
+   "latency_s": 0.009162099999230122,
+   "output_chars": 1329,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE Country;"
+   },
+   "latency_s": 0.0050809999993362,
+   "output_chars": 413,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT season FROM Match ORDER BY season;"
+   },
+   "latency_s": 0.0241463999991538,
+   "output_chars": 122,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT l.name\nFROM League l\nJOIN Match m ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+   },
+   "latency_s": 0.03812290000132634,
+   "output_chars": 268,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7fbc3f3b-9388-4f01-889e-1cb75857ae62",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7fbc3f3b-9388-4f01-889e-1cb75857ae62",
+     "content": "7 rows\nColumn types: name VARCHAR\nname\nCountry\nLeague\nMatch\nPlayer\nPlayer_Attributes\nTeam\nTeam_Attributes"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e14b6066-e510-4490-84b5-cd5eb3c868f7",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE League;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6d833696-7867-4e27-8140-494a8b6bff4f",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE Match;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b70b5ac2-63c6-4c2c-a327-9b6b14a0c857",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE Country;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e14b6066-e510-4490-84b5-cd5eb3c868f7",
+     "content": "3 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\ncountry_id | BIGINT | YES | NULL | NULL | NULL\nname | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6d833696-7867-4e27-8140-494a8b6bff4f",
+     "content": "115 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\ncountry_id | BIGINT | YES | NULL | NULL | NULL\nleague_id | BIGINT | YES | NULL | NULL | NULL\nseason | VARCHAR | YES | NULL | NULL | NULL\nstage | BIGINT | YES | NULL | NULL | NULL\ndate | VARCHAR | YES | NULL | NULL | NULL\nmatch_api_id | BIGINT | YES | NULL | NULL | NULL\nhome_team_api_id | BIGINT | YES | NULL | NULL | NULL\naway_team_api_id | BIGINT | YES | NULL | NULL | NULL\nhome_team_goal | BIGINT | YES | NULL | NULL | NULL\naway_team_goal | BIGINT | YES | NULL | NULL | NULL\nhome_player_X1 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X2 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X3 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X4 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X5 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X6 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X7 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X8 | BIGINT | YES | NULL | NULL | NULL\nhome_player_X9 | BIGINT | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b70b5ac2-63c6-4c2c-a327-9b6b14a0c857",
+     "content": "2 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\nname | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f25bfd7b-0ecd-4263-94e7-41feab744aed",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT season FROM Match ORDER BY season;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f25bfd7b-0ecd-4263-94e7-41feab744aed",
+     "content": "8 rows\nColumn types: season VARCHAR\nseason\n2008/2009\n2009/2010\n2010/2011\n2011/2012\n2012/2013\n2013/2014\n2014/2015\n2015/2016"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a84d09a8-0657-4328-ba68-cdd810e85038",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT l.name\nFROM League l\nJOIN Match m ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a84d09a8-0657-4328-ba68-cdd810e85038",
+     "content": "11 rows\nColumn types: name VARCHAR\nname\nBelgium Jupiler League\nEngland Premier League\nFrance Ligue 1\nGermany 1. Bundesliga\nItaly Serie A\nNetherlands Eredivisie\nPoland Ekstraklasa\nPortugal Liga ZON Sagres\nScotland Premier League\nSpain LIGA BBVA\nSwitzerland Super League"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-90786675-b0db-4b83-a015-e9a8133e7254",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT l.name\nFROM League l\nJOIN Match m ON m.league_id = l.id\nWHERE m.season = '2009/2010'\nGROUP BY l.id, l.name\nHAVING AVG(m.home_team_goal) > AVG(m.away_team_goal)\nORDER BY l.name;"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "prompt": "Database: california_schools\nQuestion: Among schools with a school-level SAT excellence rate above 0.3, what is the highest ages-5-17 free-meal eligibility rate?\nHint: SAT excellence rate is the share of test takers scoring at least 1500.",
+ "gold_sql": "SELECT MAX(1.0 * f.`Free Meal Count (Ages 5-17)` / f.`Enrollment (Ages 5-17)`) FROM frpm AS f JOIN satscores AS s ON s.cds = f.CDSCode WHERE s.rtype = 'S' AND s.NumTstTakr > 0 AND f.`Enrollment (Ages 5-17)` > 0 AND 1.0 * s.NumGE1500 / s.NumTstTakr > 0.3",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT MAX(f.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_ages_5_17_free_meal_rate\nFROM frpm f\nJOIN sat_school s ON f.\"CDSCode\" = s.cds\nWHERE s.sat_excellence_rate > 0.3;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 16887,
+  "output_tokens": 1630,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 23.565179598517716,
+  "tool_time_s": 0.38991199992597103,
+  "wall_time_s": 23.957084698602557,
+  "rate_limit_wait_s": 44.20024830196053,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 8
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.14388240035623312,
+   "output_chars": 61,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM frpm LIMIT 3;"
+   },
+   "latency_s": 0.03971910011023283,
+   "output_chars": 2623,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM satscores LIMIT 3;"
+   },
+   "latency_s": 0.02167349960654974,
+   "output_chars": 682,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM schools LIMIT 3;"
+   },
+   "latency_s": 0.047094100154936314,
+   "output_chars": 3561,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm;"
+   },
+   "latency_s": 0.016306299716234207,
+   "output_chars": 65,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT rtype FROM satscores;"
+   },
+   "latency_s": 0.015073500573635101,
+   "output_chars": 44,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT MAX(f.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_ages_5_17_free_meal_rate\nFROM frpm f\nJOIN sat_school s ON f.\"CDSCode\" = s.cds\nWHERE s.sat_excellence_rate > 0.3;"
+   },
+   "latency_s": 0.06195320002734661,
+   "output_chars": 105,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT COUNT(*) AS schools_above_03\nFROM sat_school\nWHERE sat_excellence_rate > 0.3;"
+   },
+   "latency_s": 0.04420989938080311,
+   "output_chars": 64,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5ff23cf4-849e-4844-9fb9-c2fc94f43686",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5ff23cf4-849e-4844-9fb9-c2fc94f43686",
+     "content": "3 rows\nColumn types: name VARCHAR\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-210725c9-6680-468d-9047-f749dc00316f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM frpm LIMIT 3;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9438e3b0-88c2-4a96-bf14-fe6a160511c8",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM satscores LIMIT 3;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4d12fe22-db0f-4248-8130-6ee24f9903a0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM schools LIMIT 3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-210725c9-6680-468d-9047-f749dc00316f",
+     "content": "3 rows\nColumn types: CDSCode VARCHAR, Academic Year VARCHAR, County Code VARCHAR, District Code BIGINT, School Code VARCHAR, County Name VARCHAR, District Name VARCHAR, School Name VARCHAR, District Type VARCHAR, School Type VARCHAR, Educational Option Type VARCHAR, NSLP Provision Status VARCHAR, Charter School (Y/N) BIGINT, Charter School Number VARCHAR, Charter Funding Type VARCHAR, IRC BIGINT, Low Grade VARCHAR, High Grade VARCHAR, Enrollment (K-12) DOUBLE, Free Meal Count (K-12) DOUBLE, Percent (%) Eligible Free (K-12) DOUBLE, FRPM Count (K-12) DOUBLE, Percent (%) Eligible FRPM (K-12) DOUBLE, Enrollment (Ages 5-17) DOUBLE, Free Meal Count (Ages 5-17) DOUBLE, Percent (%) Eligible Free (Ages 5-17) DOUBLE, FRPM Count (Ages 5-17) DOUBLE, Percent (%) Eligible FRPM (Ages 5-17) DOUBLE, 2013-14 CALPADS Fall 1 Certification Status BIGINT\nCDSCode | Academic Year | County Code | District Code | School Code | County Name | District Name | School Name | District Type | School Type | Educational Option Type | NSLP Provision Status | Charter School (Y/N) | Charter School Number | Charter Funding Type | IRC | Low Grade | High Grade | Enrollment (K-12) | Free Meal Count (K-12) | Percent (%) Eligible Free (K-12) | FRPM Count (K-12) | Percent (%) Eligible FRPM (K-12) | Enrollment (Ages 5-17) | Free Meal Count (Ages 5-17) | Percent (%) Eligible Free (Ages 5-17) | FRPM Count (Ages 5-17) | Percent (%) Eligible FRPM (Ages 5-17) | 2013-14 CALPADS Fall 1 Certification Status\n01100170109835 | 2014-2015 | 01 | 10017 | 0109835 | Alameda | Alameda County Office of Education | FAME Public Charter | County Office of Education (COE) | K-12 Schools (Public) | Traditional | NULL | 1 | 0728 | Directly funded | 1 | K | 12 | 1087 | 565 | 0.5197792088 | 715 | 0.6577736891 | 1070 | 553 | 0.5168224299 | 702 | 0.6560747664 | 1\n01100170112607 | 2014-2015 | 01 | 10017 | 0112607 | Alameda | Alameda County Office of Education | Envision Academy for Arts & Technology | County Office of Education (COE) | High Schools (Public) | Traditional | NULL | 1 | 0811 | Directly funded | 1 | 9 | 12 | 395 | 186 | 0.4708860759 | 186 | 0.4708860759 | 376 | 182 | 0.4840425532 | 182 | 0.4840425532 | 1\n01100170118489 | 2014-2015 | 01 | 10017 | 0118489 | Alameda | Alameda County Office of Education | Aspire California College Preparatory Academy | County Office of Education (COE) | High Schools (Public) | Traditional | NULL | 1 | 1049 | Directly funded | 1 | 9 | 12 | 244 | 134 | 0.5491803279 | 175 | 0.7172131148 | 230 | 128 | 0.5565217391 | 168 | 0.7304347826 | 1\nDiagnosis:\n- Column \"NSLP Provision Status\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9438e3b0-88c2-4a96-bf14-fe6a160511c8",
+     "content": "3 rows\nColumn types: cds VARCHAR, rtype VARCHAR, sname VARCHAR, dname VARCHAR, cname VARCHAR, enroll12 BIGINT, NumTstTakr BIGINT, AvgScrRead BIGINT, AvgScrMath BIGINT, AvgScrWrite BIGINT, NumGE1500 BIGINT\ncds | rtype | sname | dname | cname | enroll12 | NumTstTakr | AvgScrRead | AvgScrMath | AvgScrWrite | NumGE1500\n01100170000000 | D | NULL | Alameda County Office of Education | Alameda | 398 | 88 | 418 | 418 | 417 | 14\n01100170109835 | S | FAME Public Charter | Alameda County Office of Education | Alameda | 62 | 17 | 503 | 546 | 505 | 9\n01100170112607 | S | Envision Academy for Arts & Technology | Alameda County Office of Education | Alameda | 75 | 71 | 397 | 387 | 395 | 5"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4d12fe22-db0f-4248-8130-6ee24f9903a0",
+     "content": "3 rows\nColumn types: CDSCode VARCHAR, NCESDist VARCHAR, NCESSchool VARCHAR, StatusType VARCHAR, County VARCHAR, District VARCHAR, School VARCHAR, Street VARCHAR, StreetAbr VARCHAR, City VARCHAR, Zip VARCHAR, State VARCHAR, MailStreet VARCHAR, MailStrAbr VARCHAR, MailCity VARCHAR, MailZip VARCHAR, MailState VARCHAR, Phone VARCHAR, Ext VARCHAR, Website VARCHAR, OpenDate DATE, ClosedDate DATE, Charter BIGINT, CharterNum VARCHAR, FundingType VARCHAR, DOC VARCHAR, DOCType VARCHAR, SOC VARCHAR, SOCType VARCHAR, EdOpsCode VARCHAR, EdOpsName VARCHAR, EILCode VARCHAR, EILName VARCHAR, GSoffered VARCHAR, GSserved VARCHAR, Virtual VARCHAR, Magnet BIGINT, Latitude DOUBLE, Longitude DOUBLE, AdmFName1 VARCHAR, AdmLName1 VARCHAR, AdmEmail1 VARCHAR, AdmFName2 VARCHAR, AdmLName2 VARCHAR, AdmEmail2 VARCHAR, AdmFName3 VARCHAR, AdmLName3 VARCHAR, AdmEmail3 VARCHAR, LastUpdate DATE\nCDSCode | NCESDist | NCESSchool | StatusType | County | District | School | Street | StreetAbr | City | Zip | State | MailStreet | MailStrAbr | MailCity | MailZip | MailState | Phone | Ext | Website | OpenDate | ClosedDate | Charter | CharterNum | FundingType | DOC | DOCType | SOC | SOCType | EdOpsCode | EdOpsName | EILCode | EILName | GSoffered | GSserved | Virtual | Magnet | Latitude | Longitude | AdmFName1 | AdmLName1 | AdmEmail1 | AdmFName2 | AdmLName2 | AdmEmail2 | AdmFName3 | AdmLName3 | AdmEmail3 | LastUpdate\n01100170000000 | 0691051 | NULL | Active | Alameda | Alameda County Office of Education | NULL | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | 313 West Winton Avenue | 313 West Winton Ave. | Hayward | 94544-1136 | CA | (510) 887-0152 | NULL | www.acoe.org | NULL | NULL | NULL | NULL | NULL | 00 | County Office of Education (COE) | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 37.658212 | -122.09713 | L Karen | Monroe | lkmonroe@acoe.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-23\n01100170109835 | 0691051 | 10546 | Closed | Alameda | Alameda County Office of Education | FAME Public Charter | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | 39899 Balentine Drive, Suite 335 | 39899 Balentine Dr., Ste. 335 | Newark | 94560-5359 | CA | NULL | NULL | NULL | 2005-08-29 | 2015-07-31 | 1 | 0728 | Directly funded | 00 | County Office of Education (COE) | 65 | K-12 Schools (Public) | TRAD | Traditional | ELEMHIGH | Elementary-High Combination | K-12 | K-12 | P | 0 | 37.521436 | -121.99391 | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | NULL | 2015-09-01\n01100170112607 | 0691051 | 10947 | Active | Alameda | Alameda County Office of Education | Envision Academy for Arts & Technology | 1515 Webster Street | 1515 Webster St. | Oakland | 94612-3355 | CA | 1515 Webster Street | 1515 Webster St. | Oakland | 94612 | CA | (510) 596-8901 | NULL | www.envisionacademy.org/ | 2006-08-28 | NULL | 1 | 0811 | Directly funded | 00 | County Office of Education (COE) | 66 | High Schools (Public) | TRAD | Traditional | HS | High School | 9-12 | 9-12 | N | 0 | 37.80452 | -122.26815 | Laura | Robell | laura@envisionacademy.org | NULL | NULL | NULL | NULL | NULL | NULL | 2015-06-18\nDiagnosis:\n- Column \"Ext\" is NULL in every returned row.\n- Column \"AdmFName2\" is NULL in every returned row.\n- Column \"AdmLName2\" is NULL in every returned row.\n- Column \"AdmEmail2\" is NULL in every returned row.\n- Column \"AdmFName3\" is NULL in every returned row.\n- Column \"AdmLName3\" is NULL in every returned row.\n- Column \"AdmEmail3\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7bf60a08-1a9a-4c01-ba76-cb3884838869",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"Academic Year\" FROM frpm;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-28694ee5-f24c-4a1f-b558-5e8b656050c4",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT rtype FROM satscores;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7bf60a08-1a9a-4c01-ba76-cb3884838869",
+     "content": "1 row\nColumn types: Academic Year VARCHAR\nAcademic Year\n2014-2015"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-28694ee5-f24c-4a1f-b558-5e8b656050c4",
+     "content": "2 rows\nColumn types: rtype VARCHAR\nrtype\nD\nS"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d2831653-e94c-4e3f-9fca-d4cc24686118",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT MAX(f.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_ages_5_17_free_meal_rate\nFROM frpm f\nJOIN sat_school s ON f.\"CDSCode\" = s.cds\nWHERE s.sat_excellence_rate > 0.3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d2831653-e94c-4e3f-9fca-d4cc24686118",
+     "content": "1 row\nColumn types: highest_ages_5_17_free_meal_rate DOUBLE\nhighest_ages_5_17_free_meal_rate\n0.9049079755"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9cf0f77c-b81a-4642-8e91-2b0f631223d8",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT COUNT(*) AS schools_above_03\nFROM sat_school\nWHERE sat_excellence_rate > 0.3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9cf0f77c-b81a-4642-8e91-2b0f631223d8",
+     "content": "1 row\nColumn types: schools_above_03 BIGINT\nschools_above_03\n734"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e10019c1-3e8d-4875-b6ec-513c3ef33e55",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH sat_school AS (\n  SELECT cds, NumGE1500::DOUBLE / NumTstTakr AS sat_excellence_rate\n  FROM satscores\n  WHERE rtype = 'S' AND NumTstTakr > 0 AND NumGE1500 IS NOT NULL\n)\nSELECT MAX(f.\"Percent (%) Eligible Free (Ages 5-17)\") AS highest_ages_5_17_free_meal_rate\nFROM frpm f\nJOIN sat_school s ON f.\"CDSCode\" = s.cds\nWHERE s.sat_excellence_rate > 0.3;"
+     }
+    }
+   ]
+  }
+ ]
+}

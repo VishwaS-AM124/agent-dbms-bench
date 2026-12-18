@@ -1,0 +1,222 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm preparing a report on international participation. How many users located in India had earned a Yearling badge before 2014? 'Before 2014' should mean before 1 January 2014. I just need the single count, nothing else.\nHint: 'Yearling' is a badge a member earns for a year of activity on the site.",
+ "gold_sql": "SELECT COUNT(DISTINCT T1.UserId) AS user_count FROM badges AS T1 INNER JOIN users AS T2 ON T1.UserId = T2.Id WHERE T2.Location LIKE '%India%' AND T1.Name = 'Yearling' AND T1.Date < '2014-01-01'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON u.Id = b.UserId\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS TIMESTAMP) < TIMESTAMP '2014-01-01'\n  AND u.Location ILIKE '%India%'",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 11354,
+  "output_tokens": 1100,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 20.382142098620534,
+  "tool_time_s": 0.12626309972256422,
+  "wall_time_s": 20.51047269999981,
+  "rate_limit_wait_s": 329.8050043005496,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "search_values": 1,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.010193499736487865,
+   "output_chars": 887,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "badges"
+   },
+   "latency_s": 0.010793600231409073,
+   "output_chars": 488,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "users"
+   },
+   "latency_s": 0.007704099640250206,
+   "output_chars": 1929,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "search_values",
+   "arguments": {
+    "keyword": "India",
+    "table": "users"
+   },
+   "latency_s": 0.04981109965592623,
+   "output_chars": 738,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON u.Id = b.UserId\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS TIMESTAMP) < TIMESTAMP '2014-01-01'\n  AND u.Location ILIKE '%India%'"
+   },
+   "latency_s": 0.04776080045849085,
+   "output_chars": 40,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-132047c3-65fb-4401-adf2-3a64e5645daf",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-132047c3-65fb-4401-adf2-3a64e5645daf",
+     "content": "8 tables in database codebase_community:\n- badges (79,851 rows, 4 columns): Id, UserId, Name, Date\n- comments (174,285 rows, 7 columns): Id, PostId, Score, Text, CreationDate, UserId, UserDisplayName\n- postHistory (303,155 rows, 9 columns): Id, PostHistoryTypeId, PostId, RevisionGUID, CreationDate, UserId, Text, Comment, UserDisplayName\n- postLinks (11,102 rows, 5 columns): Id, CreationDate, PostId, RelatedPostId, LinkTypeId\n- posts (91,966 rows, 21 columns): Id, PostTypeId, AcceptedAnswerId, CreaionDate, Score, ViewCount, Body, OwnerUserId, LasActivityDate, Title, \u2026\n- tags (1,032 rows, 5 columns): Id, TagName, Count, ExcerptPostId, WikiPostId\n- users (40,325 rows, 14 columns): Id, Reputation, CreationDate, DisplayName, LastAccessDate, WebsiteUrl, Location, AboutMe, Views, UpVotes, \u2026\n- votes (38,930 rows, 6 columns): Id, PostId, VoteTypeId, CreationDate, UserId, BountyAmount"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-14417f2b-a796-4356-ad7f-17467b34dbae",
+     "name": "describe_table",
+     "input": {
+      "table": "badges"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-49f9b179-2003-49a2-9e5f-eb9fff3b1d6d",
+     "name": "describe_table",
+     "input": {
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-14417f2b-a796-4356-ad7f-17467b34dbae",
+     "content": "Table badges: 79,851 rows\nForeign keys: UserId -> users.Id\nColumns:\n- \"Id\" BIGINT, ~80,774 distinct, range 1 .. 92240 | the badge id\n- \"UserId\" BIGINT, ~24,637 distinct, range 2 .. 55746 | User Id: the unique id of the user\n- \"Name\" VARCHAR, ~156 distinct, e.g. 'Student', 'Supporter', 'Editor' | the badge name the user obtained\n- \"Date\" VARCHAR, ~64,513 distinct, e.g. '2014-07-02 16:05:34.0', '2012-06-08 23:00:52.0', '2012-09-21 23:23:23.0' | the date that the user obtained the badge"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-49f9b179-2003-49a2-9e5f-eb9fff3b1d6d",
+     "content": "Table users: 40,325 rows\nColumns:\n- \"Id\" BIGINT, ~40,193 distinct, range -1 .. 55747 | the user id\n- \"Reputation\" BIGINT, ~972 distinct, range 1 .. 87393 | the user's reputation | values: commonsense evidence: The user with higher reputation has more influence.\n- \"CreationDate\" VARCHAR, ~41,005 distinct, e.g. '2010-07-19 19:09:32.0', '2010-07-19 19:13:09.0', '2011-09-12 00:37:36.0' | Creation Date: the creation date of the user account\n- \"DisplayName\" VARCHAR, ~34,876 distinct, e.g. 'Chris', 'John', 'Alex' | Display Name: the user's display name\n- \"LastAccessDate\" VARCHAR, ~38,423 distinct, e.g. '2014-09-08 15:53:04.0', '2012-11-09 00:37:43.0', '2013-07-24 21:40:07.0' | Last Access Date: the last access date of the user account\n- \"WebsiteUrl\" VARCHAR, 80% null, ~7,916 distinct, e.g. 'http://none', 'http://www.google.com', 'http://None' | Website Url: the website url of the user account\n- \"Location\" VARCHAR, 71% null, ~2,421 distinct, e.g. 'United States', 'London, United Kingdom', 'Germany' | user's location\n- \"AboutMe\" VARCHAR, 77% null, ~9,409 distinct, e.g. '<p></p>', '<p>please delete me</p>', '<p>merge keep</p>' | About Me: the self introduction of the user\n- \"Views\" BIGINT, ~368 distinct, range 0 .. 20932 | the number of views\n- \"UpVotes\" BIGINT, ~325 distinct, range 0 .. 11442 | the number of upvotes\n- \"DownVotes\" BIGINT, ~78 distinct, range 0 .. 1920 | the number of downvotes\n- \"AccountId\" BIGINT, ~40,891 distinct, range -1 .. 5027354 | Account Id: the unique id of the account\n- \"Age\" BIGINT, 79% null, ~70 distinct, range 13 .. 94 | user's age | values: \u0095 teenager: 13-18 \u0095 adult: 19-65 \u0095 elder: > 65\n- \"ProfileImageUrl\" VARCHAR, 59% null, ~12,144 distinct, e.g. 'https://www.gravatar.com/avatar/?s=128&d=identicon&r=PG&f=1', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026' | Profile Image Url: the profile image url"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1c592da8-d8d3-448a-b221-e8ed5a92ebe0",
+     "name": "search_values",
+     "input": {
+      "keyword": "India",
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1c592da8-d8d3-448a-b221-e8ed5a92ebe0",
+     "content": "Text values containing 'India':\n- \"users\".\"DisplayName\": 'kingsindian', 'indiaash524', 'Indian'\n- \"users\".\"WebsiteUrl\": 'http://www.cs.indiana.edu/~dalmahal/', 'http://www.indiayouth.info', 'http://www.opensourcedevelopmentindia.com/', 'http://www.indianfaithhomes.co.in'\n- \"users\".\"Location\": 'India', 'Thiruvananthapuram, India', 'Bangalore, India', 'Madurai, India' (exact match)\n- \"users\".\"AboutMe\": \"<p>I'm an assistant professor in mathematics at Indiana and an early adopter of\u2026\", '<p>Works as a software developer for <a href=\"http://www.capillarytech.com/\" re\u2026', '<p>I am a Analytics consultant at REDWOOD ASSOCIATES. We also provide training \u2026', '<p>Siddharth is a 28 year old web developer, programmer and a designer from Hyd\u2026'"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c00e242d-ad3c-4def-be2b-bbf9d9373970",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON u.Id = b.UserId\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS TIMESTAMP) < TIMESTAMP '2014-01-01'\n  AND u.Location ILIKE '%India%'"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c00e242d-ad3c-4def-be2b-bbf9d9373970",
+     "content": "1 row\nColumn types: count BIGINT\ncount\n6"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-af03c663-bbda-4c49-a8d7-52866dfa148c",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT COUNT(DISTINCT b.UserId) AS count\nFROM badges b\nJOIN users u ON u.Id = b.UserId\nWHERE b.Name = 'Yearling'\n  AND CAST(b.Date AS TIMESTAMP) < TIMESTAMP '2014-01-01'\n  AND u.Location ILIKE '%India%'"
+     }
+    }
+   ]
+  }
+ ]
+}

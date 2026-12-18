@@ -1,0 +1,690 @@
+{
+ "prompt": "Database: california_schools\nQuestion: For locally funded schools whose K-12 minus ages-5-17 enrollment difference exceeds the average such difference among locally funded schools, list each school's directory-listed name and DOC type.",
+ "gold_sql": "SELECT s.School, s.DOCTYPE FROM frpm AS f JOIN schools AS s ON f.CDSCode = s.CDSCode WHERE s.FundingType = 'Locally funded' AND (f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\") > ( SELECT AVG(f2.\"Enrollment (K-12)\" - f2.\"Enrollment (Ages 5-17)\") FROM frpm AS f2 JOIN schools AS s2 ON f2.CDSCode = s2.CDSCode WHERE s2.FundingType = 'Locally funded' ) ORDER BY s.CDSCode",
+ "result": {
+  "correct": false,
+  "outcome": "final_sql_error:BinderException",
+  "error": "Binder Error: Referenced table \"s\" not found!\nCandidate tables: \"avg_d\"\n\nLINE 9: SELECT s.\"School\" AS directory_name, s.\"DOCType\"\n               ^^^^^^^^^^"
+ },
+ "summary": {
+  "submitted_sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT s.\"School\" AS directory_name, s.\"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY s.\"School\";",
+  "stop": "submitted",
+  "turns": 15,
+  "input_tokens": 42654,
+  "output_tokens": 11445,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 82384,
+  "llm_time_s": 180.8739879988134,
+  "tool_time_s": 0.41284599993377924,
+  "wall_time_s": 181.29625250026584,
+  "rate_limit_wait_s": 107.85476689971983,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 19,
+  "n_sql_errors": 1,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 15
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.01097820047289133,
+   "output_chars": 474,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "frpm"
+   },
+   "latency_s": 0.01267779991030693,
+   "output_chars": 3492,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "schools"
+   },
+   "latency_s": 0.01237540040165186,
+   "output_chars": 13734,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "satscores"
+   },
+   "latency_s": 0.009831499308347702,
+   "output_chars": 1750,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"FundingType\", COUNT(*) AS cnt FROM schools GROUP BY \"FundingType\" ORDER BY cnt DESC;"
+   },
+   "latency_s": 0.0252513000741601,
+   "output_chars": 109,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"Charter Funding Type\", COUNT(*) AS cnt FROM frpm GROUP BY \"Charter Funding Type\" ORDER BY cnt DESC;"
+   },
+   "latency_s": 0.011463599279522896,
+   "output_chars": 116,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH locally_schools AS (\n  SELECT s.\"CDSCode\", s.\"School\" AS directory_name, s.\"DOCType\"\n  FROM schools s\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\nfrpm_locally AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\"\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n)\nSELECT \n  (SELECT COUNT(*) FROM locally_schools) AS schools_locally_funded,\n  (SELECT COUNT(*) FROM frpm_locally) AS frpm_locally_funded,\n  (SELECT COUNT(*) FROM locally_schools ls JOIN frpm_locally fl USING (\"CDSCode\")) AS overlap;"
+   },
+   "latency_s": 0.026334800757467747,
+   "output_chars": 76,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"CDSCode\", COUNT(*) AS n FROM frpm WHERE \"Charter Funding Type\" = 'Locally funded' GROUP BY \"CDSCode\" HAVING COUNT(*) > 1 LIMIT 10;"
+   },
+   "latency_s": 0.025375399738550186,
+   "output_chars": 18,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "-- Variant A: define locally funded via frpm's \"Charter Funding Type\"\nWITH lf AS (\n  SELECT f.\"CDSCode\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT s.\"School\" AS directory_name, s.\"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nJOIN schools s ON s.\"CDSCode\" = lf.\"CDSCode\"\nWHERE lf.diff > avg_d.ad\nORDER BY s.\"School\";"
+   },
+   "latency_s": 0.033767299726605415,
+   "output_chars": 1087,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "-- Variant B: define locally funded via schools.\"FundingType\", enrollment from frpm\nWITH lf_schools AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\"\n  FROM schools s\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\nlf AS (\n  SELECT ls.\"CDSCode\", ls.\"School\", ls.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM lf_schools ls\n  JOIN frpm f ON f.\"CDSCode\" = ls.\"CDSCode\"\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT \"School\" AS directory_name, \"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY \"School\";"
+   },
+   "latency_s": 0.020200700499117374,
+   "output_chars": 1087,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "-- Rows in Variant A not in Variant B\nWITH lf_frpm AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_a AS (SELECT AVG(diff) AS ad FROM lf_frpm),\na AS (\n  SELECT s.\"School\", s.\"DOCType\", lf.diff\n  FROM lf_frpm lf\n  JOIN schools s ON s.\"CDSCode\" = lf.\"CDSCode\"\n  JOIN avg_a ON 1=1\n  WHERE lf.diff > avg_a.ad\n),\nlf_both AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n    AND f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_b AS (SELECT AVG(diff) AS ad FROM lf_both),\nb AS (\n  SELECT \"School\", \"DOCType\", diff\n  FROM lf_both\n  JOIN avg_b ON 1=1\n  WHERE diff > ad\n)\nSELECT a.\"School\", a.\"DOCType\", a.diff, 'in A not B' AS flag FROM a\nWHERE NOT EXISTS (SELECT 1 FROM b WHERE b.\"School\" = a.\"School\")\nUNION ALL\nSELECT b.\"School\", b.\"DOCType\", b.diff, 'in B not A' FROM b\nWHERE NOT EXISTS (SELECT 1 FROM a WHERE a.\"School\" = b.\"School\");"
+   },
+   "latency_s": 0.04509629961103201,
+   "output_chars": 98,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n       f.\"Charter Funding Type\", f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n       f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\nFROM schools s\nJOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\nWHERE s.\"School\" ILIKE 'San Diego Virtual';"
+   },
+   "latency_s": 0.029678599908947945,
+   "output_chars": 234,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n         f.\"Charter Funding Type\",\n         f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  LEFT JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n)\nSELECT \n  COUNT(*) AS total_locally_funded,\n  COUNT(f.\"Charter Funding Type\") AS with_frpm_row,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" = 'Locally funded') AS both_locally_funded,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" IS NULL) AS missing_frpm,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" IS NOT NULL AND f.\"Charter Funding Type\" <> 'Locally funded') AS mismatch\nFROM lf;"
+   },
+   "latency_s": 0.019340400584042072,
+   "output_chars": 179,
+   "is_error": true
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n         f.\"Charter Funding Type\",\n         f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  LEFT JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n)\nSELECT \n  COUNT(*) AS total_locally_funded,\n  COUNT(\"Charter Funding Type\") AS with_frpm_row,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" = 'Locally funded') AS both_locally_funded,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" IS NULL) AS missing_frpm,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" IS NOT NULL AND \"Charter Funding Type\" <> 'Locally funded') AS mismatch\nFROM lf;"
+   },
+   "latency_s": 0.025231000036001205,
+   "output_chars": 117,
+   "is_error": false
+  },
+  {
+   "turn": 11,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", f.\"Charter Funding Type\"\nFROM schools s\nJOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\nWHERE s.\"FundingType\" = 'Locally funded'\n  AND f.\"Charter Funding Type\" IS NOT NULL\n  AND f.\"Charter Funding Type\" <> 'Locally funded';"
+   },
+   "latency_s": 0.030588099732995033,
+   "output_chars": 950,
+   "is_error": false
+  },
+  {
+   "turn": 12,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "-- Variant C: schools.FundingType='Locally funded', enrollment from frpm (331 rows, regardless of frpm's own funding flag)\nWITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT \"School\" AS directory_name, \"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY \"School\";"
+   },
+   "latency_s": 0.02459040004760027,
+   "output_chars": 1076,
+   "is_error": false
+  },
+  {
+   "turn": 13,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.\"FundingType\", COUNT(*) \nFROM frpm f\nLEFT JOIN schools s ON s.\"CDSCode\" = f.\"CDSCode\"\nWHERE f.\"Charter Funding Type\" = 'Locally funded'\nGROUP BY s.\"FundingType\";"
+   },
+   "latency_s": 0.024111399427056313,
+   "output_chars": 74,
+   "is_error": false
+  },
+  {
+   "turn": 13,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "-- Variant A details: average diff among frpm-locally-funded, count above\nWITH lf AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n)\nSELECT COUNT(*) AS n, AVG(diff) AS avg_diff FROM lf;"
+   },
+   "latency_s": 0.008617900311946869,
+   "output_chars": 36,
+   "is_error": false
+  },
+  {
+   "turn": 14,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT COUNT(*) AS above_avg, (SELECT ad FROM avg_d) AS avg_diff FROM lf\nWHERE diff > (SELECT ad FROM avg_d);"
+   },
+   "latency_s": 0.017335900105535984,
+   "output_chars": 43,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6ac882de-f0b5-4042-8401-d6ba15e5a136",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6ac882de-f0b5-4042-8401-d6ba15e5a136",
+     "content": "3 tables in database california_schools:\n- frpm (9,986 rows, 29 columns): CDSCode, Academic Year, County Code, District Code, School Code, County Name, District Name, School Name, District Type, School Type, \u2026\n- satscores (2,269 rows, 11 columns): cds, rtype, sname, dname, cname, enroll12, NumTstTakr, AvgScrRead, AvgScrMath, AvgScrWrite, \u2026\n- schools (17,686 rows, 49 columns): CDSCode, NCESDist, NCESSchool, StatusType, County, District, School, Street, StreetAbr, City, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0f42c352-e06b-4d92-814a-1585dc499a55",
+     "name": "describe_table",
+     "input": {
+      "table": "frpm"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-583744be-db42-4616-bc2e-8f9710e08270",
+     "name": "describe_table",
+     "input": {
+      "table": "schools"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c3c6a513-6259-402a-8f53-7e81418b1bba",
+     "name": "describe_table",
+     "input": {
+      "table": "satscores"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0f42c352-e06b-4d92-814a-1585dc499a55",
+     "content": "Table frpm: 9,986 rows\nForeign keys: CDSCode -> schools.CDSCode\nColumns:\n- \"CDSCode\" VARCHAR, ~9,522 distinct, e.g. '01100170109835', '01100170112607', '01100170118489' | CDSCode\n- \"Academic Year\" VARCHAR, ~1 distinct, e.g. '2014-2015' | Academic Year\n- \"County Code\" VARCHAR, ~60 distinct, e.g. '19', '37', '30' | County Code\n- \"District Code\" BIGINT, ~1,040 distinct, range 10017 .. 76901 | District Code\n- \"School Code\" VARCHAR, ~9,630 distinct, e.g. '0000000', '0100016', '0100024' | School Code\n- \"County Name\" VARCHAR, ~59 distinct, e.g. 'Los Angeles', 'San Diego', 'Orange' | County Code\n- \"District Name\" VARCHAR, ~1,008 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | District Name\n- \"School Name\" VARCHAR, ~8,393 distinct, e.g. 'District Office', 'Lincoln Elementary', 'Washington Elementary' | School Name\n- \"District Type\" VARCHAR, ~8 distinct, e.g. 'Unified School District', 'Elementary School District', 'High School District' | District Type\n- \"School Type\" VARCHAR, 0% null, ~17 distinct, e.g. 'Elementary Schools (Public)', 'High Schools (Public)', 'Intermediate/Middle Schools (Public)' | School Type\n- \"Educational Option Type\" VARCHAR, 0% null, ~12 distinct, e.g. 'Traditional', 'Continuation School', 'Alternative School of Choice' | Educational Option Type\n- \"NSLP Provision Status\" VARCHAR, 82% null, ~7 distinct, e.g. 'Provision 2', 'Breakfast Provision 2', 'CEP' | NSLP Provision Status\n- \"Charter School (Y/N)\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | Charter School (Y/N) | values: 0: N; 1: Y\n- \"Charter School Number\" VARCHAR, 88% null, ~1,119 distinct, e.g. '00D2', '0756', '00D1' | Charter School Number\n- \"Charter Funding Type\" VARCHAR, 88% null, ~3 distinct, e.g. 'Directly funded', 'Locally funded', 'Not in CS funding model' | Charter Funding Type\n- \"IRC\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | values: Not useful\n- \"Low Grade\" VARCHAR, ~14 distinct, e.g. 'K', '9', '6' | Low Grade\n- \"High Grade\" VARCHAR, ~16 distinct, e.g. '12', '5', '8' | High Grade\n- \"Enrollment (K-12)\" DOUBLE, ~1,859 distinct, range 1.0 .. 5333.0 | Enrollment (K-12) | values: commonsense evidence: K-12: 1st grade - 12nd grade\n- \"Free Meal Count (K-12)\" DOUBLE, 1% null, ~1,187 distinct, range 1.0 .. 3927.0 | Free Meal Count (K-12) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (K-12)\" DOUBLE, 1% null, ~8,994 distinct, range 0.00176056338028169 .. 1.0\n- \"FRPM Count (K-12)\" DOUBLE, 0% null, ~1,305 distinct, range 1.0 .. 4419.0 | Free or Reduced Price Meal Count (K-12) | values: commonsense evidence: eligible FRPM rate = FRPM / Enrollment\n- \"Percent (%) Eligible FRPM (K-12)\" DOUBLE, 0% null, ~8,330 distinct, range 0.00220507166482911 .. 1.0\n- \"Enrollment (Ages 5-17)\" DOUBLE, 0% null, ~1,819 distinct, range 1.0 .. 5271.0 | Enrollment (Ages 5-17)\n- \"Free Meal Count (Ages 5-17)\" DOUBLE, 1% null, ~1,180 distinct, range 1.0 .. 3864.0 | Free Meal Count (Ages 5-17) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (Ages 5-17)\" DOUBLE, 1% null, ~8,927 distinct, range 0.00179856115107914 .. 1.0\n- \"FRPM Count (Ages 5-17)\" DOUBLE, 1% null, ~1,282 distinct, range 1.0 .. 4347.0\n- \"Percent (%) Eligible FRPM (Ages 5-17)\" DOUBLE, 1% null, ~8,694 distinct, range 0.00220507166482911 .. 1.0\n- \"2013-14 CALPADS Fall 1 Certification Status\" BIGINT, ~1 distinct, range 1 .. 1 | 2013-14 CALPADS Fall 1 Certification Status"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-583744be-db42-4616-bc2e-8f9710e08270",
+     "content": "Table schools: 17,686 rows\nColumns:\n- \"CDSCode\" VARCHAR, ~17,333 distinct, e.g. '01100170000000', '01100170109835', '01100170112607' | CDSCode\n- \"NCESDist\" VARCHAR, 6% null, ~1,210 distinct, e.g. '0622710', '0634320', '0628050' | National Center for Educational Statistics school district identification number: This field represents the 7-digit National Center for Educational Statistics (NCES) school district identification number. The first 2 digits identify the state and the last 5 digits identify the school district. Comb\u2026\n- \"NCESSchool\" VARCHAR, 28% null, ~12,780 distinct, e.g. '12271', '00042', '00374' | National Center for Educational Statistics school identification number: This field represents the 5-digit NCES school identification number. The NCESSchool combined with the NCESDist form a unique 12-digit ID for each school.\n- \"StatusType\" VARCHAR, ~4 distinct, e.g. 'Active', 'Closed', 'Merged' | This field identifies the status of the district. | values: Definitions of the valid status types are listed below: \u00b7 Active: The district is in operation and providing instructional services. \u00b7 Closed: The district is not in operation and no longer providing instructional services. \u00b7 Merged: The district has combined with another district or districts. \u00b7 P\u2026\n- \"County\" VARCHAR, ~59 distinct, e.g. 'Los Angeles', 'San Diego', 'Orange' | County name\n- \"District\" VARCHAR, ~1,338 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Los Angeles County Special Ed' | District\n- \"School\" VARCHAR, 8% null, ~14,023 distinct, e.g. 'Lincoln Elementary', 'Washington Elementary', 'Jefferson Elementary' | School\n- \"Street\" VARCHAR, 2% null, ~13,643 distinct, e.g. '1398 Sperber Road', '3939 13th Street', '6767 Green Valley Road' | Street\n- \"StreetAbr\" VARCHAR, 2% null, ~14,127 distinct, e.g. '1398 Sperber Rd.', '3939 13th St.', '6767 Green Valley Rd.' | street address: The abbreviated street address of the school, district, or administrative authority\u2019s physical location. | values: The abbreviated street address of the school, district, or administrative authority\u2019s physical location. Note: Some records (primarily records of closed or retired schools) may not have data in this field.\n- \"City\" VARCHAR, 2% null, ~1,141 distinct, e.g. 'Los Angeles', 'San Diego', 'San Jose' | City\n- \"Zip\" VARCHAR, 2% null, ~11,492 distinct, e.g. '91723', '94558', '95959' | Zip\n- \"State\" VARCHAR, 2% null, ~1 distinct, e.g. 'CA' | State\n- \"MailStreet\" VARCHAR, 2% null, ~12,483 distinct, e.g. '1234 Arcadia Avenue', '5130 Riverside Drive', '2985 Bear Street, Building A' | MailStreet | values: The unabbreviated mailing address of the school, district, or administrative authority. Note: 1) Some entities (primarily closed or retired schools) may not have data in this field; 2) Many active entities have not provided a mailing street address. For your convenience we have filled the unpopulat\u2026\n- \"MailStrAbr\" VARCHAR, 2% null, ~12,217 distinct, e.g. '1234 Arcadia Ave.', '5130 Riverside Dr.', '2985 Bear St., Bldg. A' | mailing street address | values: the abbreviated mailing street address of the school, district, or administrative authority.Note: Many active entities have not provided a mailing street address. For your convenience we have filled the unpopulated MailStrAbr cells with StreetAbr data.\n- \"MailCity\" VARCHAR, 2% null, ~1,096 distinct, e.g. 'Los Angeles', 'San Diego', 'San Jose' | mailing city | values: The city associated with the mailing address of the school, district, or administrative authority. Note: Many entities have not provided a mailing address city. For your convenience we have filled the unpopulated MailCity cells with City data.\n- \"MailZip\" VARCHAR, 2% null, ~10,536 distinct, e.g. '94606', '91710-4130', '92626-4300' | mailing zip | values: The zip code associated with the mailing address of the school, district, or administrative authority. Note: Many entities have not provided a mailing address zip code. For your convenience we have filled the unpopulated MailZip cells with Zip data.\n- \"MailState\" VARCHAR, 2% null, ~1 distinct, e.g. 'CA' | mailing state | values: The state within the mailing address. For your convenience we have filled the unpopulated MailState cells with State data.\n- \"Phone\" VARCHAR, 34% null, ~10,861 distinct, e.g. '(805) 581-0202', '(619) 243-5014', '(562) 698-8121' | Phone\n- \"Ext\" VARCHAR, 97% null, ~381 distinct, e.g. '200', '201', '111' | extension: The phone number extension of the school, district, or administrative authority. | values: The phone number extension of the school, district, or administrative authority.\n- \"Website\" VARCHAR, 61% null, ~4,147 distinct, e.g. 'www.fusd.net', 'www.pusd.org', 'www.vusd.org' | The website address of the school, district, or administrative authority. | values: The website address of the school, district, or administrative authority.\n- \"OpenDate\" DATE, 8% null, ~1,390 distinct, range 1850-07-01 .. 2017-09-22 | The date the school opened.\n- \"ClosedDate\" DATE, 68% null, ~942 distinct, range 1980-07-01 .. 2016-09-01 | The date the school closed.\n- \"Charter\" BIGINT, 8% null, ~2 distinct, range 0 .. 1 | This field identifies a charter school. | values: The field is coded as follows: \u00b7 1 = The school is a charter \u00b7 0 = The school is not a charter\n- \"CharterNum\" VARCHAR, 90% null, ~1,772 distinct, e.g. '00D2', '0756', '00D1' | The charter school number, | values: 4-digit number assigned to a charter school.\n- \"FundingType\" VARCHAR, 91% null, ~3 distinct, e.g. 'Directly funded', 'Locally funded', 'Not in CS funding model' | Indicates the charter school funding type | values: Values are as follows: \u00b7 Not in CS (California School) funding model \u00b7 Locally funded \u00b7 Directly funded\n- \"DOC\" VARCHAR, ~12 distinct, e.g. '54', '52', '00' | District Ownership Code: District Ownership Code | values: The District Ownership Code (DOC) is the numeric code used to identify the category of the Administrative Authority. \u2022 00 - County Office of Education \u2022 02 \u2013 State Board of Education \u2022 03 \u2013 Statewide Benefit Charter \u2022 31 \u2013 State Special Schools \u2022 34 \u2013 Non-school Location* \u2022 52 \u2013 Elementary School D\u2026\n- \"DOCType\" VARCHAR, ~12 distinct, e.g. 'Unified School District', 'Elementary School District', 'County Office of Education (COE)' | The District Ownership Code Type: The District Ownership Code Type is the text description of the DOC category. | values: (See text values in DOC field description above)\n- \"SOC\" VARCHAR, 8% null, ~20 distinct, e.g. '60', '66', '62' | School Ownership Code: The School Ownership Code is a numeric code used to identify the type of school. | values: \u2022 08 - Preschool \u2022 09 \u2013 Special Education Schools (Public) \u2022 11 \u2013 Youth Authority Facilities (CEA) \u2022 13 \u2013 Opportunity Schools \u2022 14 \u2013 Juvenile Court Schools \u2022 15 \u2013 Other County or District Programs \u2022 31 \u2013 State Special Schools \u2022 60 \u2013 Elementary School (Public) \u2022 61 \u2013 Elementary School in 1 School Di\u2026\n- \"SOCType\" VARCHAR, 8% null, ~20 distinct, e.g. 'Elementary Schools (Public)', 'High Schools (Public)', 'Intermediate/Middle Schools (Public)' | School Ownership Code Type: The School Ownership Code Type is the text description of the type of school. | values: The School Ownership Code Type is the text description of the type of school.\n- \"EdOpsCode\" VARCHAR, 32% null, ~13 distinct, e.g. 'TRAD', 'CON', 'COMMDAY' | Education Option Code: The Education Option Code is a short text description of the type of education offered. | values: \u2022 ALTSOC \u2013 Alternative School of Choice \u2022 COMM \u2013 County Community School \u2022 COMMDAY \u2013 Community Day School \u2022 CON \u2013 Continuation School \u2022 JUV \u2013 Juvenile Court School \u2022 OPP \u2013 Opportunity School \u2022 YTH \u2013 Youth Authority School \u2022 SSS \u2013 State Special School \u2022 SPEC \u2013 Special Education School \u2022 TRAD \u2013 Tradi\u2026\n- \"EdOpsName\" VARCHAR, 32% null, ~13 distinct, e.g. 'Traditional', 'Continuation School', 'Community Day School' | Educational Option Name: Educational Option Name | values: The Educational Option Name is the long text description of the type of education being offered.\n- \"EILCode\" VARCHAR, 8% null, ~7 distinct, e.g. 'ELEM', 'HS', 'UG' | Educational Instruction Level Code: The Educational Instruction Level Code is a short text description of the institution's type relative to the grade range served. | values: \u2022 A \u2013 Adult \u2022 ELEM \u2013 Elementary \u2022 ELEMHIGH \u2013 Elementary-High Combination \u2022 HS \u2013 High School \u2022 INTMIDJR \u2013 Intermediate/Middle/Junior High \u2022 PS \u2013 Preschool \u2022 UG \u2013 Ungraded\n- \"EILName\" VARCHAR, 8% null, ~7 distinct, e.g. 'Elementary', 'High School', 'Ungraded' | Educational Instruction Level Name: The Educational Instruction Level Name is the long text description of the institution\u2019s type relative to the grade range served. | values: The Educational Instruction Level Name is the long text description of the institution\u2019s type relative to the grade range served.\n- \"GSoffered\" VARCHAR, 22% null, ~96 distinct, e.g. 'K-5', '9-12', 'K-6' | grade span offered: The grade span offered is the lowest grade and the highest grade offered or supported by the school, district, or administrative authority. This field might differ from the grade span served as reported in the most recent certified California Longitudinal Pupil Achievement (CALP\u2026 | values: For example XYZ School might display the following data: GSoffered = P\u2013Adult GSserved = K\u201312\n- \"GSserved\" VARCHAR, 32% null, ~83 distinct, e.g. 'K-5', 'K-6', '9-12' | grade span served.: It is the lowest grade and the highest grade of student enrollment as reported in the most recent certified CALPADS Fall 1 data collection. Only K\u201312 enrollment is reported through CALPADS. This field may differ from the grade span offered. | values: commonsense evidence: 1. Only K\u201312 enrollment is reported through CALPADS 2. Note: Special programs at independent study, alternative education, and special education schools will often exceed the typical grade span for schools of that type\n- \"Virtual\" VARCHAR, 39% null, ~3 distinct, e.g. 'N', 'P', 'F' | This field identifies the type of virtual instruction offered by the school. Virtual instruction is instruction in which students and teachers are separated by time and/or location, and interaction occurs via computers and/or telecommunications technologies. | values: The field is coded as follows: \u00b7 F = Exclusively Virtual \u2013 The school has no physical building where students meet with each other or with teachers, all instruction is virtual. \u00b7 V = Primarily Virtual \u2013 The school focuses on a systematic program of virtual instruction but includes some physical mee\u2026\n- \"Magnet\" BIGINT, 40% null, ~2 distinct, range 0 .. 1 | This field identifies whether a school is a magnet school and/or provides a magnet program. | values: The field is coded as follows: \u00b7 1 = Magnet - The school is a magnet school and/or offers a magnet program. \u00b7 0 = Not Magnet - The school is not a magnet school and/or does not offer a magnet program. commonsense evidence: Note: Preschools and adult education centers do not contain a magnet school \u2026\n- \"Latitude\" DOUBLE, 27% null, ~11,524 distinct, range 32.547737 .. 44.219305 | The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the equator measured north to south. | values: The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the equator measured north to south.\n- \"Longitude\" DOUBLE, 27% null, ~11,309 distinct, range -124.28481 .. -83.781133 | The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the prime meridian (Greenwich, England) measured from west to east. | values: The angular distance (expressed in degrees) between the location of the school, district, or administrative authority and the prime meridian (Greenwich, England) measured from west to east.\n- \"AdmFName1\" VARCHAR, 34% null, ~2,274 distinct, e.g. 'David', 'Michael', 'John' | administrator's first name: administrator's first name | values: The superintendent\u2019s or principal\u2019s first name. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmLName1\" VARCHAR, 34% null, ~6,748 distinct, e.g. 'Johnson', 'Smith', 'Garcia' | administrator's last name: administrator's last name | values: The superintendent\u2019s or principal\u2019s last name. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmEmail1\" VARCHAR, 34% null, ~10,240 distinct, e.g. 'delphine.sherman@aspirepublicschools.org', 'jcrawford@campbellusd.org', 'snicol@yosemiteusd.org' | administrator's email address: administrator's email address | values: The superintendent\u2019s or principal\u2019s email address. commonsense evidence: Only active and pending districts and schools will display administrator information, if applicable.\n- \"AdmFName2\" VARCHAR, 98% null, ~294 distinct, e.g. 'Steve', 'Delphine', 'Michael' | values: SAME as 1\n- \"AdmLName2\" VARCHAR, 98% null, ~356 distinct, e.g. 'Sherman', 'Jones', 'Atoian'\n- \"AdmEmail2\" VARCHAR, 98% null, ~372 distinct, e.g. 'delphine.sherman@aspirepublicschools.org', 'aatoian@maderacoe.us', 'cindy.petersen@gcccharters.org'\n- \"AdmFName3\" VARCHAR, 100% null, ~39 distinct, e.g. 'Eric', 'Mark', 'Alex' | values: not useful\n- \"AdmLName3\" VARCHAR, 100% null, ~43 distinct, e.g. 'Andreasen', 'Ayala', 'Bergmann' | values: not useful\n- \"AdmEmail3\" VARCHAR, 100% null, ~41 distinct, e.g. 'amos.nugent@gcccharters.org', 'andrew.estrada@cvesd.org', 'arojas@lpvrop.org' | values: not useful\n- \"LastUpdate\" DATE, ~779 distinct, range 1999-06-24 .. 2016-10-12 | values: when is this record updated last time"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c3c6a513-6259-402a-8f53-7e81418b1bba",
+     "content": "Table satscores: 2,269 rows\nForeign keys: cds -> schools.CDSCode\nColumns:\n- \"cds\" VARCHAR, ~2,275 distinct, e.g. '01100170000000', '01100170109835', '01100170112607' | California Department Schools\n- \"rtype\" VARCHAR, ~2 distinct, e.g. 'S', 'D' | rtype | values: unuseful\n- \"sname\" VARCHAR, 23% null, ~1,615 distinct, e.g. 'Middle College High', 'Foothill High', 'Independence High' | school name: school name\n- \"dname\" VARCHAR, ~516 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | district name: district segment\n- \"cname\" VARCHAR, ~58 distinct, e.g. 'Los Angeles', 'San Diego', 'San Bernardino' | county name: county name\n- \"enroll12\" BIGINT, ~815 distinct, range 0 .. 43324 | enrollment (1st-12nd grade): enrollment (1st-12nd grade)\n- \"NumTstTakr\" BIGINT, ~541 distinct, range 0 .. 24305 | Number of Test Takers: Number of Test Takers in this school | values: number of test takers in each school\n- \"AvgScrRead\" BIGINT, 26% null, ~267 distinct, range 308 .. 653 | average scores in Reading: average scores in Reading | values: average scores in Reading\n- \"AvgScrMath\" BIGINT, 26% null, ~301 distinct, range 289 .. 699 | average scores in Math: average scores in Math | values: average scores in Math\n- \"AvgScrWrite\" BIGINT, 26% null, ~266 distinct, range 312 .. 671 | average scores in writing: average scores in writing | values: average scores in writing\n- \"NumGE1500\" BIGINT, 26% null, ~368 distinct, range 0 .. 5837 | Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 | values: Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500 commonsense evidence: Excellence Rate = NumGE1500 / NumTstTakr"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-191a36fa-88c4-4aff-bb76-85a4dc0c9b20",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"FundingType\", COUNT(*) AS cnt FROM schools GROUP BY \"FundingType\" ORDER BY cnt DESC;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d5234df3-d090-4fd8-a9d4-45eddd55a804",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"Charter Funding Type\", COUNT(*) AS cnt FROM frpm GROUP BY \"Charter Funding Type\" ORDER BY cnt DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-191a36fa-88c4-4aff-bb76-85a4dc0c9b20",
+     "content": "4 rows\nFundingType | cnt\nNULL | 16044\nDirectly funded | 1176\nLocally funded | 460\nNot in CS funding model | 6"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d5234df3-d090-4fd8-a9d4-45eddd55a804",
+     "content": "4 rows\nCharter Funding Type | cnt\nNULL | 8819\nDirectly funded | 838\nLocally funded | 328\nNot in CS funding model | 1"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d4fc4243-4b21-47c7-8e64-3dc85888aa67",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH locally_schools AS (\n  SELECT s.\"CDSCode\", s.\"School\" AS directory_name, s.\"DOCType\"\n  FROM schools s\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\nfrpm_locally AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\"\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n)\nSELECT \n  (SELECT COUNT(*) FROM locally_schools) AS schools_locally_funded,\n  (SELECT COUNT(*) FROM frpm_locally) AS frpm_locally_funded,\n  (SELECT COUNT(*) FROM locally_schools ls JOIN frpm_locally fl USING (\"CDSCode\")) AS overlap;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d4fc4243-4b21-47c7-8e64-3dc85888aa67",
+     "content": "1 row\nschools_locally_funded | frpm_locally_funded | overlap\n460 | 328 | 320"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6476289f-04f0-4c4e-99f6-14d95dc20cf3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"CDSCode\", COUNT(*) AS n FROM frpm WHERE \"Charter Funding Type\" = 'Locally funded' GROUP BY \"CDSCode\" HAVING COUNT(*) > 1 LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6476289f-04f0-4c4e-99f6-14d95dc20cf3",
+     "content": "0 rows\nCDSCode | n"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a5e0a5f3-5db4-42ac-978a-1e07b80992da",
+     "name": "run_sql",
+     "input": {
+      "sql": "-- Variant A: define locally funded via frpm's \"Charter Funding Type\"\nWITH lf AS (\n  SELECT f.\"CDSCode\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT s.\"School\" AS directory_name, s.\"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nJOIN schools s ON s.\"CDSCode\" = lf.\"CDSCode\"\nWHERE lf.diff > avg_d.ad\nORDER BY s.\"School\";"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-25622d3f-dce8-40a9-bb57-961bdfcd9687",
+     "name": "run_sql",
+     "input": {
+      "sql": "-- Variant B: define locally funded via schools.\"FundingType\", enrollment from frpm\nWITH lf_schools AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\"\n  FROM schools s\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\nlf AS (\n  SELECT ls.\"CDSCode\", ls.\"School\", ls.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM lf_schools ls\n  JOIN frpm f ON f.\"CDSCode\" = ls.\"CDSCode\"\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT \"School\" AS directory_name, \"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY \"School\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a5e0a5f3-5db4-42ac-978a-1e07b80992da",
+     "content": "49 rows (showing first 20)\ndirectory_name | DOCType\nArundel Elementary | Elementary School District\nButterfield Charter High | Unified School District\nCalahan Community Charter | Unified School District\nCastle Rock | County Office of Education (COE)\nCastlemont Elementary | Elementary School District\nCharter Community School Home Study Academy | County Office of Education (COE)\nChatsworth Charter High | Unified School District\nClovis Online Charter | Unified School District\nCollege Bridge Academy | County Office of Education (COE)\nCome Back Kids | County Office of Education (COE)\nDelta Charter | Elementary School District\nDelta Charter Online | Elementary School District\nDenair Charter Academy | Unified School District\nElk Grove Charter | Unified School District\nFairmont Charter Elementary | Unified School District\nFammatre Elementary | Elementary School District\nForest Charter | County Office of Education (COE)\nGateway to College Academy | High School District\nGeorge Washington Charter | Unified School District\nGrizzly ChalleNGe Charter | County Office of Education (COE)"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-25622d3f-dce8-40a9-bb57-961bdfcd9687",
+     "content": "48 rows (showing first 20)\ndirectory_name | DOCType\nArundel Elementary | Elementary School District\nButterfield Charter High | Unified School District\nCalahan Community Charter | Unified School District\nCastle Rock | County Office of Education (COE)\nCastlemont Elementary | Elementary School District\nCharter Community School Home Study Academy | County Office of Education (COE)\nChatsworth Charter High | Unified School District\nClovis Online Charter | Unified School District\nCollege Bridge Academy | County Office of Education (COE)\nCome Back Kids | County Office of Education (COE)\nDelta Charter | Elementary School District\nDelta Charter Online | Elementary School District\nDenair Charter Academy | Unified School District\nElk Grove Charter | Unified School District\nFairmont Charter Elementary | Unified School District\nFammatre Elementary | Elementary School District\nForest Charter | County Office of Education (COE)\nGateway to College Academy | High School District\nGeorge Washington Charter | Unified School District\nGrizzly ChalleNGe Charter | County Office of Education (COE)"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-be86feb0-e102-4d92-b1f9-f84a979ac0bc",
+     "name": "run_sql",
+     "input": {
+      "sql": "-- Rows in Variant A not in Variant B\nWITH lf_frpm AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_a AS (SELECT AVG(diff) AS ad FROM lf_frpm),\na AS (\n  SELECT s.\"School\", s.\"DOCType\", lf.diff\n  FROM lf_frpm lf\n  JOIN schools s ON s.\"CDSCode\" = lf.\"CDSCode\"\n  JOIN avg_a ON 1=1\n  WHERE lf.diff > avg_a.ad\n),\nlf_both AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n    AND f.\"Charter Funding Type\" = 'Locally funded'\n),\navg_b AS (SELECT AVG(diff) AS ad FROM lf_both),\nb AS (\n  SELECT \"School\", \"DOCType\", diff\n  FROM lf_both\n  JOIN avg_b ON 1=1\n  WHERE diff > ad\n)\nSELECT a.\"School\", a.\"DOCType\", a.diff, 'in A not B' AS flag FROM a\nWHERE NOT EXISTS (SELECT 1 FROM b WHERE b.\"School\" = a.\"School\")\nUNION ALL\nSELECT b.\"School\", b.\"DOCType\", b.diff, 'in B not A' FROM b\nWHERE NOT EXISTS (SELECT 1 FROM a WHERE a.\"School\" = b.\"School\");"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-be86feb0-e102-4d92-b1f9-f84a979ac0bc",
+     "content": "1 row\nSchool | DOCType | diff | flag\nSan Diego Virtual | Unified School District | 38 | in A not B"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-15fda0a0-cc29-4933-9ce4-3856abbdbc67",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n       f.\"Charter Funding Type\", f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n       f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\nFROM schools s\nJOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\nWHERE s.\"School\" ILIKE 'San Diego Virtual';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-15fda0a0-cc29-4933-9ce4-3856abbdbc67",
+     "content": "1 row\nCDSCode | School | FundingType | DOCType | Charter Funding Type | Enrollment (K-12) | Enrollment (Ages 5-17) | diff\n37682130123224 | San Diego Virtual | Directly funded | Unified School District | Locally funded | 288 | 250 | 38"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c7e9bc41-e8a3-42e1-b0f6-e86aefad6dad",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n         f.\"Charter Funding Type\",\n         f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  LEFT JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n)\nSELECT \n  COUNT(*) AS total_locally_funded,\n  COUNT(f.\"Charter Funding Type\") AS with_frpm_row,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" = 'Locally funded') AS both_locally_funded,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" IS NULL) AS missing_frpm,\n  COUNT(*) FILTER (WHERE f.\"Charter Funding Type\" IS NOT NULL AND f.\"Charter Funding Type\" <> 'Locally funded') AS mismatch\nFROM lf;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c7e9bc41-e8a3-42e1-b0f6-e86aefad6dad",
+     "content": "Error: Binder Error: Referenced table \"f\" not found!\nCandidate tables: \"lf\"\n\nLINE 12:   COUNT(f.\"Charter Funding Type\") AS with_frpm_row,\n                 ^^^^^^^^^^^^^^^^^^^^^^^^",
+     "is_error": true
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-499d9d82-327d-4c37-9817-a9ade47f99e8",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", s.\"DOCType\",\n         f.\"Charter Funding Type\",\n         f.\"Enrollment (K-12)\", f.\"Enrollment (Ages 5-17)\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  LEFT JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n)\nSELECT \n  COUNT(*) AS total_locally_funded,\n  COUNT(\"Charter Funding Type\") AS with_frpm_row,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" = 'Locally funded') AS both_locally_funded,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" IS NULL) AS missing_frpm,\n  COUNT(*) FILTER (WHERE \"Charter Funding Type\" IS NOT NULL AND \"Charter Funding Type\" <> 'Locally funded') AS mismatch\nFROM lf;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-499d9d82-327d-4c37-9817-a9ade47f99e8",
+     "content": "1 row\ntotal_locally_funded | with_frpm_row | both_locally_funded | missing_frpm | mismatch\n460 | 331 | 320 | 129 | 11"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-626e25ff-a646-4f40-ba47-1416b0c032e5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.\"CDSCode\", s.\"School\", s.\"FundingType\", f.\"Charter Funding Type\"\nFROM schools s\nJOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\nWHERE s.\"FundingType\" = 'Locally funded'\n  AND f.\"Charter Funding Type\" IS NOT NULL\n  AND f.\"Charter Funding Type\" <> 'Locally funded';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 11,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-626e25ff-a646-4f40-ba47-1416b0c032e5",
+     "content": "11 rows\nCDSCode | School | FundingType | Charter Funding Type\n09100900930131 | Rite of Passage | Locally funded | Not in CS funding model\n20756060125021 | Minarets Charter High | Locally funded | Directly funded\n27102720125765 | Millennium Charter High | Locally funded | Directly funded\n33669930127142 | Highland Academy | Locally funded | Directly funded\n33671570125245 | Pivot Charter School Riverside II | Locally funded | Directly funded\n37682130127035 | Academy of Arts and Sciences: El Cajon Elementary (K-5) | Locally funded | Directly funded\n39686270117796 | New Jerusalem | Locally funded | Directly funded\n39686270129890 | Delta Home Charter | Locally funded | Directly funded\n39686270129908 | Delta Keys Charter | Locally funded | Directly funded\n49708626051932 | Mary Collins Charter School at Cherry Valley | Locally funded | Directly funded\n57726940115329 | West Sacramento Early College Prep Charter | Locally funded | Directly funded"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 12,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f158d37a-8591-4b77-845b-055f766c22bd",
+     "name": "run_sql",
+     "input": {
+      "sql": "-- Variant C: schools.FundingType='Locally funded', enrollment from frpm (331 rows, regardless of frpm's own funding flag)\nWITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT \"School\" AS directory_name, \"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY \"School\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 12,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f158d37a-8591-4b77-845b-055f766c22bd",
+     "content": "57 rows (showing first 20)\ndirectory_name | DOCType\nArundel Elementary | Elementary School District\nButterfield Charter High | Unified School District\nCalahan Community Charter | Unified School District\nCarpenter Community Charter | Unified School District\nCastle Rock | County Office of Education (COE)\nCastlemont Elementary | Elementary School District\nCharter Community School Home Study Academy | County Office of Education (COE)\nChatsworth Charter High | Unified School District\nClovis Online Charter | Unified School District\nCollege Bridge Academy | County Office of Education (COE)\nCome Back Kids | County Office of Education (COE)\nDelta Charter | Elementary School District\nDelta Charter Online | Elementary School District\nDelta Home Charter | Elementary School District\nDenair Charter Academy | Unified School District\nElk Grove Charter | Unified School District\nFairmont Charter Elementary | Unified School District\nFammatre Elementary | Elementary School District\nForest Charter | County Office of Education (COE)\nGateway to College Academy | High School District"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 13,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-59ac9ba3-22f4-4d44-96b8-aabae08111df",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.\"FundingType\", COUNT(*) \nFROM frpm f\nLEFT JOIN schools s ON s.\"CDSCode\" = f.\"CDSCode\"\nWHERE f.\"Charter Funding Type\" = 'Locally funded'\nGROUP BY s.\"FundingType\";"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fa1947b1-3bc2-4bbb-994f-a3eeaee9ce41",
+     "name": "run_sql",
+     "input": {
+      "sql": "-- Variant A details: average diff among frpm-locally-funded, count above\nWITH lf AS (\n  SELECT f.\"CDSCode\", f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM frpm f\n  WHERE f.\"Charter Funding Type\" = 'Locally funded'\n)\nSELECT COUNT(*) AS n, AVG(diff) AS avg_diff FROM lf;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 13,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-59ac9ba3-22f4-4d44-96b8-aabae08111df",
+     "content": "2 rows\nFundingType | count_star()\nLocally funded | 320\nDirectly funded | 8"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fa1947b1-3bc2-4bbb-994f-a3eeaee9ce41",
+     "content": "1 row\nn | avg_diff\n328 | 17.54968944"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 14,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f108e733-701a-43a3-88b5-9d4dcfbc273e",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT COUNT(*) AS above_avg, (SELECT ad FROM avg_d) AS avg_diff FROM lf\nWHERE diff > (SELECT ad FROM avg_d);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 14,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f108e733-701a-43a3-88b5-9d4dcfbc273e",
+     "content": "1 row\nabove_avg | avg_diff\n57 | 16.70056497"
+    },
+    {
+     "type": "text",
+     "text": "This is your last turn: call submit_answer now."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 15,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b5345048-9b1e-47f9-bbc6-e5e13b34e90f",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH lf AS (\n  SELECT s.\"CDSCode\", s.\"School\", s.\"DOCType\",\n         f.\"Enrollment (K-12)\" - f.\"Enrollment (Ages 5-17)\" AS diff\n  FROM schools s\n  JOIN frpm f ON f.\"CDSCode\" = s.\"CDSCode\"\n  WHERE s.\"FundingType\" = 'Locally funded'\n),\navg_d AS (SELECT AVG(diff) AS ad FROM lf)\nSELECT s.\"School\" AS directory_name, s.\"DOCType\"\nFROM lf\nJOIN avg_d ON 1=1\nWHERE diff > ad\nORDER BY s.\"School\";"
+     }
+    }
+   ]
+  }
+ ]
+}

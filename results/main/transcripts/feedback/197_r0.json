@@ -1,0 +1,276 @@
+{
+ "prompt": "Database: financial\nQuestion: For the account associated with the loan dated 1993-07-05, what was the percentage increase in its recorded balance from 1993-03-22 to 1998-12-27?",
+ "gold_sql": "SELECT CAST((SUM(IIF(T3.date = '1998-12-27', T3.balance, 0)) - SUM(IIF(T3.date = '1993-03-22', T3.balance, 0))) AS REAL) * 100 / SUM(IIF(T3.date = '1993-03-22', T3.balance, 0)) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN trans AS T3 ON T3.account_id = T2.account_id WHERE T1.date = '1993-07-05'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH b AS (\n  SELECT balance\n  FROM trans\n  WHERE account_id = (SELECT account_id FROM loan WHERE date = DATE '1993-07-05')\n    AND date IN (DATE '1993-03-22', DATE '1998-12-27')\n)\nSELECT (MAX(balance) - MIN(balance)) * 100.0 / MIN(balance) AS percentage_increase\nFROM b;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 6642,
+  "output_tokens": 840,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 14.533022900006472,
+  "tool_time_s": 0.13551150000057532,
+  "wall_time_s": 14.669901000004756,
+  "rate_limit_wait_s": 182.234695799998,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 7
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.022429900000133784,
+   "output_chars": 89,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE loan;"
+   },
+   "latency_s": 0.022833600000012666,
+   "output_chars": 639,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE account;"
+   },
+   "latency_s": 0.020978399999876274,
+   "output_chars": 513,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE trans;"
+   },
+   "latency_s": 0.0196633000014117,
+   "output_chars": 772,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE disp;"
+   },
+   "latency_s": 0.012861600000178441,
+   "output_chars": 511,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM loan WHERE date = '1993-07-05';"
+   },
+   "latency_s": 0.01634389999890118,
+   "output_chars": 246,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT account_id, date, balance FROM trans WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27') ORDER BY date;"
+   },
+   "latency_s": 0.02040080000006128,
+   "output_chars": 143,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8c4ec689-0d2e-4497-8389-353f79813130",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8c4ec689-0d2e-4497-8389-353f79813130",
+     "content": "8 rows\nColumn types: name VARCHAR\nname\naccount\ncard\nclient\ndisp\ndistrict\nloan\norder\ntrans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ba69244f-fe09-4217-aabb-d313becb11df",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE loan;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c8520df9-1ded-4ebb-8f3d-f427efed22ad",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE account;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3288b731-0f2a-457f-acb6-9346db70acfb",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE trans;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-35f0821c-f7d3-48f7-a4b6-59fad3ae72a4",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE disp;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ba69244f-fe09-4217-aabb-d313becb11df",
+     "content": "7 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nloan_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL\namount | BIGINT | YES | NULL | NULL | NULL\nduration | BIGINT | YES | NULL | NULL | NULL\npayments | DOUBLE | YES | NULL | NULL | NULL\nstatus | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c8520df9-1ded-4ebb-8f3d-f427efed22ad",
+     "content": "4 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nfrequency | VARCHAR | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3288b731-0f2a-457f-acb6-9346db70acfb",
+     "content": "10 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\ntrans_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL\ntype | VARCHAR | YES | NULL | NULL | NULL\noperation | VARCHAR | YES | NULL | NULL | NULL\namount | BIGINT | YES | NULL | NULL | NULL\nbalance | BIGINT | YES | NULL | NULL | NULL\nk_symbol | VARCHAR | YES | NULL | NULL | NULL\nbank | VARCHAR | YES | NULL | NULL | NULL\naccount | BIGINT | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-35f0821c-f7d3-48f7-a4b6-59fad3ae72a4",
+     "content": "4 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\ndisp_id | BIGINT | YES | NULL | NULL | NULL\nclient_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ntype | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4fd8eb72-5df2-4249-aab8-4d38c004248d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM loan WHERE date = '1993-07-05';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4fd8eb72-5df2-4249-aab8-4d38c004248d",
+     "content": "1 row\nColumn types: loan_id BIGINT, account_id BIGINT, date DATE, amount BIGINT, duration BIGINT, payments DOUBLE, status VARCHAR\nloan_id | account_id | date | amount | duration | payments | status\n5314 | 1787 | 1993-07-05 | 96396 | 12 | 8033 | B"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-af510bab-a40d-45d3-8e60-33f166c54d43",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT account_id, date, balance FROM trans WHERE account_id = 1787 AND date IN ('1993-03-22', '1998-12-27') ORDER BY date;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-af510bab-a40d-45d3-8e60-33f166c54d43",
+     "content": "2 rows\nColumn types: account_id BIGINT, date DATE, balance BIGINT\naccount_id | date | balance\n1787 | 1993-03-22 | 1100\n1787 | 1998-12-27 | 5835"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The loan dated 1993-07-05 belongs to account_id 1787. Its recorded balances are 1100 on 1993-03-22 and 5835 on 1998-12-27. Let me verify the calculation and finalize the query.\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-65764e0b-8501-4756-be33-56fac2adfc81",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH b AS (\n  SELECT balance\n  FROM trans\n  WHERE account_id = (SELECT account_id FROM loan WHERE date = DATE '1993-07-05')\n    AND date IN (DATE '1993-03-22', DATE '1998-12-27')\n)\nSELECT (MAX(balance) - MIN(balance)) * 100.0 / MIN(balance) AS percentage_increase\nFROM b;"
+     }
+    }
+   ]
+  }
+ ]
+}

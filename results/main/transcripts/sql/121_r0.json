@@ -1,0 +1,376 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: What percentage of posts authored by Community use the R-language tag? Round to two decimals.",
+ "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN p.Tags LIKE '%<r>%' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) FROM posts AS p JOIN users AS u ON u.Id = p.OwnerUserId WHERE u.DisplayName = 'Community'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) * 100.0 / COUNT(*), 2) AS pct_r_language FROM posts WHERE OwnerUserId = -1;",
+  "stop": "submitted",
+  "turns": 9,
+  "input_tokens": 12287,
+  "output_tokens": 1009,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 21.728960600681603,
+  "tool_time_s": 0.2049692003056407,
+  "wall_time_s": 21.937644300982356,
+  "rate_limit_wait_s": 627.3095782985911,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 9,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 9
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.04158310033380985,
+   "output_chars": 72,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE posts;"
+   },
+   "latency_s": 0.015032599680125713,
+   "output_chars": 1040,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE users;"
+   },
+   "latency_s": 0.016194799914956093,
+   "output_chars": 711,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE tags;"
+   },
+   "latency_s": 0.008917300030589104,
+   "output_chars": 286,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM users WHERE DisplayName = 'Community';"
+   },
+   "latency_s": 0.02020889986306429,
+   "output_chars": 408,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Tags FROM posts WHERE OwnerUserId = -1 LIMIT 10;"
+   },
+   "latency_s": 0.020942000672221184,
+   "output_chars": 62,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) AS total_community_posts,\n  COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) AS r_language_posts\nFROM posts \nWHERE OwnerUserId = -1;"
+   },
+   "latency_s": 0.02794709987938404,
+   "output_chars": 54,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Tags FROM posts WHERE OwnerUserId = -1 AND Tags IS NOT NULL LIMIT 20;"
+   },
+   "latency_s": 0.024415699765086174,
+   "output_chars": 11,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT ROUND(COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) * 100.0 / COUNT(*), 2) AS pct_r_language FROM posts WHERE OwnerUserId = -1;"
+   },
+   "latency_s": 0.029727700166404247,
+   "output_chars": 22,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6e8d4b30-00ba-41ac-a168-820c7a4dfc43",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6e8d4b30-00ba-41ac-a168-820c7a4dfc43",
+     "content": "8 rows\nname\nbadges\ncomments\npostHistory\npostLinks\nposts\ntags\nusers\nvotes"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b909edc2-0f0a-4887-b7a4-b5a4237f898d",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE posts;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b909edc2-0f0a-4887-b7a4-b5a4237f898d",
+     "content": "21 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nPostTypeId | BIGINT | YES | NULL | NULL | NULL\nAcceptedAnswerId | BIGINT | YES | NULL | NULL | NULL\nCreaionDate | VARCHAR | YES | NULL | NULL | NULL\nScore | BIGINT | YES | NULL | NULL | NULL\nViewCount | BIGINT | YES | NULL | NULL | NULL\nBody | VARCHAR | YES | NULL | NULL | NULL\nOwnerUserId | BIGINT | YES | NULL | NULL | NULL\nLasActivityDate | VARCHAR | YES | NULL | NULL | NULL\nTitle | VARCHAR | YES | NULL | NULL | NULL\nTags | VARCHAR | YES | NULL | NULL | NULL\nAnswerCount | BIGINT | YES | NULL | NULL | NULL\nCommentCount | BIGINT | YES | NULL | NULL | NULL\nFavoriteCount | BIGINT | YES | NULL | NULL | NULL\nLastEditorUserId | BIGINT | YES | NULL | NULL | NULL\nLastEditDate | VARCHAR | YES | NULL | NULL | NULL\nCommunityOwnedDate | VARCHAR | YES | NULL | NULL | NULL\nParentId | BIGINT | YES | NULL | NULL | NULL\nClosedDate | VARCHAR | YES | NULL | NULL | NULL\nOwnerDisplayName | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7ca96c85-bd3a-4445-a34e-fc5b559cdd52",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE users;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0fe9c2ea-2aab-4eaa-85cf-b5e9cefdca14",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE tags;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7ca96c85-bd3a-4445-a34e-fc5b559cdd52",
+     "content": "14 rows\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nReputation | BIGINT | YES | NULL | NULL | NULL\nCreationDate | VARCHAR | YES | NULL | NULL | NULL\nDisplayName | VARCHAR | YES | NULL | NULL | NULL\nLastAccessDate | VARCHAR | YES | NULL | NULL | NULL\nWebsiteUrl | VARCHAR | YES | NULL | NULL | NULL\nLocation | VARCHAR | YES | NULL | NULL | NULL\nAboutMe | VARCHAR | YES | NULL | NULL | NULL\nViews | BIGINT | YES | NULL | NULL | NULL\nUpVotes | BIGINT | YES | NULL | NULL | NULL\nDownVotes | BIGINT | YES | NULL | NULL | NULL\nAccountId | BIGINT | YES | NULL | NULL | NULL\nAge | BIGINT | YES | NULL | NULL | NULL\nProfileImageUrl | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0fe9c2ea-2aab-4eaa-85cf-b5e9cefdca14",
+     "content": "5 rows\ncolumn_name | column_type | null | key | default | extra\nId | BIGINT | YES | NULL | NULL | NULL\nTagName | VARCHAR | YES | NULL | NULL | NULL\nCount | BIGINT | YES | NULL | NULL | NULL\nExcerptPostId | BIGINT | YES | NULL | NULL | NULL\nWikiPostId | BIGINT | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ef24bcec-a073-4889-96cd-e7fd341c8da0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM users WHERE DisplayName = 'Community';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ef24bcec-a073-4889-96cd-e7fd341c8da0",
+     "content": "1 row\nId | Reputation | CreationDate | DisplayName | LastAccessDate | WebsiteUrl | Location | AboutMe | Views | UpVotes | DownVotes | AccountId | Age | ProfileImageUrl\n-1 | 1 | 2010-07-19 06:55:26.0 | Community | 2010-07-19 06:55:26.0 | http://meta.stackexchange.com/ | on the server farm | <p>Hi, I'm not really a person.</p>  <p>I'm a background process that helps kee\u2026 | 0 | 5007 | 1920 | -1 | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a1e878c9-dcb2-4c3e-b6ef-44e5855b751f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Tags FROM posts WHERE OwnerUserId = -1 LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a1e878c9-dcb2-4c3e-b6ef-44e5855b751f",
+     "content": "10 rows\nTags\nNULL\nNULL\nNULL\nNULL\nNULL\nNULL\nNULL\nNULL\nNULL\nNULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-56088549-ae6b-4378-8237-e59e76849182",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) AS total_community_posts,\n  COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) AS r_language_posts\nFROM posts \nWHERE OwnerUserId = -1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-56088549-ae6b-4378-8237-e59e76849182",
+     "content": "1 row\ntotal_community_posts | r_language_posts\n211 | 0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-36d815f6-4325-4bfa-8e9c-7f10e4818dab",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Tags FROM posts WHERE OwnerUserId = -1 AND Tags IS NOT NULL LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-36d815f6-4325-4bfa-8e9c-7f10e4818dab",
+     "content": "0 rows\nTags"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "All Community posts (OwnerUserId = -1) have NULL Tags \u2014 none contain the \"r-language\" tag. So the percentage is 0%.\n\nLet me verify the final numbers once more:\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-424898ed-7770-40fd-856a-bdb804577287",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT ROUND(COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) * 100.0 / COUNT(*), 2) AS pct_r_language FROM posts WHERE OwnerUserId = -1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-424898ed-7770-40fd-856a-bdb804577287",
+     "content": "1 row\npct_r_language\n0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-06ff720f-3535-4a79-9c6c-07a51c34128f",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(COUNT(CASE WHEN Tags LIKE '%r-language%' THEN 1 END) * 100.0 / COUNT(*), 2) AS pct_r_language FROM posts WHERE OwnerUserId = -1;"
+     }
+    }
+   ]
+  }
+ ]
+}

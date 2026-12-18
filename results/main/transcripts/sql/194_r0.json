@@ -1,0 +1,515 @@
+{
+ "prompt": "Database: financial\nQuestion: Among female clients living in the district with the lowest average salary, give the account IDs of the oldest client and the difference between the highest and lowest district-average salaries.",
+ "gold_sql": "WITH oldest AS (SELECT c.client_id FROM client AS c JOIN district AS d ON d.district_id = c.district_id WHERE c.gender = 'F' AND d.A11 = (SELECT MIN(A11) FROM district) ORDER BY c.birth_date, c.client_id LIMIT 1) SELECT DISTINCT a.account_id, (SELECT MAX(A11) - MIN(A11) FROM district) FROM oldest AS o JOIN disp AS x ON x.client_id = o.client_id JOIN account AS a ON a.account_id = x.account_id ORDER BY a.account_id",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH min_sal AS (\n  SELECT district_id, A11 AS min_salary\n  FROM district\n  ORDER BY A11 ASC\n  LIMIT 1\n),\nmax_sal AS (\n  SELECT A11 AS max_salary\n  FROM district\n  ORDER BY A11 DESC\n  LIMIT 1\n),\noldest_female AS (\n  SELECT c.client_id\n  FROM client c\n  JOIN min_sal m ON c.district_id = m.district_id\n  WHERE c.gender = 'F'\n  ORDER BY c.birth_date ASC\n  LIMIT 1\n)\nSELECT d.account_id, (mx.max_salary - mn.min_salary) AS salary_difference\nFROM oldest_female of_\nJOIN disp d ON d.client_id = of_.client_id\nCROSS JOIN min_sal mn\nCROSS JOIN max_sal mx;",
+  "stop": "submitted",
+  "turns": 11,
+  "input_tokens": 20717,
+  "output_tokens": 2448,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 39.15692670177668,
+  "tool_time_s": 0.2435867991298437,
+  "wall_time_s": 39.4048351990059,
+  "rate_limit_wait_s": 516.8757688011974,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 14,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 14
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.046039899811148643,
+   "output_chars": 62,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE district;"
+   },
+   "latency_s": 0.0172262005507946,
+   "output_chars": 710,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE client;"
+   },
+   "latency_s": 0.01367259956896305,
+   "output_chars": 246,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE account;"
+   },
+   "latency_s": 0.00829089991748333,
+   "output_chars": 244,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE disp;"
+   },
+   "latency_s": 0.008635800331830978,
+   "output_chars": 242,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM district LIMIT 5;"
+   },
+   "latency_s": 0.020214400254189968,
+   "output_chars": 629,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT district_id, A2, A11 FROM district ORDER BY A11 ASC LIMIT 10;"
+   },
+   "latency_s": 0.01339659933000803,
+   "output_chars": 237,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT client_id, gender, birth_date FROM client WHERE district_id = 67 AND gender = 'FEMALE' ORDER BY birth_date ASC;"
+   },
+   "latency_s": 0.0161444004625082,
+   "output_chars": 38,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT gender FROM client;"
+   },
+   "latency_s": 0.017184500582516193,
+   "output_chars": 17,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT district_id, gender, COUNT(*) FROM client GROUP BY district_id, gender ORDER BY district_id LIMIT 20;"
+   },
+   "latency_s": 0.011644899845123291,
+   "output_chars": 267,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT client_id, birth_date FROM client WHERE district_id = 67 AND gender = 'F' ORDER BY birth_date ASC LIMIT 5;"
+   },
+   "latency_s": 0.014221899211406708,
+   "output_chars": 117,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT account_id FROM disp WHERE client_id = 3888;"
+   },
+   "latency_s": 0.016566799953579903,
+   "output_chars": 21,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(A11) AS max_salary, MIN(A11) AS min_salary FROM district;"
+   },
+   "latency_s": 0.004966899752616882,
+   "output_chars": 42,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH min_sal AS (\n  SELECT A11 AS min_salary FROM district ORDER BY A11 ASC LIMIT 1\n),\nmax_sal AS (\n  SELECT A11 AS max_salary FROM district ORDER BY A11 DESC LIMIT 1\n),\noldest_female AS (\n  SELECT c.client_id, c.birth_date\n  FROM client c\n  JOIN min_sal m ON c.district_id = (SELECT district_id FROM district WHERE A11 = m.min_salary LIMIT 1)\n  WHERE c.gender = 'F'\n  ORDER BY c.birth_date ASC LIMIT 1\n)\nSELECT d.account_id, (mx.max_salary - mn.min_salary) AS salary_difference\nFROM oldest_female of_\nJOIN disp d ON d.client_id = of_.client_id\nCROSS JOIN min_sal mn\nCROSS JOIN max_sal mx;"
+   },
+   "latency_s": 0.03538099955767393,
+   "output_chars": 48,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1706bdd9-5cd9-415d-bcdd-c1b58b2a0d21",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1706bdd9-5cd9-415d-bcdd-c1b58b2a0d21",
+     "content": "8 rows\nname\naccount\ncard\nclient\ndisp\ndistrict\nloan\norder\ntrans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d1bd88b1-70d3-4c9e-9800-3179e5ff1b27",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE district;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4f5c12db-eee4-46e1-b17c-ed659e6c45c7",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE client;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-554efa4c-754c-42ad-8854-27be4c86687c",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE account;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cdc16bd7-a853-486d-abb6-5176416e4ccb",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE disp;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d1bd88b1-70d3-4c9e-9800-3179e5ff1b27",
+     "content": "16 rows\ncolumn_name | column_type | null | key | default | extra\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nA2 | VARCHAR | YES | NULL | NULL | NULL\nA3 | VARCHAR | YES | NULL | NULL | NULL\nA4 | VARCHAR | YES | NULL | NULL | NULL\nA5 | VARCHAR | YES | NULL | NULL | NULL\nA6 | VARCHAR | YES | NULL | NULL | NULL\nA7 | VARCHAR | YES | NULL | NULL | NULL\nA8 | BIGINT | YES | NULL | NULL | NULL\nA9 | BIGINT | YES | NULL | NULL | NULL\nA10 | DOUBLE | YES | NULL | NULL | NULL\nA11 | BIGINT | YES | NULL | NULL | NULL\nA12 | DOUBLE | YES | NULL | NULL | NULL\nA13 | DOUBLE | YES | NULL | NULL | NULL\nA14 | BIGINT | YES | NULL | NULL | NULL\nA15 | BIGINT | YES | NULL | NULL | NULL\nA16 | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4f5c12db-eee4-46e1-b17c-ed659e6c45c7",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\nclient_id | BIGINT | YES | NULL | NULL | NULL\ngender | VARCHAR | YES | NULL | NULL | NULL\nbirth_date | DATE | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-554efa4c-754c-42ad-8854-27be4c86687c",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nfrequency | VARCHAR | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cdc16bd7-a853-486d-abb6-5176416e4ccb",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\ndisp_id | BIGINT | YES | NULL | NULL | NULL\nclient_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ntype | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c6616368-d011-44cb-addd-3e1178d3413d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM district LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c6616368-d011-44cb-addd-3e1178d3413d",
+     "content": "5 rows\ndistrict_id | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | A11 | A12 | A13 | A14 | A15 | A16\n1 | Hl.m. Praha | Prague | 1204953 | 0 | 0 | 0 | 1 | 1 | 100 | 12541 | 0.2 | 0.43 | 167 | 85677 | 99107\n2 | Benesov | central Bohemia | 88884 | 80 | 26 | 6 | 2 | 5 | 46.7 | 8507 | 1.6 | 1.85 | 132 | 2159 | 2674\n3 | Beroun | central Bohemia | 75232 | 55 | 26 | 4 | 1 | 5 | 41.7 | 8980 | 1.9 | 2.21 | 111 | 2824 | 2813\n4 | Kladno | central Bohemia | 149893 | 63 | 29 | 6 | 2 | 6 | 67.4 | 9753 | 4.6 | 5.05 | 109 | 5244 | 5892\n5 | Kolin | central Bohemia | 95616 | 65 | 30 | 4 | 1 | 6 | 51.4 | 9307 | 3.8 | 4.43 | 118 | 2616 | 3040"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0dbd5e25-d7fb-4d3c-b696-d2fcf4febfa9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT district_id, A2, A11 FROM district ORDER BY A11 ASC LIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0dbd5e25-d7fb-4d3c-b696-d2fcf4febfa9",
+     "content": "10 rows\ndistrict_id | A2 | A11\n67 | Bruntal | 8110\n17 | Pelhrimov | 8114\n69 | Jesenik | 8173\n50 | Svitavy | 8187\n49 | Semily | 8208\n53 | Blansko | 8240\n44 | Chrudim | 8254\n63 | Vyskov | 8288\n52 | Usti nad Orlici | 8363\n46 | Nachod | 8369"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e70acc3b-de18-47a9-8307-842df01cd6bf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT client_id, gender, birth_date FROM client WHERE district_id = 67 AND gender = 'FEMALE' ORDER BY birth_date ASC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e70acc3b-de18-47a9-8307-842df01cd6bf",
+     "content": "0 rows\nclient_id | gender | birth_date"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9235e516-e586-452f-bd92-3f6ec3bc4ea7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT gender FROM client;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bfe65e98-cc9a-41be-991d-48d09041c08f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT district_id, gender, COUNT(*) FROM client GROUP BY district_id, gender ORDER BY district_id LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9235e516-e586-452f-bd92-3f6ec3bc4ea7",
+     "content": "2 rows\ngender\nF\nM"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bfe65e98-cc9a-41be-991d-48d09041c08f",
+     "content": "20 rows\ndistrict_id | gender | count_star()\n1 | F | 324\n1 | M | 339\n2 | F | 26\n2 | M | 20\n3 | F | 27\n3 | M | 36\n4 | F | 23\n4 | M | 27\n5 | F | 39\n5 | M | 32\n6 | F | 29\n6 | M | 24\n7 | F | 21\n7 | M | 24\n8 | F | 30\n8 | M | 39\n9 | F | 33\n9 | M | 27\n10 | F | 32\n10 | M | 22"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0d04b18f-6d0b-424f-8b2d-5483fc75cf5b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT client_id, birth_date FROM client WHERE district_id = 67 AND gender = 'F' ORDER BY birth_date ASC LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0d04b18f-6d0b-424f-8b2d-5483fc75cf5b",
+     "content": "5 rows\nclient_id | birth_date\n3888 | 1916-10-27\n3234 | 1919-08-04\n832 | 1923-12-23\n3240 | 1937-12-10\n633 | 1938-06-12"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9a925d65-49db-4cf2-9859-bfea9119464f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT account_id FROM disp WHERE client_id = 3888;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9a925d65-49db-4cf2-9859-bfea9119464f",
+     "content": "1 row\naccount_id\n3214"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-aa39046c-eb9a-4aab-8f38-3697936069cc",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(A11) AS max_salary, MIN(A11) AS min_salary FROM district;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-aa39046c-eb9a-4aab-8f38-3697936069cc",
+     "content": "1 row\nmax_salary | min_salary\n12541 | 8110"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-531d4ff2-32b5-4b9a-b631-2bdc7f75948c",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH min_sal AS (\n  SELECT A11 AS min_salary FROM district ORDER BY A11 ASC LIMIT 1\n),\nmax_sal AS (\n  SELECT A11 AS max_salary FROM district ORDER BY A11 DESC LIMIT 1\n),\noldest_female AS (\n  SELECT c.client_id, c.birth_date\n  FROM client c\n  JOIN min_sal m ON c.district_id = (SELECT district_id FROM district WHERE A11 = m.min_salary LIMIT 1)\n  WHERE c.gender = 'F'\n  ORDER BY c.birth_date ASC LIMIT 1\n)\nSELECT d.account_id, (mx.max_salary - mn.min_salary) AS salary_difference\nFROM oldest_female of_\nJOIN disp d ON d.client_id = of_.client_id\nCROSS JOIN min_sal mn\nCROSS JOIN max_sal mx;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-531d4ff2-32b5-4b9a-b631-2bdc7f75948c",
+     "content": "1 row\naccount_id | salary_difference\n3214 | 4431"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-90353953-3b52-4181-a289-04548628ba81",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH min_sal AS (\n  SELECT district_id, A11 AS min_salary\n  FROM district\n  ORDER BY A11 ASC\n  LIMIT 1\n),\nmax_sal AS (\n  SELECT A11 AS max_salary\n  FROM district\n  ORDER BY A11 DESC\n  LIMIT 1\n),\noldest_female AS (\n  SELECT c.client_id\n  FROM client c\n  JOIN min_sal m ON c.district_id = m.district_id\n  WHERE c.gender = 'F'\n  ORDER BY c.birth_date ASC\n  LIMIT 1\n)\nSELECT d.account_id, (mx.max_salary - mn.min_salary) AS salary_difference\nFROM oldest_female of_\nJOIN disp d ON d.client_id = of_.client_id\nCROSS JOIN min_sal mn\nCROSS JOIN max_sal mx;"
+     }
+    }
+   ]
+  }
+ ]
+}

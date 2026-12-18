@@ -1,0 +1,491 @@
+{
+ "prompt": "Database: thrombosis_prediction\nQuestion: I need to find lupus patients with liver lab abnormalities. Can you give me the ID and sex of every patient who has at least one total bilirubin (T-BIL) result at or above the upper normal limit of 1.2 mg/dL, and who has a confirmed diagnosis of systemic lupus erythematosus (SLE)? SLE counts if it's among the patient's confirmed diagnoses, even when other diseases are diagnosed or suspected alongside it, but a suspected SLE alone doesn't count. The diagnosis should be the patient's overall diagnosis, not something noted at a single examination. Please order results by sex, then patient ID, and return only the ID and sex.\nHint: T-BIL: total bilirubin; SLE: systemic lupus erythematosus; susp.: suspected, not a confirmed diagnosis",
+ "gold_sql": "SELECT p.ID, p.SEX FROM Patient AS p WHERE p.ID IN (SELECT ID FROM Laboratory WHERE \"T-BIL\" >= 1.2) AND instr(',' || REPLACE(p.Diagnosis, ' ', '') || ',', ',' || 'SLE' || ',') > 0 ORDER BY p.SEX, p.ID;",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 14
+ },
+ "summary": {
+  "submitted_sql": "SELECT DISTINCT p.\"ID\", p.\"SEX\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\";",
+  "stop": "submitted",
+  "turns": 11,
+  "input_tokens": 24003,
+  "output_tokens": 7401,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 79.89722510054708,
+  "tool_time_s": 0.2069397997111082,
+  "wall_time_s": 80.10941820312291,
+  "rate_limit_wait_s": 261.52213039714843,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 13,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 13
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.02800189983099699,
+   "output_chars": 42,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE Examination;"
+   },
+   "latency_s": 0.014953100122511387,
+   "output_chars": 639,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE Laboratory;"
+   },
+   "latency_s": 0.009865899570286274,
+   "output_chars": 881,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE Patient;"
+   },
+   "latency_s": 0.005752899684011936,
+   "output_chars": 371,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Diagnosis FROM Patient LIMIT 50;"
+   },
+   "latency_s": 0.010041800327599049,
+   "output_chars": 200,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Diagnosis FROM Examination LIMIT 50;"
+   },
+   "latency_s": 0.007085099816322327,
+   "output_chars": 235,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Diagnosis, COUNT(*) as cnt FROM Patient GROUP BY Diagnosis ORDER BY cnt DESC;"
+   },
+   "latency_s": 0.019977400079369545,
+   "output_chars": 274,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' LIMIT 30;"
+   },
+   "latency_s": 0.013372800312936306,
+   "output_chars": 152,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' ORDER BY Diagnosis;"
+   },
+   "latency_s": 0.013940400443971157,
+   "output_chars": 296,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' ORDER BY Diagnosis;"
+   },
+   "latency_s": 0.020047499798238277,
+   "output_chars": 296,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"ID\", \"SEX\", \"Diagnosis\" FROM Patient WHERE \"Diagnosis\" ILIKE '%SLE%' AND \"Diagnosis\" NOT ILIKE '%SLE susp%' LIMIT 20;"
+   },
+   "latency_s": 0.017828299663960934,
+   "output_chars": 391,
+   "is_error": false
+  },
+  {
+   "turn": 9,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT p.\"ID\", p.\"SEX\", p.\"Diagnosis\", l.\"T-BIL\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\"\nLIMIT 20;"
+   },
+   "latency_s": 0.023590300232172012,
+   "output_chars": 565,
+   "is_error": false
+  },
+  {
+   "turn": 10,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT p.\"ID\", p.\"SEX\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\";"
+   },
+   "latency_s": 0.022482399828732014,
+   "output_chars": 183,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a4535b5b-d2e2-46e0-830c-3206dbec78a5",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a4535b5b-d2e2-46e0-830c-3206dbec78a5",
+     "content": "3 rows\nname\nExamination\nLaboratory\nPatient"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c1fde039-e750-44da-b167-fb2e71ebe550",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE Examination;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c18062a6-e125-4270-8617-70fb767f31fa",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE Laboratory;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-75ecc82c-b298-470f-944c-f45e3bc51981",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE Patient;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c1fde039-e750-44da-b167-fb2e71ebe550",
+     "content": "13 rows\ncolumn_name | column_type | null | key | default | extra\nID | BIGINT | YES | NULL | NULL | NULL\nExamination Date | DATE | YES | NULL | NULL | NULL\naCL IgG | DOUBLE | YES | NULL | NULL | NULL\naCL IgM | DOUBLE | YES | NULL | NULL | NULL\nANA | BIGINT | YES | NULL | NULL | NULL\nANA Pattern | VARCHAR | YES | NULL | NULL | NULL\naCL IgA | BIGINT | YES | NULL | NULL | NULL\nDiagnosis | VARCHAR | YES | NULL | NULL | NULL\nKCT | VARCHAR | YES | NULL | NULL | NULL\nRVVT | VARCHAR | YES | NULL | NULL | NULL\nLAC | VARCHAR | YES | NULL | NULL | NULL\nSymptoms | VARCHAR | YES | NULL | NULL | NULL\nThrombosis | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c18062a6-e125-4270-8617-70fb767f31fa",
+     "content": "44 rows (showing first 20)\ncolumn_name | column_type | null | key | default | extra\nID | BIGINT | YES | NULL | NULL | NULL\nDate | DATE | YES | NULL | NULL | NULL\nGOT | BIGINT | YES | NULL | NULL | NULL\nGPT | BIGINT | YES | NULL | NULL | NULL\nLDH | BIGINT | YES | NULL | NULL | NULL\nALP | BIGINT | YES | NULL | NULL | NULL\nTP | DOUBLE | YES | NULL | NULL | NULL\nALB | DOUBLE | YES | NULL | NULL | NULL\nUA | DOUBLE | YES | NULL | NULL | NULL\nUN | BIGINT | YES | NULL | NULL | NULL\nCRE | DOUBLE | YES | NULL | NULL | NULL\nT-BIL | DOUBLE | YES | NULL | NULL | NULL\nT-CHO | BIGINT | YES | NULL | NULL | NULL\nTG | BIGINT | YES | NULL | NULL | NULL\nCPK | BIGINT | YES | NULL | NULL | NULL\nGLU | BIGINT | YES | NULL | NULL | NULL\nWBC | DOUBLE | YES | NULL | NULL | NULL\nRBC | DOUBLE | YES | NULL | NULL | NULL\nHGB | DOUBLE | YES | NULL | NULL | NULL\nHCT | DOUBLE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-75ecc82c-b298-470f-944c-f45e3bc51981",
+     "content": "7 rows\ncolumn_name | column_type | null | key | default | extra\nID | BIGINT | YES | NULL | NULL | NULL\nSEX | VARCHAR | YES | NULL | NULL | NULL\nBirthday | DATE | YES | NULL | NULL | NULL\nDescription | DATE | YES | NULL | NULL | NULL\nFirst Date | DATE | YES | NULL | NULL | NULL\nAdmission | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3c22f6eb-f345-4ddf-85c6-848d840e8613",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Diagnosis FROM Patient LIMIT 50;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4f2735ee-ab90-435d-aed8-7f663a43122f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Diagnosis FROM Examination LIMIT 50;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3c22f6eb-f345-4ddf-85c6-848d840e8613",
+     "content": "50 rows (showing first 20)\nDiagnosis\nRA susp.\nPSS\nSLE\nMCTD\nRA, SLE susp\nSLE, MCTD\nRaynaud's phenomenon\nPM/DM\nRA\nSJS\nBEHCET\nrelapsing\nseronegative RA\nSLE, SJS\nPM\nSLE, AIHA\nSJS susp\nBEHCET (\nRA, SJS\nJRA"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4f2735ee-ab90-435d-aed8-7f663a43122f",
+     "content": "45 rows (showing first 20)\nDiagnosis\nMCTD, AMI\nSLE\nPSS\nNULL\nSLE, SjS, vertigo\nSLE, AIHA\nRaynaud\nSLE, ITP, LA(-)\nBehcet, SjS susp\nSLE, SjS, ITP\nPSS, SjS, IP\nSLE+ABN+LIVER D+PM0\nSjS\nMCTD\nSLE, SjS\nPSS(CREST)\nPSS, MCTD\nSLE+Psy\nAortitis\nAPS"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5b91b0dd-eb89-4003-85b8-7a1d5adb8e4f",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Diagnosis, COUNT(*) as cnt FROM Patient GROUP BY Diagnosis ORDER BY cnt DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5b91b0dd-eb89-4003-85b8-7a1d5adb8e4f",
+     "content": "220 rows (showing first 20)\nDiagnosis | cnt\nSLE | 195\nSJS | 160\nRA | 152\nBEHCET | 90\nPSS | 45\nMCTD | 35\nSLE, SJS | 35\nSJS susp | 26\nRA, SJS | 25\nRA susp | 19\nSLE susp | 19\nAPS | 18\nFUO | 17\nDM | 17\nSLE, APS | 15\nAORTITIS | 13\nPSS, SJS | 12\nPM | 12\ncollagen susp | 11\nMRA | 9"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3d5de843-3d72-4724-bc63-b87e844f4408",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' LIMIT 30;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3d5de843-3d72-4724-bc63-b87e844f4408",
+     "content": "30 rows (showing first 20)\nDiagnosis\nSLE\nRA, SLE susp\nSLE, MCTD\nSLE\nSLE\nSLE\nSLE\nSLE\nSLE\nSLE, SJS\nSLE\nSLE, SJS\nSLE, AIHA\nSLE\nSLE\nSLE\nSLE\nSLE\nSLE\nSLE, SJS"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a745e87c-1d69-4f51-b19b-4d681b87af52",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' ORDER BY Diagnosis;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a745e87c-1d69-4f51-b19b-4d681b87af52",
+     "content": "36 rows (showing first 20)\nDiagnosis\nDLE, SLE susp\nFUO, SLE susp\nMCTD, SLE\nMCTD,SJS,SLE,UCTD\nRA, SJS, SLE susp\nRA, SLE susp\nSJS, SLE susp\nSLE\nSLE\u001dSJS\nSLE  SJS susp\nSLE (diffuse LE)\nSLE susp\nSLE susp, SJS susp\nSLE, AIHA\nSLE, APS\nSLE, APS\u001dAPS\nSLE, APS susp\nSLE, APS, SJS\nSLE, APS, SJS susp\nSLE, ATP"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d09a5850-b094-4628-9f4a-e5ee48d0b2d2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Diagnosis FROM Patient WHERE Diagnosis LIKE '%SLE%' ORDER BY Diagnosis;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d09a5850-b094-4628-9f4a-e5ee48d0b2d2",
+     "content": "36 rows (showing first 20)\nDiagnosis\nDLE, SLE susp\nFUO, SLE susp\nMCTD, SLE\nMCTD,SJS,SLE,UCTD\nRA, SJS, SLE susp\nRA, SLE susp\nSJS, SLE susp\nSLE\nSLE\u001dSJS\nSLE  SJS susp\nSLE (diffuse LE)\nSLE susp\nSLE susp, SJS susp\nSLE, AIHA\nSLE, APS\nSLE, APS\u001dAPS\nSLE, APS susp\nSLE, APS, SJS\nSLE, APS, SJS susp\nSLE, ATP"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-088dd877-48a4-4a17-af3b-b3938357daeb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"ID\", \"SEX\", \"Diagnosis\" FROM Patient WHERE \"Diagnosis\" ILIKE '%SLE%' AND \"Diagnosis\" NOT ILIKE '%SLE susp%' LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-088dd877-48a4-4a17-af3b-b3938357daeb",
+     "content": "20 rows\nID | SEX | Diagnosis\n12052 | F | SLE\n30609 | F | SLE, MCTD\n48473 | F | SLE\n115562 |  | SLE\n115575 | F | SLE\n128041 | F | SLE\n133382 | M | SLE\n133760 | F | SLE\n138824 | F | SLE, SJS\n163109 | F | SLE\n166850 | F | SLE, SJS\n174116 | F | SLE, AIHA\n179212 | F | SLE\n213279 | F | SLE\n250391 | F | SLE\n283032 | F | SLE\n287122 | F | SLE\n352215 | F | SLE\n355009 | F | SLE, SJS\n416320 | F | SLE"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b969b8ad-885d-4614-b026-eac74ac5644a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT p.\"ID\", p.\"SEX\", p.\"Diagnosis\", l.\"T-BIL\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\"\nLIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 9,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b969b8ad-885d-4614-b026-eac74ac5644a",
+     "content": "20 rows\nID | SEX | Diagnosis | T-BIL\n250391 | F | SLE | 2.8\n1673252 | F | SLE | 1.4\n2308236 | F | SLE | 1.2\n2308236 | F | SLE | 2.2\n2308236 | F | SLE | 1.4\n2308236 | F | SLE | 2.1\n2308236 | F | SLE | 1.9\n2315140 | F | SLE | 1.2\n2343945 | F | SLE | 1.5\n2343945 | F | SLE | 1.8\n2370675 | F | SLE, SJS | 1.2\n2931207 | F | SLE, APS | 6.3\n2931207 | F | SLE, APS | 2.8\n2931207 | F | SLE, APS | 6.2\n2931207 | F | SLE, APS | 2.9\n2931207 | F | SLE, APS | 7.6\n2931207 | F | SLE, APS | 2.8\n2931207 | F | SLE, APS | 3.2\n2931207 | F | SLE, APS | 5.5\n2931207 | F | SLE, APS | 7.9"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 10,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f86a84af-d121-4137-a559-0bf3086dcb06",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT p.\"ID\", p.\"SEX\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 10,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f86a84af-d121-4137-a559-0bf3086dcb06",
+     "content": "14 rows\nID | SEX\n250391 | F\n1673252 | F\n2308236 | F\n2315140 | F\n2343945 | F\n2370675 | F\n2931207 | F\n2956679 | F\n3310582 | F\n4610872 | F\n2307640 | M\n3299630 | M\n3561498 | M\n5117723 | M"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 11,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7d373ae3-f46e-43e1-902d-32ed754be582",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT DISTINCT p.\"ID\", p.\"SEX\"\nFROM Patient p\nINNER JOIN Laboratory l ON p.\"ID\" = l.\"ID\"\nWHERE l.\"T-BIL\" >= 1.2\n  AND p.\"Diagnosis\" IS NOT NULL\n  AND p.\"Diagnosis\" ILIKE '%SLE%'\n  AND NOT p.\"Diagnosis\" ILIKE '%SLE susp%'\nORDER BY p.\"SEX\", p.\"ID\";"
+     }
+    }
+   ]
+  }
+ ]
+}

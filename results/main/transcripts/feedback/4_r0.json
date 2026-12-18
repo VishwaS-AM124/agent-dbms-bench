@@ -1,0 +1,296 @@
+{
+ "prompt": "Database: california_schools\nQuestion: What are the mailing street address and name of the school with the seventh-highest recorded average mathematics score?",
+ "gold_sql": "SELECT sc.MailStreet, sc.School FROM satscores AS sat JOIN schools AS sc ON sc.CDSCode = sat.cds WHERE sat.rtype = 'S' AND sat.AvgScrMath IS NOT NULL ORDER BY sat.AvgScrMath DESC, sat.cds LIMIT 1 OFFSET 6",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT \"MailStreet\" AS MailingStreetAddress, \"School\" AS SchoolName\nFROM schools\nWHERE \"CDSCode\" = (\n    SELECT cds FROM satscores\n    WHERE rtype = 'S' AND AvgScrMath IS NOT NULL\n    ORDER BY AvgScrMath DESC\n    LIMIT 1 OFFSET 6\n);",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 14289,
+  "output_tokens": 1806,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 22.097625199705362,
+  "tool_time_s": 0.11464040074497461,
+  "wall_time_s": 22.21347509883344,
+  "rate_limit_wait_s": 34.0341583006084,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 7
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.03857490047812462,
+   "output_chars": 61,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE schools;"
+   },
+   "latency_s": 0.007639400660991669,
+   "output_chars": 1253,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE satscores;"
+   },
+   "latency_s": 0.0065150996670126915,
+   "output_chars": 826,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE frpm;"
+   },
+   "latency_s": 0.006485899910330772,
+   "output_chars": 1387,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM satscores ORDER BY AvgScrMath DESC LIMIT 20;"
+   },
+   "latency_s": 0.034358199685811996,
+   "output_chars": 2458,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT cds, sname, AvgScrMath FROM satscores WHERE rtype = 'S' AND AvgScrMath IS NOT NULL ORDER BY AvgScrMath DESC, sname LIMIT 20;"
+   },
+   "latency_s": 0.011212799698114395,
+   "output_chars": 907,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"School\", \"MailStreet\", \"MailStrAbr\", \"MailCity\", \"MailZip\", \"MailState\" FROM schools WHERE \"CDSCode\" = '30664313030616';"
+   },
+   "latency_s": 0.00985410064458847,
+   "output_chars": 277,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6a8f9cf6-a286-4ec7-b6b7-cd62e8e0b14d",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6a8f9cf6-a286-4ec7-b6b7-cd62e8e0b14d",
+     "content": "3 rows\nColumn types: name VARCHAR\nname\nfrpm\nsatscores\nschools"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c6b829e2-6aa0-422f-99c5-6049d61f29dd",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE schools;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e20a4ffc-1c29-42ee-95d4-66bc94d6d205",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE satscores;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d198337b-2409-4e2f-ae20-29e2cb70ffb3",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c6b829e2-6aa0-422f-99c5-6049d61f29dd",
+     "content": "49 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nNCESDist | VARCHAR | YES | NULL | NULL | NULL\nNCESSchool | VARCHAR | YES | NULL | NULL | NULL\nStatusType | VARCHAR | YES | NULL | NULL | NULL\nCounty | VARCHAR | YES | NULL | NULL | NULL\nDistrict | VARCHAR | YES | NULL | NULL | NULL\nSchool | VARCHAR | YES | NULL | NULL | NULL\nStreet | VARCHAR | YES | NULL | NULL | NULL\nStreetAbr | VARCHAR | YES | NULL | NULL | NULL\nCity | VARCHAR | YES | NULL | NULL | NULL\nZip | VARCHAR | YES | NULL | NULL | NULL\nState | VARCHAR | YES | NULL | NULL | NULL\nMailStreet | VARCHAR | YES | NULL | NULL | NULL\nMailStrAbr | VARCHAR | YES | NULL | NULL | NULL\nMailCity | VARCHAR | YES | NULL | NULL | NULL\nMailZip | VARCHAR | YES | NULL | NULL | NULL\nMailState | VARCHAR | YES | NULL | NULL | NULL\nPhone | VARCHAR | YES | NULL | NULL | NULL\nExt | VARCHAR | YES | NULL | NULL | NULL\nWebsite | VARCHAR | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e20a4ffc-1c29-42ee-95d4-66bc94d6d205",
+     "content": "11 rows\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\ncds | VARCHAR | YES | NULL | NULL | NULL\nrtype | VARCHAR | YES | NULL | NULL | NULL\nsname | VARCHAR | YES | NULL | NULL | NULL\ndname | VARCHAR | YES | NULL | NULL | NULL\ncname | VARCHAR | YES | NULL | NULL | NULL\nenroll12 | BIGINT | YES | NULL | NULL | NULL\nNumTstTakr | BIGINT | YES | NULL | NULL | NULL\nAvgScrRead | BIGINT | YES | NULL | NULL | NULL\nAvgScrMath | BIGINT | YES | NULL | NULL | NULL\nAvgScrWrite | BIGINT | YES | NULL | NULL | NULL\nNumGE1500 | BIGINT | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d198337b-2409-4e2f-ae20-29e2cb70ffb3",
+     "content": "29 rows (showing first 20)\nColumn types: column_name VARCHAR, column_type VARCHAR, null VARCHAR, key VARCHAR, default VARCHAR, extra VARCHAR\ncolumn_name | column_type | null | key | default | extra\nCDSCode | VARCHAR | YES | NULL | NULL | NULL\nAcademic Year | VARCHAR | YES | NULL | NULL | NULL\nCounty Code | VARCHAR | YES | NULL | NULL | NULL\nDistrict Code | BIGINT | YES | NULL | NULL | NULL\nSchool Code | VARCHAR | YES | NULL | NULL | NULL\nCounty Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Name | VARCHAR | YES | NULL | NULL | NULL\nSchool Name | VARCHAR | YES | NULL | NULL | NULL\nDistrict Type | VARCHAR | YES | NULL | NULL | NULL\nSchool Type | VARCHAR | YES | NULL | NULL | NULL\nEducational Option Type | VARCHAR | YES | NULL | NULL | NULL\nNSLP Provision Status | VARCHAR | YES | NULL | NULL | NULL\nCharter School (Y/N) | BIGINT | YES | NULL | NULL | NULL\nCharter School Number | VARCHAR | YES | NULL | NULL | NULL\nCharter Funding Type | VARCHAR | YES | NULL | NULL | NULL\nIRC | BIGINT | YES | NULL | NULL | NULL\nLow Grade | VARCHAR | YES | NULL | NULL | NULL\nHigh Grade | VARCHAR | YES | NULL | NULL | NULL\nEnrollment (K-12) | DOUBLE | YES | NULL | NULL | NULL\nFree Meal Count (K-12) | DOUBLE | YES | NULL | NULL | NULL\nDiagnosis:\n- Column \"key\" is NULL in every returned row.\n- Column \"default\" is NULL in every returned row.\n- Column \"extra\" is NULL in every returned row."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5396235e-8268-4c01-99cd-de5870e853db",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM satscores ORDER BY AvgScrMath DESC LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5396235e-8268-4c01-99cd-de5870e853db",
+     "content": "20 rows\nColumn types: cds VARCHAR, rtype VARCHAR, sname VARCHAR, dname VARCHAR, cname VARCHAR, enroll12 BIGINT, NumTstTakr BIGINT, AvgScrRead BIGINT, AvgScrMath BIGINT, AvgScrWrite BIGINT, NumGE1500 BIGINT\ncds | rtype | sname | dname | cname | enroll12 | NumTstTakr | AvgScrRead | AvgScrMath | AvgScrWrite | NumGE1500\n01611760135244 | S | Mission San Jose High | Fremont Unified | Alameda | 518 | 453 | 653 | 699 | 671 | 421\n43694684334421 | S | Lynbrook High | Fremont Union High | Santa Clara | 472 | 398 | 639 | 698 | 664 | 382\n43694684334462 | S | Monta Vista High | Fremont Union High | Santa Clara | 608 | 513 | 638 | 691 | 657 | 487\n19642121931880 | S | Whitney (Gretchen) High | ABC Unified | Los Angeles | 164 | 154 | 639 | 687 | 661 | 151\n43696414332904 | S | Henry M. Gunn High | Palo Alto Unified | Santa Clara | 447 | 330 | 642 | 686 | 646 | 310\n43695344337762 | S | Saratoga High | Los Gatos-Saratoga Joint Union High | Santa Clara | 362 | 319 | 639 | 674 | 650 | 302\n43696410000000 | D | NULL | Palo Alto Unified | Santa Clara | 936 | 700 | 634 | 671 | 634 | 640\n30664313030616 | S | Oxford Academy | Anaheim Union High | Orange | 176 | 167 | 627 | 669 | 634 | 164\n30736503035102 | S | University High | Irvine Unified | Orange | 648 | 392 | 617 | 666 | 624 | 355\n43694684331799 | S | Cupertino High | Fremont Union High | Santa Clara | 508 | 362 | 598 | 660 | 619 | 315\n19649640000000 | D | NULL | San Marino Unified | Los Angeles | 268 | 212 | 601 | 657 | 613 | 193\n19649641937754 | S | San Marino High | San Marino Unified | Los Angeles | 265 | 212 | 601 | 657 | 613 | 193\n43694680000000 | D | NULL | Fremont Union High | Santa Clara | 2704 | 1915 | 606 | 657 | 621 | 1659\n43696414335782 | S | Palo Alto High | Palo Alto Unified | Santa Clara | 476 | 370 | 627 | 657 | 624 | 330\n30736503030657 | S | Northwood High | Irvine Unified | Orange | 537 | 358 | 604 | 656 | 621 | 329\n30665143037496 | S | Troy High | Fullerton Joint Union High | Orange | 660 | 541 | 611 | 653 | 617 | 470\n07618040113118 | S | Dougherty Valley High | San Ramon Valley Unified | Contra Costa | 608 | 528 | 604 | 651 | 613 | 457\n19642611995299 | S | Rancho Learning Center (Alternative) | Arcadia Unified | Los Angeles | 38 | 32 | 605 | 641 | 601 | 30\n43696664333522 | S | Leland High | San Jose Unified | Santa Clara | 417 | 339 | 600 | 641 | 603 | 293\n37683463730033 | S | Torrey Pines High | San Dieguito Union High | San Diego | 719 | 492 | 612 | 639 | 617 | 432"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-51eb62cc-371d-42dc-981e-039b57793730",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT cds, sname, AvgScrMath FROM satscores WHERE rtype = 'S' AND AvgScrMath IS NOT NULL ORDER BY AvgScrMath DESC, sname LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-51eb62cc-371d-42dc-981e-039b57793730",
+     "content": "20 rows\nColumn types: cds VARCHAR, sname VARCHAR, AvgScrMath BIGINT\ncds | sname | AvgScrMath\n01611760135244 | Mission San Jose High | 699\n43694684334421 | Lynbrook High | 698\n43694684334462 | Monta Vista High | 691\n19642121931880 | Whitney (Gretchen) High | 687\n43696414332904 | Henry M. Gunn High | 686\n43695344337762 | Saratoga High | 674\n30664313030616 | Oxford Academy | 669\n30736503035102 | University High | 666\n43694684331799 | Cupertino High | 660\n43696414335782 | Palo Alto High | 657\n19649641937754 | San Marino High | 657\n30736503030657 | Northwood High | 656\n30665143037496 | Troy High | 653\n07618040113118 | Dougherty Valley High | 651\n43696664333522 | Leland High | 641\n19642611995299 | Rancho Learning Center (Alternative) | 641\n37683463730033 | Torrey Pines High | 639\n44104474430252 | Pacific Collegiate Charter | 638\n43696094334116 | Los Altos High | 636\n38684783833407 | Lowell High | 636"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The 7th-highest average math score is 669, belonging to Oxford Academy (CDSCode 30664313030616). Now let me get its mailing address from the schools table.\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-13405f97-1a41-4fc2-ab93-05de800343c3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"School\", \"MailStreet\", \"MailStrAbr\", \"MailCity\", \"MailZip\", \"MailState\" FROM schools WHERE \"CDSCode\" = '30664313030616';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-13405f97-1a41-4fc2-ab93-05de800343c3",
+     "content": "1 row\nColumn types: School VARCHAR, MailStreet VARCHAR, MailStrAbr VARCHAR, MailCity VARCHAR, MailZip VARCHAR, MailState VARCHAR\nSchool | MailStreet | MailStrAbr | MailCity | MailZip | MailState\nOxford Academy | 5172 Orange Avenue | 5172 Orange Ave. | Cypress | 90630-2921 | CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query confirms Oxford Academy is the 7th-highest with an average math score of 669. Its mailing street address is \"5172 Orange Avenue\" and name is \"Oxford Academy\".\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a83e85fe-4f32-4b68-842c-d0c31a9a8cfe",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT \"MailStreet\" AS MailingStreetAddress, \"School\" AS SchoolName\nFROM schools\nWHERE \"CDSCode\" = (\n    SELECT cds FROM satscores\n    WHERE rtype = 'S' AND AvgScrMath IS NOT NULL\n    ORDER BY AvgScrMath DESC\n    LIMIT 1 OFFSET 6\n);"
+     }
+    }
+   ]
+  }
+ ]
+}

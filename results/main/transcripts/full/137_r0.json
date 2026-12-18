@@ -1,0 +1,350 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: I'm planning regional outreach and want to know which California-based account draws the most profile attention. Among users whose stated location shows they are based in California, give me the user id, display name, profile view count, and reputation of the user or users with the most profile views. If several such users tie for the most profile views, list every one of them with those same four values.\nHint: CA is the two-letter state code for California.",
+ "gold_sql": "WITH ca AS (SELECT Id, DisplayName, Views, Reputation FROM users WHERE INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || 'CA' || ',') > 0 OR INSTR(',' || REPLACE(UPPER(TRIM(Location)), ' ', '') || ',', ',' || UPPER('California') || ',') > 0) SELECT Id, DisplayName, Views, Reputation FROM ca WHERE Views = (SELECT MAX(Views) FROM ca)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA'\n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;",
+  "stop": "submitted",
+  "turns": 9,
+  "input_tokens": 26382,
+  "output_tokens": 3938,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 76.01964330021292,
+  "tool_time_s": 0.19897669926285744,
+  "wall_time_s": 76.22178549878299,
+  "rate_limit_wait_s": 362.9434434007853,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 6
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.010782300494611263,
+   "output_chars": 887,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "users"
+   },
+   "latency_s": 0.010702399536967278,
+   "output_chars": 1929,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%CA%' ORDER BY Location LIMIT 50;"
+   },
+   "latency_s": 0.022350999526679516,
+   "output_chars": 387,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Location, COUNT(*) as cnt FROM users \nWHERE Location ILIKE '% CA' OR Location ILIKE '%, CA%' OR Location ILIKE '%California%'\nGROUP BY Location ORDER BY cnt DESC LIMIT 30;"
+   },
+   "latency_s": 0.021157999522984028,
+   "output_chars": 487,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE '%, CA %' OR Location ILIKE '%, CA' \n   OR Location ILIKE 'CA %' OR Location ILIKE '% California' \n   OR Location ILIKE 'California' OR Location ILIKE '%,CA,%'\nORDER BY Location;"
+   },
+   "latency_s": 0.024410700425505638,
+   "output_chars": 353,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, DisplayName, Views, Reputation, Location FROM users \nWHERE (Location ILIKE '%, CA' \n    OR Location ILIKE '%, CA,%' \n    OR Location ILIKE 'CA, %' \n    OR Location ILIKE 'CA %' \n    OR Location ILIKE '% California' \n    OR Location ILIKE '%, California,%' \n    OR Location ILIKE 'California, %' \n    OR Location ILIKE 'California'\n    OR Location ILIKE ' CA ')\nORDER BY Views DESC LIMIT 20;"
+   },
+   "latency_s": 0.02795449923723936,
+   "output_chars": 1086,
+   "is_error": false
+  },
+  {
+   "turn": 7,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA' \n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+   },
+   "latency_s": 0.03645680006593466,
+   "output_chars": 147,
+   "is_error": false
+  },
+  {
+   "turn": 8,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA' \n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation, Location\nFROM ca_users\nORDER BY Views DESC, Id\nLIMIT 10;"
+   },
+   "latency_s": 0.045161000452935696,
+   "output_chars": 648,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-67bff978-7b5a-4101-985b-f6a01d067f7f",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-67bff978-7b5a-4101-985b-f6a01d067f7f",
+     "content": "8 tables in database codebase_community:\n- badges (79,851 rows, 4 columns): Id, UserId, Name, Date\n- comments (174,285 rows, 7 columns): Id, PostId, Score, Text, CreationDate, UserId, UserDisplayName\n- postHistory (303,155 rows, 9 columns): Id, PostHistoryTypeId, PostId, RevisionGUID, CreationDate, UserId, Text, Comment, UserDisplayName\n- postLinks (11,102 rows, 5 columns): Id, CreationDate, PostId, RelatedPostId, LinkTypeId\n- posts (91,966 rows, 21 columns): Id, PostTypeId, AcceptedAnswerId, CreaionDate, Score, ViewCount, Body, OwnerUserId, LasActivityDate, Title, \u2026\n- tags (1,032 rows, 5 columns): Id, TagName, Count, ExcerptPostId, WikiPostId\n- users (40,325 rows, 14 columns): Id, Reputation, CreationDate, DisplayName, LastAccessDate, WebsiteUrl, Location, AboutMe, Views, UpVotes, \u2026\n- votes (38,930 rows, 6 columns): Id, PostId, VoteTypeId, CreationDate, UserId, BountyAmount"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e82590b1-0ee6-4ea1-900a-192461ab1db1",
+     "name": "describe_table",
+     "input": {
+      "table": "users"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e82590b1-0ee6-4ea1-900a-192461ab1db1",
+     "content": "Table users: 40,325 rows\nColumns:\n- \"Id\" BIGINT, ~40,193 distinct, range -1 .. 55747 | the user id\n- \"Reputation\" BIGINT, ~972 distinct, range 1 .. 87393 | the user's reputation | values: commonsense evidence: The user with higher reputation has more influence.\n- \"CreationDate\" VARCHAR, ~41,005 distinct, e.g. '2010-07-19 19:09:32.0', '2010-07-19 19:13:09.0', '2011-09-12 00:37:36.0' | Creation Date: the creation date of the user account\n- \"DisplayName\" VARCHAR, ~34,876 distinct, e.g. 'Chris', 'John', 'Alex' | Display Name: the user's display name\n- \"LastAccessDate\" VARCHAR, ~38,423 distinct, e.g. '2014-09-08 15:53:04.0', '2012-11-09 00:37:43.0', '2013-07-24 21:40:07.0' | Last Access Date: the last access date of the user account\n- \"WebsiteUrl\" VARCHAR, 80% null, ~7,916 distinct, e.g. 'http://none', 'http://www.google.com', 'http://None' | Website Url: the website url of the user account\n- \"Location\" VARCHAR, 71% null, ~2,421 distinct, e.g. 'United States', 'London, United Kingdom', 'Germany' | user's location\n- \"AboutMe\" VARCHAR, 77% null, ~9,409 distinct, e.g. '<p></p>', '<p>please delete me</p>', '<p>merge keep</p>' | About Me: the self introduction of the user\n- \"Views\" BIGINT, ~368 distinct, range 0 .. 20932 | the number of views\n- \"UpVotes\" BIGINT, ~325 distinct, range 0 .. 11442 | the number of upvotes\n- \"DownVotes\" BIGINT, ~78 distinct, range 0 .. 1920 | the number of downvotes\n- \"AccountId\" BIGINT, ~40,891 distinct, range -1 .. 5027354 | Account Id: the unique id of the account\n- \"Age\" BIGINT, 79% null, ~70 distinct, range 13 .. 94 | user's age | values: \u0095 teenager: 13-18 \u0095 adult: 19-65 \u0095 elder: > 65\n- \"ProfileImageUrl\" VARCHAR, 59% null, ~12,144 distinct, e.g. 'https://www.gravatar.com/avatar/?s=128&d=identicon&r=PG&f=1', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026', 'https://lh3.googleusercontent.com/-XdUIqdMkCWA/AAAAAAAAAAI/\u2026' | Profile Image Url: the profile image url"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-487d11bd-2c40-4a6a-a3ef-aa190ad31aa1",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users WHERE Location ILIKE '%CA%' ORDER BY Location LIMIT 50;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-487d11bd-2c40-4a6a-a3ef-aa190ad31aa1",
+     "content": "50 rows (showing first 20)\nColumn types: Location VARCHAR\nLocation\n(Mallorca) Spain\nAbbotsford, Canada\nActon Vale, Canada\nAim the drones at Greencastle, IN\nAlMaadi, Cairo, Egypt\nAlameda, CA\nAlamo, CA\nAlberta, Canada\nAlicante, Spain\nAltadena, CA\nAmerica\nAntananarivo, Madagascar\nAntarctica\nAptos, CA\nArcadia\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBarcelona, Catalonia\nBay Area, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-aa63b858-fd3d-4be5-80a1-623275c596c6",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Location, COUNT(*) as cnt FROM users \nWHERE Location ILIKE '% CA' OR Location ILIKE '%, CA%' OR Location ILIKE '%California%'\nGROUP BY Location ORDER BY cnt DESC LIMIT 30;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-aa63b858-fd3d-4be5-80a1-623275c596c6",
+     "content": "30 rows (showing first 20)\nColumn types: Location VARCHAR, cnt BIGINT\nLocation | cnt\nSan Francisco, CA | 154\nCalifornia | 117\nToronto, Canada | 73\nLos Angeles, CA | 70\nMontreal, Canada | 63\nSan Diego, CA | 46\nVancouver, Canada | 42\nBerkeley, CA | 41\nSan Jose, CA | 27\nOttawa, Canada | 25\nMountain View, CA | 24\nOakland, CA | 19\nWaterloo, Canada | 18\nPalo Alto, CA | 17\nSanta Monica, CA | 13\nHalifax, Canada | 13\nOntario, Canada | 12\nDavis, CA | 12\nEdmonton, Canada | 11\nStanford, CA | 11"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-24cf5b31-a1bc-4db4-b7d0-18fa9373c50a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Location FROM users \nWHERE Location ILIKE '%, CA %' OR Location ILIKE '%, CA' \n   OR Location ILIKE 'CA %' OR Location ILIKE '% California' \n   OR Location ILIKE 'California' OR Location ILIKE '%,CA,%'\nORDER BY Location;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-24cf5b31-a1bc-4db4-b7d0-18fa9373c50a",
+     "content": "113 rows (showing first 20)\nColumn types: Location VARCHAR\nLocation\nAlameda, CA\nAlamo, CA\nAltadena, CA\nAptos, CA\nArcadia, CA\nAuburn, CA\nBakersfield, California\nBay Area, CA\nBelmont, CA\nBerkeley, CA\nBerkeley, California\nBeverly Hills, CA\nBurbank, CA\nCalifornia\nCardiff-by-the-Sea, CA\nCarlsbad, CA\nCentral California\nClaremont, CA\nClaremont, Ca\nColton, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a61c8436-c0fb-4b4e-a2e1-2fc4862f10ea",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, DisplayName, Views, Reputation, Location FROM users \nWHERE (Location ILIKE '%, CA' \n    OR Location ILIKE '%, CA,%' \n    OR Location ILIKE 'CA, %' \n    OR Location ILIKE 'CA %' \n    OR Location ILIKE '% California' \n    OR Location ILIKE '%, California,%' \n    OR Location ILIKE 'California, %' \n    OR Location ILIKE 'California'\n    OR Location ILIKE ' CA ')\nORDER BY Views DESC LIMIT 20;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a61c8436-c0fb-4b4e-a2e1-2fc4862f10ea",
+     "content": "20 rows\nColumn types: Id BIGINT, DisplayName VARCHAR, Views BIGINT, Reputation BIGINT, Location VARCHAR\nId | DisplayName | Views | Reputation | Location\n2817 | Zach | 1244 | 9604 | San Francisco, CA\n7555 | jbowman | 1101 | 11520 | Berkeley, CA, USA\n401 | Charlie | 1070 | 6906 | San Francisco, CA\n795 | shabbychef | 967 | 5606 | San Francisco, CA\n7071 | Dimitriy V. Masterov | 878 | 7663 | San Jose, CA\n511 | Yaroslav Bulatov | 516 | 1796 | Mountain View, CA\n1329 | Gaetan Lion | 335 | 1665 | California\n17072 | Jeremy Miles | 305 | 1981 | Santa Monica, CA\n1118 | Christopher Aden | 278 | 935 | Davis, CA\n438 | doug | 272 | 2133 | San Francisco, CA\n1007 | laramichaels | 264 | 444 | California\n8006 | Sepehr | 129 | 642 | Irvine, CA\n172 | MarkSAlen | 113 | 564 | Berkeley, CA\n812 | Ming-Chih Kao | 98 | 628 | Palo Alto, CA\n7647 | Alexander Galkin | 74 | 661 | Sunnyvale, CA\n3331 | Jonathan | 67 | 1068 | California\n27693 | semibruin | 63 | 661 | Los Angeles, CA\n30577 | Mike McCoy | 61 | 473 | Pasadena, CA\n5561 | John Colby | 58 | 539 | Los Angeles, CA\n7 | Vince | 56 | 429 | Davis, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-55ead958-65ad-41c2-88a4-7c5832633b60",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA' \n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 7,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-55ead958-65ad-41c2-88a4-7c5832633b60",
+     "content": "1 row\nColumn types: Id BIGINT, DisplayName VARCHAR, Views BIGINT, Reputation BIGINT\nId | DisplayName | Views | Reputation\n2817 | Zach | 1244 | 9604"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 8,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a295a32d-5db9-4181-838c-8d65ce66423b",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA' \n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation, Location\nFROM ca_users\nORDER BY Views DESC, Id\nLIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 8,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a295a32d-5db9-4181-838c-8d65ce66423b",
+     "content": "10 rows\nColumn types: Id BIGINT, DisplayName VARCHAR, Views BIGINT, Reputation BIGINT, Location VARCHAR\nId | DisplayName | Views | Reputation | Location\n2817 | Zach | 1244 | 9604 | San Francisco, CA\n7555 | jbowman | 1101 | 11520 | Berkeley, CA, USA\n401 | Charlie | 1070 | 6906 | San Francisco, CA\n795 | shabbychef | 967 | 5606 | San Francisco, CA\n7071 | Dimitriy V. Masterov | 878 | 7663 | San Jose, CA\n511 | Yaroslav Bulatov | 516 | 1796 | Mountain View, CA\n1329 | Gaetan Lion | 335 | 1665 | California\n17072 | Jeremy Miles | 305 | 1981 | Santa Monica, CA\n1118 | Christopher Aden | 278 | 935 | Davis, CA\n438 | doug | 272 | 2133 | San Francisco, CA"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 9,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query confirms: Zach (Id 2817) has the most profile views (1244) among California-based users, with no tie for first place.\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-43e40963-f3d7-4d77-b9eb-e039cc2a97ba",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH ca_users AS (\n  SELECT Id, DisplayName, Views, Reputation, Location\n  FROM users\n  WHERE Location IS NOT NULL\n    AND (\n      Location ILIKE '%, CA'\n      OR Location ILIKE '%, CA,%'\n      OR Location ILIKE '%, Ca'\n      OR Location ILIKE '%, Ca,%'\n      OR Location ILIKE 'CA, %'\n      OR Location ILIKE 'Ca, %'\n      OR Location ILIKE 'CA %'\n      OR Location ILIKE 'Ca %'\n      OR Location ILIKE '% California'\n      OR Location ILIKE '%, California,%'\n      OR Location ILIKE 'California, %'\n      OR Location ILIKE 'California'\n      OR Location ILIKE ' CA '\n      OR Location ILIKE ' CA'\n      OR Location = 'CA'\n      OR Location = 'Ca'\n    )\n)\nSELECT Id, DisplayName, Views, Reputation\nFROM ca_users\nWHERE Views = (SELECT MAX(Views) FROM ca_users)\nORDER BY Id;"
+     }
+    }
+   ]
+  }
+ ]
+}

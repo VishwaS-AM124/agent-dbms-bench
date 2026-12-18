@@ -1,0 +1,354 @@
+{
+ "prompt": "Database: financial\nQuestion: I'm doing a lending review by account-opening year for my region. For accounts opened in the central Bohemia region from 1 January 1996 onward, broken down by the calendar year of the account creation date (as a text string like '1996', not an integer), I need: the number of accounts opened that year in the region, the total amount lent on those accounts, and the average across the districts of the amount lent per account opened in that district, rounded to two decimals. An account with no loan counts as having lent nothing.\nHint: Central Bohemia is the region value recorded for districts in the region data; the amount lent on an account is the total of the loans granted on that account.",
+ "gold_sql": "WITH cba AS ( SELECT a.account_id, a.district_id, STRFTIME('%Y', a.date) AS y FROM account a INNER JOIN district d ON a.district_id = d.district_id WHERE d.A3 = 'central Bohemia' AND a.date >= '1996-01-01' ), branch AS ( SELECT cba.y, cba.district_id, SUM(COALESCE(l.amount, 0)) * 1.0 / COUNT(DISTINCT cba.account_id) AS lent_per_account FROM cba LEFT JOIN loan l ON l.account_id = cba.account_id GROUP BY cba.y, cba.district_id ) SELECT yt.y AS opening_year, yt.accounts_opened, yl.total_lent, ROUND(b.avg_lent, 2) AS avg_amount_lent_per_account FROM ( SELECT y, COUNT(DISTINCT account_id) AS accounts_opened FROM cba GROUP BY y ) yt INNER JOIN ( SELECT y, SUM(l.amount) AS total_lent FROM cba LEFT JOIN loan l ON l.account_id = cba.account_id GROUP BY y ) yl ON yl.y = yt.y INNER JOIN ( SELECT y, AVG(lent_per_account) AS avg_lent FROM branch GROUP BY y ) b ON b.y = yt.y ORDER BY yt.y",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 2
+ },
+ "summary": {
+  "submitted_sql": "WITH acct AS (\n  SELECT \n    a.account_id,\n    a.district_id,\n    CAST(EXTRACT(YEAR FROM a.date) AS VARCHAR) AS year,\n    COALESCE(l.total_amount, 0) AS lent_amount\n  FROM account a\n  JOIN district d ON a.district_id = d.district_id\n  LEFT JOIN (\n    SELECT account_id, SUM(amount) AS total_amount\n    FROM loan\n    GROUP BY account_id\n  ) l ON a.account_id = l.account_id\n  WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01'\n),\ndist_year AS (\n  SELECT \n    year,\n    district_id,\n    SUM(lent_amount) AS district_total,\n    COUNT(*) AS district_count\n  FROM acct\n  GROUP BY year, district_id\n),\ndy_avg AS (\n  SELECT \n    year,\n    ROUND(AVG(district_total::DOUBLE / district_count), 2) AS avg_per_district\n  FROM dist_year\n  GROUP BY year\n)\nSELECT \n  a.year,\n  COUNT(*) AS accounts_opened,\n  SUM(a.lent_amount) AS total_amount_lent,\n  dy_avg.avg_per_district AS average_amount_per_account_by_district\nFROM acct a\nJOIN dy_avg ON a.year = dy_avg.year\nGROUP BY a.year, dy_avg.avg_per_district\nORDER BY a.year;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 9829,
+  "output_tokens": 3000,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 44.723427600227296,
+  "tool_time_s": 0.11508439760655165,
+  "wall_time_s": 44.84019239991903,
+  "rate_limit_wait_s": 334.11553839966655,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 10,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 10
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.0264848992228508,
+   "output_chars": 62,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE account;"
+   },
+   "latency_s": 0.0065856995061039925,
+   "output_chars": 244,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE district;"
+   },
+   "latency_s": 0.006248599849641323,
+   "output_chars": 710,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE loan;"
+   },
+   "latency_s": 0.006419000215828419,
+   "output_chars": 370,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM district LIMIT 5;"
+   },
+   "latency_s": 0.01289840042591095,
+   "output_chars": 629,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT A3 FROM district ORDER BY A3;"
+   },
+   "latency_s": 0.010199599899351597,
+   "output_chars": 114,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT A4 FROM district ORDER BY A4;"
+   },
+   "latency_s": 0.009331699460744858,
+   "output_chars": 170,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH acct AS (\n  SELECT \n    a.account_id,\n    a.district_id,\n    CAST(EXTRACT(YEAR FROM a.date) AS VARCHAR) AS year,\n    COALESCE(l.total_amount, 0) AS lent_amount\n  FROM account a\n  JOIN district d ON a.district_id = d.district_id\n  LEFT JOIN (\n    SELECT account_id, SUM(amount) AS total_amount\n    FROM loan\n    GROUP BY account_id\n  ) l ON a.account_id = l.account_id\n  WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01'\n),\ndist_year AS (\n  SELECT \n    year,\n    district_id,\n    SUM(lent_amount) AS district_total,\n    COUNT(*) AS district_count\n  FROM acct\n  GROUP BY year, district_id\n),\ndy_avg AS (\n  SELECT \n    year,\n    ROUND(AVG(district_total::DOUBLE / district_count), 2) AS avg_per_district\n  FROM dist_year\n  GROUP BY year\n)\nSELECT \n  a.year,\n  COUNT(*) AS accounts_opened,\n  SUM(a.lent_amount) AS total_amount_lent,\n  dy_avg.avg_per_district AS average_amount_per_account_by_district\nFROM acct a\nJOIN dy_avg ON a.year = dy_avg.year\nGROUP BY a.year, dy_avg.avg_per_district\nORDER BY a.year;"
+   },
+   "latency_s": 0.012518199160695076,
+   "output_chars": 154,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT MAX(date) FROM account;"
+   },
+   "latency_s": 0.014764499850571156,
+   "output_chars": 26,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) FROM account a JOIN district d ON a.district_id = d.district_id WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01';"
+   },
+   "latency_s": 0.009633800014853477,
+   "output_chars": 22,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-24087297-d815-4610-b18d-709f4eb183a9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-24087297-d815-4610-b18d-709f4eb183a9",
+     "content": "8 rows\nname\naccount\ncard\nclient\ndisp\ndistrict\nloan\norder\ntrans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-069252a6-abec-4b5e-85f4-5bb4fce4091b",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE account;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-decce484-5ce2-4d4a-89a1-f59159a041ce",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE district;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9a970255-f95a-4ac8-90f9-64c92a4d8028",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE loan;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-069252a6-abec-4b5e-85f4-5bb4fce4091b",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nfrequency | VARCHAR | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-decce484-5ce2-4d4a-89a1-f59159a041ce",
+     "content": "16 rows\ncolumn_name | column_type | null | key | default | extra\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nA2 | VARCHAR | YES | NULL | NULL | NULL\nA3 | VARCHAR | YES | NULL | NULL | NULL\nA4 | VARCHAR | YES | NULL | NULL | NULL\nA5 | VARCHAR | YES | NULL | NULL | NULL\nA6 | VARCHAR | YES | NULL | NULL | NULL\nA7 | VARCHAR | YES | NULL | NULL | NULL\nA8 | BIGINT | YES | NULL | NULL | NULL\nA9 | BIGINT | YES | NULL | NULL | NULL\nA10 | DOUBLE | YES | NULL | NULL | NULL\nA11 | BIGINT | YES | NULL | NULL | NULL\nA12 | DOUBLE | YES | NULL | NULL | NULL\nA13 | DOUBLE | YES | NULL | NULL | NULL\nA14 | BIGINT | YES | NULL | NULL | NULL\nA15 | BIGINT | YES | NULL | NULL | NULL\nA16 | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9a970255-f95a-4ac8-90f9-64c92a4d8028",
+     "content": "7 rows\ncolumn_name | column_type | null | key | default | extra\nloan_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL\namount | BIGINT | YES | NULL | NULL | NULL\nduration | BIGINT | YES | NULL | NULL | NULL\npayments | DOUBLE | YES | NULL | NULL | NULL\nstatus | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-126189da-8bb6-4352-ad4f-ae8d16a0cf97",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM district LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-58fb073b-4f44-4075-84b7-1d0f89d40836",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT A3 FROM district ORDER BY A3;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6de47123-7c55-4594-8197-3e9f9f41e894",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT A4 FROM district ORDER BY A4;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-126189da-8bb6-4352-ad4f-ae8d16a0cf97",
+     "content": "5 rows\ndistrict_id | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | A11 | A12 | A13 | A14 | A15 | A16\n1 | Hl.m. Praha | Prague | 1204953 | 0 | 0 | 0 | 1 | 1 | 100 | 12541 | 0.2 | 0.43 | 167 | 85677 | 99107\n2 | Benesov | central Bohemia | 88884 | 80 | 26 | 6 | 2 | 5 | 46.7 | 8507 | 1.6 | 1.85 | 132 | 2159 | 2674\n3 | Beroun | central Bohemia | 75232 | 55 | 26 | 4 | 1 | 5 | 41.7 | 8980 | 1.9 | 2.21 | 111 | 2824 | 2813\n4 | Kladno | central Bohemia | 149893 | 63 | 29 | 6 | 2 | 6 | 67.4 | 9753 | 4.6 | 5.05 | 109 | 5244 | 5892\n5 | Kolin | central Bohemia | 95616 | 65 | 30 | 4 | 1 | 6 | 51.4 | 9307 | 3.8 | 4.43 | 118 | 2616 | 3040"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-58fb073b-4f44-4075-84b7-1d0f89d40836",
+     "content": "8 rows\nA3\nPrague\ncentral Bohemia\neast Bohemia\nnorth Bohemia\nnorth Moravia\nsouth Bohemia\nsouth Moravia\nwest Bohemia"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6de47123-7c55-4594-8197-3e9f9f41e894",
+     "content": "77 rows (showing first 20)\nA4\n102609\n103347\n105058\n105606\n106054\n107870\n107911\n108871\n109164\n110643\n112065\n112709\n114006\n114200\n117897\n118650\n119895\n1204953\n121947\n122603"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-eadd8eb3-321a-46ed-a33f-952e1f679592",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH acct AS (\n  SELECT \n    a.account_id,\n    a.district_id,\n    CAST(EXTRACT(YEAR FROM a.date) AS VARCHAR) AS year,\n    COALESCE(l.total_amount, 0) AS lent_amount\n  FROM account a\n  JOIN district d ON a.district_id = d.district_id\n  LEFT JOIN (\n    SELECT account_id, SUM(amount) AS total_amount\n    FROM loan\n    GROUP BY account_id\n  ) l ON a.account_id = l.account_id\n  WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01'\n),\ndist_year AS (\n  SELECT \n    year,\n    district_id,\n    SUM(lent_amount) AS district_total,\n    COUNT(*) AS district_count\n  FROM acct\n  GROUP BY year, district_id\n),\ndy_avg AS (\n  SELECT \n    year,\n    ROUND(AVG(district_total::DOUBLE / district_count), 2) AS avg_per_district\n  FROM dist_year\n  GROUP BY year\n)\nSELECT \n  a.year,\n  COUNT(*) AS accounts_opened,\n  SUM(a.lent_amount) AS total_amount_lent,\n  dy_avg.avg_per_district AS average_amount_per_account_by_district\nFROM acct a\nJOIN dy_avg ON a.year = dy_avg.year\nGROUP BY a.year, dy_avg.avg_per_district\nORDER BY a.year;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-eadd8eb3-321a-46ed-a33f-952e1f679592",
+     "content": "2 rows\nyear | accounts_opened | total_amount_lent | average_amount_per_account_by_district\n1996 | 191 | 4887024 | 23639.03\n1997 | 114 | 1971468 | 19809.53"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-72723cc8-c646-4582-8715-ce12eabdc8f8",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT MAX(date) FROM account;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-af0e806f-1510-4797-8215-722fa2b82dbc",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) FROM account a JOIN district d ON a.district_id = d.district_id WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-72723cc8-c646-4582-8715-ce12eabdc8f8",
+     "content": "1 row\nmax(date)\n1997-12-29"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-af0e806f-1510-4797-8215-722fa2b82dbc",
+     "content": "1 row\ncount_star()\n305"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1b0359c9-09c5-4e52-ab8e-b9e8b7f37f6c",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH acct AS (\n  SELECT \n    a.account_id,\n    a.district_id,\n    CAST(EXTRACT(YEAR FROM a.date) AS VARCHAR) AS year,\n    COALESCE(l.total_amount, 0) AS lent_amount\n  FROM account a\n  JOIN district d ON a.district_id = d.district_id\n  LEFT JOIN (\n    SELECT account_id, SUM(amount) AS total_amount\n    FROM loan\n    GROUP BY account_id\n  ) l ON a.account_id = l.account_id\n  WHERE d.A3 = 'central Bohemia' AND a.date >= DATE '1996-01-01'\n),\ndist_year AS (\n  SELECT \n    year,\n    district_id,\n    SUM(lent_amount) AS district_total,\n    COUNT(*) AS district_count\n  FROM acct\n  GROUP BY year, district_id\n),\ndy_avg AS (\n  SELECT \n    year,\n    ROUND(AVG(district_total::DOUBLE / district_count), 2) AS avg_per_district\n  FROM dist_year\n  GROUP BY year\n)\nSELECT \n  a.year,\n  COUNT(*) AS accounts_opened,\n  SUM(a.lent_amount) AS total_amount_lent,\n  dy_avg.avg_per_district AS average_amount_per_account_by_district\nFROM acct a\nJOIN dy_avg ON a.year = dy_avg.year\nGROUP BY a.year, dy_avg.avg_per_district\nORDER BY a.year;"
+     }
+    }
+   ]
+  }
+ ]
+}

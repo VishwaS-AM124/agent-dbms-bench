@@ -1,0 +1,391 @@
+{
+ "prompt": "Database: financial\nQuestion: For branch districts of accounts with loans still running in debt and recorded unemployment rates in both 1995 and 1996, list each district and the percentage change in its unemployment rate from 1995 to 1996, rounded to two decimal places.\nHint: Loan status 'D' denotes a running contract with the client in debt.",
+ "gold_sql": "SELECT DISTINCT d.A2, ROUND(100.0 * (CAST(d.A13 AS DECIMAL(10, 2)) - CAST(d.A12 AS DECIMAL(10, 2))) / NULLIF(CAST(d.A12 AS DECIMAL(10, 2)), 0), 2) FROM loan AS l JOIN account AS a ON l.account_id = a.account_id JOIN district AS d ON a.district_id = d.district_id WHERE l.status = 'D' AND d.A12 <> 0 AND d.A13 IS NOT NULL ORDER BY d.A2",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 29
+ },
+ "summary": {
+  "submitted_sql": "WITH accounts_with_d_loan AS (\n  SELECT DISTINCT a.district_id\n  FROM account a\n  JOIN loan l ON l.account_id = a.account_id\n  WHERE l.status = 'D'\n)\nSELECT d.A2 AS district,\n  ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN accounts_with_d_loan al ON al.district_id = d.district_id\nWHERE d.A12 IS NOT NULL AND d.A13 IS NOT NULL AND d.A12 <> 0\nORDER BY d.A2;",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 11841,
+  "output_tokens": 2432,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 40.36932130064815,
+  "tool_time_s": 0.1471697986125946,
+  "wall_time_s": 40.51941409893334,
+  "rate_limit_wait_s": 303.6313611008227,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 11,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 11
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT table_name FROM information_schema.tables ORDER BY table_name;"
+   },
+   "latency_s": 0.026254599913954735,
+   "output_chars": 68,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'account' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.006337199360132217,
+   "output_chars": 103,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'loan' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.005155699327588081,
+   "output_chars": 148,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'district' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.004679400473833084,
+   "output_chars": 245,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'disp' ORDER BY ordinal_position;"
+   },
+   "latency_s": 0.004505299963057041,
+   "output_chars": 101,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM district LIMIT 5;"
+   },
+   "latency_s": 0.020201800391077995,
+   "output_chars": 629,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT status FROM loan;"
+   },
+   "latency_s": 0.013663999736309052,
+   "output_chars": 21,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM loan WHERE status = 'D' LIMIT 5;"
+   },
+   "latency_s": 0.007751399651169777,
+   "output_chars": 318,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM district LIMIT 3;"
+   },
+   "latency_s": 0.014136799611151218,
+   "output_chars": 417,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT district_id, A12, A13 FROM district WHERE district_id <= 10;"
+   },
+   "latency_s": 0.01632400043308735,
+   "output_chars": 182,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH accounts_with_d_loan AS (\n  SELECT DISTINCT a.district_id\n  FROM account a\n  JOIN loan l ON l.account_id = a.account_id\n  WHERE l.status = 'D'\n)\nSELECT d.A2 AS district,\n  ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN accounts_with_d_loan al ON al.district_id = d.district_id\nWHERE d.A12 IS NOT NULL AND d.A13 IS NOT NULL AND d.A12 <> 0\nORDER BY d.A2;"
+   },
+   "latency_s": 0.028159599751234055,
+   "output_chars": 405,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0ac4c4f7-7b36-4e2b-be57-48bdff3709bf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT table_name FROM information_schema.tables ORDER BY table_name;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0ac4c4f7-7b36-4e2b-be57-48bdff3709bf",
+     "content": "8 rows\ntable_name\naccount\ncard\nclient\ndisp\ndistrict\nloan\norder\ntrans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-24a5ffd8-0087-4bc2-b8be-1992a98b28c3",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'account' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f83b12e4-3e1f-4d9a-a8d1-122a1e7724e2",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'loan' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-812e3467-0e0b-4f09-a928-6135bb1e595c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'district' ORDER BY ordinal_position;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f8e039ca-c41e-4a5d-ab6e-215081b02e90",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = 'disp' ORDER BY ordinal_position;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-24a5ffd8-0087-4bc2-b8be-1992a98b28c3",
+     "content": "4 rows\ncolumn_name | data_type\naccount_id | BIGINT\ndistrict_id | BIGINT\nfrequency | VARCHAR\ndate | DATE"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f83b12e4-3e1f-4d9a-a8d1-122a1e7724e2",
+     "content": "7 rows\ncolumn_name | data_type\nloan_id | BIGINT\naccount_id | BIGINT\ndate | DATE\namount | BIGINT\nduration | BIGINT\npayments | DOUBLE\nstatus | VARCHAR"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-812e3467-0e0b-4f09-a928-6135bb1e595c",
+     "content": "16 rows\ncolumn_name | data_type\ndistrict_id | BIGINT\nA2 | VARCHAR\nA3 | VARCHAR\nA4 | VARCHAR\nA5 | VARCHAR\nA6 | VARCHAR\nA7 | VARCHAR\nA8 | BIGINT\nA9 | BIGINT\nA10 | DOUBLE\nA11 | BIGINT\nA12 | DOUBLE\nA13 | DOUBLE\nA14 | BIGINT\nA15 | BIGINT\nA16 | BIGINT"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f8e039ca-c41e-4a5d-ab6e-215081b02e90",
+     "content": "4 rows\ncolumn_name | data_type\ndisp_id | BIGINT\nclient_id | BIGINT\naccount_id | BIGINT\ntype | VARCHAR"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1db84cf9-86d6-4dce-8f28-6038a7c78af0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM district LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a9f4fc3f-da2e-4c2b-889b-07ee64bab1e1",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT status FROM loan;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-dcc20c95-531e-4df7-8697-6cdbeccedef8",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM loan WHERE status = 'D' LIMIT 5;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1db84cf9-86d6-4dce-8f28-6038a7c78af0",
+     "content": "5 rows\ndistrict_id | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | A11 | A12 | A13 | A14 | A15 | A16\n1 | Hl.m. Praha | Prague | 1204953 | 0 | 0 | 0 | 1 | 1 | 100 | 12541 | 0.2 | 0.43 | 167 | 85677 | 99107\n2 | Benesov | central Bohemia | 88884 | 80 | 26 | 6 | 2 | 5 | 46.7 | 8507 | 1.6 | 1.85 | 132 | 2159 | 2674\n3 | Beroun | central Bohemia | 75232 | 55 | 26 | 4 | 1 | 5 | 41.7 | 8980 | 1.9 | 2.21 | 111 | 2824 | 2813\n4 | Kladno | central Bohemia | 149893 | 63 | 29 | 6 | 2 | 6 | 67.4 | 9753 | 4.6 | 5.05 | 109 | 5244 | 5892\n5 | Kolin | central Bohemia | 95616 | 65 | 30 | 4 | 1 | 6 | 51.4 | 9307 | 3.8 | 4.43 | 118 | 2616 | 3040"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a9f4fc3f-da2e-4c2b-889b-07ee64bab1e1",
+     "content": "4 rows\nstatus\nB\nA\nD\nC"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-dcc20c95-531e-4df7-8697-6cdbeccedef8",
+     "content": "5 rows\nloan_id | account_id | date | amount | duration | payments | status\n4967 | 37 | 1998-10-14 | 318480 | 60 | 5308 | D\n4988 | 103 | 1997-12-06 | 265320 | 36 | 7370 | D\n5060 | 426 | 1994-07-19 | 252060 | 60 | 4201 | D\n5063 | 442 | 1997-07-10 | 357840 | 48 | 7455 | D\n5072 | 472 | 1997-04-28 | 196800 | 24 | 8200 | D"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9a67b673-2ff2-4954-ab1e-d9d6c977b32e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM district LIMIT 3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9a67b673-2ff2-4954-ab1e-d9d6c977b32e",
+     "content": "3 rows\ndistrict_id | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | A11 | A12 | A13 | A14 | A15 | A16\n1 | Hl.m. Praha | Prague | 1204953 | 0 | 0 | 0 | 1 | 1 | 100 | 12541 | 0.2 | 0.43 | 167 | 85677 | 99107\n2 | Benesov | central Bohemia | 88884 | 80 | 26 | 6 | 2 | 5 | 46.7 | 8507 | 1.6 | 1.85 | 132 | 2159 | 2674\n3 | Beroun | central Bohemia | 75232 | 55 | 26 | 4 | 1 | 5 | 41.7 | 8980 | 1.9 | 2.21 | 111 | 2824 | 2813"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4d0fb8cd-02a2-4eaa-957d-3aef79c61420",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT district_id, A12, A13 FROM district WHERE district_id <= 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-4d0fb8cd-02a2-4eaa-957d-3aef79c61420",
+     "content": "10 rows\ndistrict_id | A12 | A13\n1 | 0.2 | 0.43\n2 | 1.6 | 1.85\n3 | 1.9 | 2.21\n4 | 4.6 | 5.05\n5 | 3.8 | 4.43\n6 | 2.9 | 4.02\n7 | 2.2 | 2.87\n8 | 1.2 | 1.44\n9 | 3.3 | 3.97\n10 | 0.5 | 0.54"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c15c5dbf-1e60-4e31-a00a-5c9f7444c151",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH accounts_with_d_loan AS (\n  SELECT DISTINCT a.district_id\n  FROM account a\n  JOIN loan l ON l.account_id = a.account_id\n  WHERE l.status = 'D'\n)\nSELECT d.A2 AS district,\n  ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN accounts_with_d_loan al ON al.district_id = d.district_id\nWHERE d.A12 IS NOT NULL AND d.A13 IS NOT NULL AND d.A12 <> 0\nORDER BY d.A2;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c15c5dbf-1e60-4e31-a00a-5c9f7444c151",
+     "content": "29 rows (showing first 20)\ndistrict | pct_change\nBeroun | 16.32\nBlansko | 42.4\nBrno - mesto | 22.5\nBrno - venkov | 35\nBruntal | 14.91\nCeske Budejovice | 22.14\nChrudim | 39.26\nDomazlice | 13.64\nHavlickuv Brod | 22.5\nHl.m. Praha | 115\nHradec Kralove | 47.06\nKarvina | 17.42\nKladno | 9.78\nKlatovy | 11.67\nKromeriz | 8.44\nKutna Hora | 38.62\nMlada Boleslav | 20\nNovy Jicin | -5.59\nOlomouc | 26.05\nOpava | 13.33"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-969a3229-8879-4703-a78f-63466ed42b4a",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH accounts_with_d_loan AS (\n  SELECT DISTINCT a.district_id\n  FROM account a\n  JOIN loan l ON l.account_id = a.account_id\n  WHERE l.status = 'D'\n)\nSELECT d.A2 AS district,\n  ROUND(((d.A13 - d.A12) / d.A12) * 100, 2) AS pct_change\nFROM district d\nJOIN accounts_with_d_loan al ON al.district_id = d.district_id\nWHERE d.A12 IS NOT NULL AND d.A13 IS NOT NULL AND d.A12 <> 0\nORDER BY d.A2;"
+     }
+    }
+   ]
+  }
+ ]
+}

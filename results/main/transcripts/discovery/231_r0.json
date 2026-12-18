@@ -1,0 +1,206 @@
+{
+ "prompt": "Database: financial\nQuestion: I need to find out where our pre-1997 long-term mortgage exposure is concentrated geographically. Long-term means a loan duration of more than 24 months, and \"opened before 1997\" should exclude anything opened during 1997. Please tell me: for each region, which districts have at least one such account, and give me the region whose qualifying districts have the largest combined number of inhabitants. Along with the region's name, I want the number of those districts in it, their combined population, and the total number of those accounts in the region. If two regions tie on combined population, pick the one whose name comes first alphabetically.",
+ "gold_sql": "WITH cohort AS (SELECT l.account_id, a.district_id FROM loan AS l JOIN account AS a ON l.account_id = a.account_id WHERE l.duration > 24 AND STRFTIME('%Y', a.date) < '1997'), region_districts AS (SELECT DISTINCT d.district_id, d.A3 AS region, CAST(d.A4 AS INTEGER) AS population FROM district AS d JOIN cohort AS c ON d.district_id = c.district_id) SELECT r.region, COUNT(*) AS num_districts, SUM(r.population) AS total_population, (SELECT COUNT(*) FROM cohort AS c JOIN region_districts AS x ON c.district_id = x.district_id WHERE x.region = r.region) AS num_accounts FROM region_districts AS r GROUP BY r.region ORDER BY total_population DESC, r.region ASC LIMIT 1",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH qualifying_accounts AS (\n  SELECT DISTINCT a.account_id, a.district_id\n  FROM loan l\n  JOIN account a ON l.account_id = a.account_id\n  WHERE l.duration > 24\n    AND a.date < DATE '1997-01-01'\n),\nqualifying_districts AS (\n  SELECT DISTINCT qa.district_id, d.A3 AS region, CAST(d.A4 AS BIGINT) AS population\n  FROM qualifying_accounts qa\n  JOIN district d ON qa.district_id = d.district_id\n),\nregion_pop AS (\n  SELECT region, SUM(population) AS combined_population, COUNT(*) AS num_districts\n  FROM qualifying_districts\n  GROUP BY region\n),\nregion_accounts AS (\n  SELECT d.region, COUNT(qa.account_id) AS total_accounts\n  FROM qualifying_districts d\n  JOIN qualifying_accounts qa ON d.district_id = qa.district_id\n  GROUP BY d.region\n)\nSELECT rp.region, rp.num_districts, rp.combined_population, ra.total_accounts\nFROM region_pop rp\nJOIN region_accounts ra ON rp.region = ra.region\nORDER BY rp.combined_population DESC, rp.region ASC\nLIMIT 1;",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 8374,
+  "output_tokens": 3198,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 42.99537570000757,
+  "tool_time_s": 0.06272409999655792,
+  "wall_time_s": 43.059074800003145,
+  "rate_limit_wait_s": 173.7391555999966,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.010455999999976484,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.005930799998168368,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "account"
+   },
+   "latency_s": 0.005113300001539756,
+   "output_chars": 523,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "loan"
+   },
+   "latency_s": 0.0069924999988870695,
+   "output_chars": 934,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH qualifying_accounts AS (\n  SELECT DISTINCT a.account_id, a.district_id\n  FROM loan l\n  JOIN account a ON l.account_id = a.account_id\n  WHERE l.duration > 24\n    AND a.date < DATE '1997-01-01'\n),\nqualifying_districts AS (\n  SELECT DISTINCT qa.district_id, d.A3 AS region, CAST(d.A4 AS BIGINT) AS population\n  FROM qualifying_accounts qa\n  JOIN district d ON qa.district_id = d.district_id\n),\nregion_pop AS (\n  SELECT region, SUM(population) AS combined_population, COUNT(*) AS num_districts\n  FROM qualifying_districts\n  GROUP BY region\n),\nregion_accounts AS (\n  SELECT d.region, COUNT(qa.account_id) AS total_accounts\n  FROM qualifying_districts d\n  JOIN qualifying_accounts qa ON d.district_id = qa.district_id\n  GROUP BY d.region\n)\nSELECT rp.region, rp.num_districts, rp.combined_population, ra.total_accounts\nFROM region_pop rp\nJOIN region_accounts ra ON rp.region = ra.region\nORDER BY rp.combined_population DESC, rp.region ASC\nLIMIT 1;"
+   },
+   "latency_s": 0.03423149999798625,
+   "output_chars": 101,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-82040a4e-55e3-4065-a59e-1ea4c459e95b",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-82040a4e-55e3-4065-a59e-1ea4c459e95b",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0d68b981-8181-4d03-95a3-e29e6bbda3f9",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-81c15a49-5113-46aa-8e1d-73dc1ee0ab1c",
+     "name": "describe_table",
+     "input": {
+      "table": "account"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-024c5ed0-953e-4e79-9caf-ef553d626655",
+     "name": "describe_table",
+     "input": {
+      "table": "loan"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0d68b981-8181-4d03-95a3-e29e6bbda3f9",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-81c15a49-5113-46aa-8e1d-73dc1ee0ab1c",
+     "content": "Table account: 4,500 rows\nForeign keys: district_id -> district.district_id\nColumns:\n- \"account_id\" BIGINT, ~4,304 distinct, range 1 .. 11382 | account id: the id of the account\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"frequency\" VARCHAR, ~3 distinct, e.g. 'POPLATEK MESICNE', 'POPLATEK TYDNE', 'POPLATEK PO OBRATU' | frequency of the acount\n- \"date\" DATE, ~1,513 distinct, range 1993-01-01 .. 1997-12-29 | the creation date of the account | values: in the form YYMMDD"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-024c5ed0-953e-4e79-9caf-ef553d626655",
+     "content": "Table loan: 682 rows\nForeign keys: account_id -> account.account_id\nColumns:\n- \"loan_id\" BIGINT, ~672 distinct, range 4959 .. 7308 | the id number identifying the loan data\n- \"account_id\" BIGINT, ~667 distinct, range 2 .. 11362 | the id number identifying the account\n- \"date\" DATE, ~549 distinct, range 1993-07-05 .. 1998-12-08 | the date when the loan is approved\n- \"amount\" BIGINT, ~654 distinct, range 4980 .. 590820 | approved amount | values: unit\uff1aUS dollar\n- \"duration\" BIGINT, ~5 distinct, range 12 .. 60 | loan duration | values: unit\uff1amonth\n- \"payments\" DOUBLE, ~567 distinct, range 304.0 .. 9910.0 | monthly payments: monthly payments | values: unit\uff1amonth\n- \"status\" VARCHAR, ~4 distinct, e.g. 'C', 'A', 'D' | repayment status | values: 'A' stands for contract finished, no problems; 'B' stands for contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client in debt"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e13a4872-4dbd-443b-8217-2222735b5d09",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH qualifying_accounts AS (\n  SELECT DISTINCT a.account_id, a.district_id\n  FROM loan l\n  JOIN account a ON l.account_id = a.account_id\n  WHERE l.duration > 24\n    AND a.date < DATE '1997-01-01'\n),\nqualifying_districts AS (\n  SELECT DISTINCT qa.district_id, d.A3 AS region, CAST(d.A4 AS BIGINT) AS population\n  FROM qualifying_accounts qa\n  JOIN district d ON qa.district_id = d.district_id\n),\nregion_pop AS (\n  SELECT region, SUM(population) AS combined_population, COUNT(*) AS num_districts\n  FROM qualifying_districts\n  GROUP BY region\n),\nregion_accounts AS (\n  SELECT d.region, COUNT(qa.account_id) AS total_accounts\n  FROM qualifying_districts d\n  JOIN qualifying_accounts qa ON d.district_id = qa.district_id\n  GROUP BY d.region\n)\nSELECT rp.region, rp.num_districts, rp.combined_population, ra.total_accounts\nFROM region_pop rp\nJOIN region_accounts ra ON rp.region = ra.region\nORDER BY rp.combined_population DESC, rp.region ASC\nLIMIT 1;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e13a4872-4dbd-443b-8217-2222735b5d09",
+     "content": "1 row\nregion | num_districts | combined_population | total_accounts\nsouth Moravia | 14 | 2054989 | 68"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6e54cb05-8372-4014-8221-2b6e82f6bfa7",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH qualifying_accounts AS (\n  SELECT DISTINCT a.account_id, a.district_id\n  FROM loan l\n  JOIN account a ON l.account_id = a.account_id\n  WHERE l.duration > 24\n    AND a.date < DATE '1997-01-01'\n),\nqualifying_districts AS (\n  SELECT DISTINCT qa.district_id, d.A3 AS region, CAST(d.A4 AS BIGINT) AS population\n  FROM qualifying_accounts qa\n  JOIN district d ON qa.district_id = d.district_id\n),\nregion_pop AS (\n  SELECT region, SUM(population) AS combined_population, COUNT(*) AS num_districts\n  FROM qualifying_districts\n  GROUP BY region\n),\nregion_accounts AS (\n  SELECT d.region, COUNT(qa.account_id) AS total_accounts\n  FROM qualifying_districts d\n  JOIN qualifying_accounts qa ON d.district_id = qa.district_id\n  GROUP BY d.region\n)\nSELECT rp.region, rp.num_districts, rp.combined_population, ra.total_accounts\nFROM region_pop rp\nJOIN region_accounts ra ON rp.region = ra.region\nORDER BY rp.combined_population DESC, rp.region ASC\nLIMIT 1;"
+     }
+    }
+   ]
+  }
+ ]
+}

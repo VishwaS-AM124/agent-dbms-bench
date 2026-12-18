@@ -1,0 +1,317 @@
+{
+ "prompt": "Database: superhero\nQuestion: What known full names belong to superheroes tied for the highest strength attribute value?",
+ "gold_sql": "SELECT DISTINCT s.full_name FROM superhero AS s JOIN hero_attribute AS ha ON ha.hero_id = s.id JOIN attribute AS a ON a.id = ha.attribute_id WHERE a.attribute_name = 'Strength' AND ha.attribute_value = ( SELECT MAX(ha2.attribute_value) FROM hero_attribute AS ha2 JOIN attribute AS a2 ON a2.id = ha2.attribute_id WHERE a2.attribute_name = 'Strength' ) AND s.full_name IS NOT NULL AND s.full_name <> '-' ORDER BY s.full_name ASC",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 35
+ },
+ "summary": {
+  "submitted_sql": "select distinct s.full_name\nfrom hero_attribute ha\njoin superhero s on s.id = ha.hero_id\nwhere ha.attribute_id = 2\n  and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n  and s.full_name is not null\n  and s.full_name <> '-';",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 15029,
+  "output_tokens": 1119,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 26.165351499999815,
+  "tool_time_s": 0.1385230000014417,
+  "wall_time_s": 26.30592009999964,
+  "rate_limit_wait_s": 268.3379602999994,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 3,
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.00600029999986873,
+   "output_chars": 657,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "attribute"
+   },
+   "latency_s": 0.00648890000229585,
+   "output_chars": 537,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "superhero"
+   },
+   "latency_s": 0.005459100000734907,
+   "output_chars": 2134,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "hero_attribute"
+   },
+   "latency_s": 0.004528099998424295,
+   "output_chars": 731,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select * from attribute;"
+   },
+   "latency_s": 0.04479600000195205,
+   "output_chars": 102,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select max(attribute_value) from hero_attribute where attribute_id = 2;"
+   },
+   "latency_s": 0.04712599999766098,
+   "output_chars": 30,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select distinct s.full_name\nfrom hero_attribute ha\njoin superhero s on s.id = ha.hero_id\nwhere ha.attribute_id = 2\n  and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n  and s.full_name is not null\n  and s.full_name <> '-';"
+   },
+   "latency_s": 0.016763100000389386,
+   "output_chars": 341,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "select count(*) as n from (\n  select distinct s.full_name\n  from hero_attribute ha\n  join superhero s on s.id = ha.hero_id\n  where ha.attribute_id = 2\n    and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n    and s.full_name is not null\n    and s.full_name <> '-'\n);"
+   },
+   "latency_s": 0.007361500000115484,
+   "output_chars": 10,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b5eca038-ba54-4bb4-af37-3d020a1fb813",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b5eca038-ba54-4bb4-af37-3d020a1fb813",
+     "content": "10 tables in database superhero:\n- alignment (4 rows, 2 columns): id, alignment\n- attribute (6 rows, 2 columns): id, attribute_name\n- colour (35 rows, 2 columns): id, colour\n- gender (3 rows, 2 columns): id, gender\n- hero_attribute (3,738 rows, 3 columns): hero_id, attribute_id, attribute_value\n- hero_power (5,825 rows, 2 columns): hero_id, power_id\n- publisher (25 rows, 2 columns): id, publisher_name\n- race (61 rows, 2 columns): id, race\n- superhero (750 rows, 12 columns): id, superhero_name, full_name, gender_id, eye_colour_id, hair_colour_id, skin_colour_id, race_id, publisher_id, alignment_id, \u2026\n- superpower (167 rows, 2 columns): id, power_name"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8acb3c0d-4abe-41b2-8d81-2cc31e59eba8",
+     "name": "describe_table",
+     "input": {
+      "table": "attribute"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c8c57274-e9c0-4066-8bce-57867ac0e63d",
+     "name": "describe_table",
+     "input": {
+      "table": "superhero"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c6a2c0a3-4a2c-4b72-b90c-a8b71d720e91",
+     "name": "describe_table",
+     "input": {
+      "table": "hero_attribute"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8acb3c0d-4abe-41b2-8d81-2cc31e59eba8",
+     "content": "Table attribute: 6 rows\nColumns:\n- \"id\" BIGINT, ~6 distinct, range 1 .. 6 | the unique identifier of the attribute\n- \"attribute_name\" VARCHAR, ~6 distinct, e.g. 'Combat', 'Durability', 'Intelligence' | attribute name: the attribute | values: commonsense evidence: A superhero's attribute is a characteristic or quality that defines who they are and what they are capable of. This could be a physical trait, such as superhuman strength or the ability to fly, or a personal trait, such as extraordinary intelligence or exceptional bravery."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c8c57274-e9c0-4066-8bce-57867ac0e63d",
+     "content": "Table superhero: 750 rows\nForeign keys: skin_colour_id -> colour.id; race_id -> race.id; publisher_id -> publisher.id; hair_colour_id -> colour.id; gender_id -> gender.id; eye_colour_id -> colour.id; alignment_id -> alignment.id\nColumns:\n- \"id\" BIGINT, ~749 distinct, range 1 .. 756 | the unique identifier of the superhero\n- \"superhero_name\" VARCHAR, ~724 distinct, e.g. 'Atlas', 'Angel', 'Ares' | superhero name: the name of the superhero\n- \"full_name\" VARCHAR, 16% null, ~477 distinct, e.g. '-', 'Bartholomew Allen II', 'Richard John Grayson' | full name: the full name of the superhero | values: commonsense evidence: The full name of a person typically consists of their given name, also known as their first name or personal name, and their surname, also known as their last name or family name. For example, if someone's given name is \"John\" and their surname is \"Smith,\" their full name woul\u2026\n- \"gender_id\" BIGINT, ~3 distinct, range 1 .. 3 | gender id: the id of the superhero's gender\n- \"eye_colour_id\" BIGINT, ~21 distinct, range 1 .. 35 | eye colour id: the id of the superhero's eye color\n- \"hair_colour_id\" BIGINT, ~26 distinct, range 1 .. 33 | hair colour id: the id of the superhero's hair color\n- \"skin_colour_id\" BIGINT, ~16 distinct, range 1 .. 33 | skin colour id: the id of the superhero's skin color\n- \"race_id\" BIGINT, 1% null, ~61 distinct, range 1 .. 61 | race id: the id of the superhero's race\n- \"publisher_id\" BIGINT, 0% null, ~25 distinct, range 1 .. 25 | publisher id: the id of the publisher\n- \"alignment_id\" BIGINT, 1% null, ~3 distinct, range 1 .. 3 | alignment id: the id of the superhero's alignment\n- \"height_cm\" BIGINT, 8% null, ~57 distinct, range 0 .. 30480 | height cm: the height of the superhero | values: commonsense evidence: The unit of height is centimeter. If the height_cm is NULL or 0, it means the height of the superhero is missing.\n- \"weight_kg\" BIGINT, 9% null, ~144 distinct, range 0 .. 90000000 | weight kg: the weight of the superhero | values: commonsense evidence: The unit of weight is kilogram. If the weight_kg is NULL or 0, it means the weight of the superhero is missing."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c6a2c0a3-4a2c-4b72-b90c-a8b71d720e91",
+     "content": "Table hero_attribute: 3,738 rows\nForeign keys: hero_id -> superhero.id; attribute_id -> attribute.id\nColumns:\n- \"hero_id\" BIGINT, ~619 distinct, range 1 .. 756 | hero id: the id of the hero Maps to superhero(id)\n- \"attribute_id\" BIGINT, ~6 distinct, range 1 .. 6 | attribute id: the id of the attribute Maps to attribute(id)\n- \"attribute_value\" BIGINT, ~20 distinct, range 5 .. 100 | attribute value: the attribute value | values: commonsense evidence: If a superhero has a higher attribute value on a particular attribute, it means that they are more skilled or powerful in that area compared to other superheroes. For example, if a superhero has a higher attribute value for strength, they may be able to lift heavier objects or\u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8bf58347-5e24-4aa2-8cce-ff165754cc55",
+     "name": "run_sql",
+     "input": {
+      "sql": "select * from attribute;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8bf58347-5e24-4aa2-8cce-ff165754cc55",
+     "content": "6 rows\nid | attribute_name\n1 | Intelligence\n2 | Strength\n3 | Speed\n4 | Durability\n5 | Power\n6 | Combat"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8bc15e7c-5ac2-449c-b8bd-3d813ec71a85",
+     "name": "run_sql",
+     "input": {
+      "sql": "select max(attribute_value) from hero_attribute where attribute_id = 2;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8bc15e7c-5ac2-449c-b8bd-3d813ec71a85",
+     "content": "1 row\nmax(attribute_value)\n100"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-701e2beb-bd8f-4032-bb93-8fc6bfbe2be8",
+     "name": "run_sql",
+     "input": {
+      "sql": "select distinct s.full_name\nfrom hero_attribute ha\njoin superhero s on s.id = ha.hero_id\nwhere ha.attribute_id = 2\n  and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n  and s.full_name is not null\n  and s.full_name <> '-';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-701e2beb-bd8f-4032-bb93-8fc6bfbe2be8",
+     "content": "35 rows (showing first 20)\nfull_name\nRichard Milhouse Jones\nBarbara Ann Minerva\nUxas\nDoomsday\nDru-Zod\nRobert Bruce Banner\nJean Grey-Summers\nWilliam Joseph Batson\nJennifer Walters\nNorrin Radd\nThanos\nThor Odinson\nDiana of Themyscira\nAbraxas\nEn Sabah Nur\nErik Stephan Josten\nBenjamin Kirby Tennyson\nBarda Free\nCarol Susan Jane Danvers\nTeth-Adam"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-520fe12d-f688-42c0-a169-924d158daf00",
+     "name": "run_sql",
+     "input": {
+      "sql": "select count(*) as n from (\n  select distinct s.full_name\n  from hero_attribute ha\n  join superhero s on s.id = ha.hero_id\n  where ha.attribute_id = 2\n    and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n    and s.full_name is not null\n    and s.full_name <> '-'\n);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-520fe12d-f688-42c0-a169-924d158daf00",
+     "content": "1 row\nn\n35"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7c68db14-fa03-4d65-8207-cff7c5255fca",
+     "name": "submit_answer",
+     "input": {
+      "sql": "select distinct s.full_name\nfrom hero_attribute ha\njoin superhero s on s.id = ha.hero_id\nwhere ha.attribute_id = 2\n  and ha.attribute_value = (select max(attribute_value) from hero_attribute where attribute_id = 2)\n  and s.full_name is not null\n  and s.full_name <> '-';"
+     }
+    }
+   ]
+  }
+ ]
+}

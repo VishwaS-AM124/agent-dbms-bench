@@ -1,0 +1,220 @@
+{
+ "prompt": "Database: card_games\nQuestion: What are the cards belong to duel deck a? List the ID.",
+ "gold_sql": "SELECT id FROM cards WHERE duelDeck = 'a'",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 804
+ },
+ "summary": {
+  "submitted_sql": "SELECT id FROM cards WHERE \"duelDeck\" = 'a' ORDER BY id;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 7700,
+  "output_tokens": 491,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 11.088253999128938,
+  "tool_time_s": 0.6049868008121848,
+  "wall_time_s": 11.694809098728001,
+  "rate_limit_wait_s": 242.57778880093247,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "search_schema": 1,
+   "search_values": 1,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.010642100125551224,
+   "output_chars": 644,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "search_schema",
+   "arguments": {
+    "keyword": "duel"
+   },
+   "latency_s": 0.005242800340056419,
+   "output_chars": 404,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "search_values",
+   "arguments": {
+    "keyword": "Duel Deck A"
+   },
+   "latency_s": 0.5518070003017783,
+   "output_chars": 76,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"duelDeck\" FROM cards WHERE \"duelDeck\" IS NOT NULL ORDER BY \"duelDeck\";"
+   },
+   "latency_s": 0.0134832002222538,
+   "output_chars": 50,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT id FROM cards WHERE \"duelDeck\" = 'a' ORDER BY id;"
+   },
+   "latency_s": 0.02381169982254505,
+   "output_chars": 174,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-950dc79c-3e0c-4269-b9eb-ce867a6433b5",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-950dc79c-3e0c-4269-b9eb-ce867a6433b5",
+     "content": "6 tables in database card_games:\n- cards (56,822 rows, 74 columns): id, artist, asciiName, availability, borderColor, cardKingdomFoilId, cardKingdomId, colorIdentity, colorIndicator, colors, \u2026\n- foreign_data (229,186 rows, 8 columns): id, flavorText, language, multiverseid, name, text, type, uuid\n- legalities (427,907 rows, 4 columns): id, format, status, uuid\n- rulings (87,769 rows, 4 columns): id, date, text, uuid\n- set_translations (1,210 rows, 4 columns): id, language, setCode, translation\n- sets (551 rows, 21 columns): id, baseSetSize, block, booster, code, isFoilOnly, isForeignOnly, isNonFoilOnly, isOnlineOnly, isPartialPreview, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-844aebe5-dc4d-47fa-a0ba-36da37bd7c11",
+     "name": "search_schema",
+     "input": {
+      "keyword": "duel"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-85309e02-4148-4863-a784-c8e825f3ab16",
+     "name": "search_values",
+     "input": {
+      "keyword": "Duel Deck A"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-844aebe5-dc4d-47fa-a0ba-36da37bd7c11",
+     "content": "Schema matches for 'duel':\n- \"cards\".\"duelDeck\" VARCHAR | duel Deck: The indicator for which duel deck the card is in.\n- \"cards\".\"promoTypes\" VARCHAR | promo Types: A list of promotional types for a card.\n- \"sets\".\"type\" VARCHAR | The expansion type of the set.\n- \"cards\".\"side\" VARCHAR | The identifier of the card side.\n- \"rulings\".\"date\" DATE | date\n- \"sets\".\"code\" VARCHAR | The set code for the set."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-85309e02-4148-4863-a784-c8e825f3ab16",
+     "content": "No text value containing 'Duel Deck A' was found (78 text columns searched)."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0c9e24bc-468d-45ec-ac5b-941b14a18f80",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"duelDeck\" FROM cards WHERE \"duelDeck\" IS NOT NULL ORDER BY \"duelDeck\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0c9e24bc-468d-45ec-ac5b-941b14a18f80",
+     "content": "2 rows\nColumn types: duelDeck VARCHAR\nduelDeck\na\nb"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d3c485a5-a78b-43ff-89cb-3bd8c89edab9",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT id FROM cards WHERE \"duelDeck\" = 'a' ORDER BY id;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d3c485a5-a78b-43ff-89cb-3bd8c89edab9",
+     "content": "804 rows (showing first 20)\nColumn types: id BIGINT\nid\n14440\n14441\n14442\n14443\n14444\n14445\n14446\n14447\n14448\n14449\n14450\n14451\n14452\n14453\n14454\n14455\n14456\n14457\n14458\n14459"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f5712aa4-f9bd-47af-9176-69f58bdf3947",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT id FROM cards WHERE \"duelDeck\" = 'a' ORDER BY id;"
+     }
+    }
+   ]
+  }
+ ]
+}

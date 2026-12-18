@@ -1,0 +1,22 @@
+[project]
+name = "agent-dbms-bench"
+version = "0.1.0"
+description = "How should a database talk to an AI agent? A controlled benchmark of agent-DBMS interfaces over MCP."
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.22",
+    "mcp>=2.3",
+    "openai>=3.72",
+    "duckdb>=2.0",
+    "sqlglot>=30",
+    "pyarrow>=20",
+    "python-dotenv>=1.0",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

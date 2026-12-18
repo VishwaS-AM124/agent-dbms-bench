@@ -1,0 +1,182 @@
+{
+ "prompt": "Database: debit_card_specializing\nQuestion: I'm sizing a premium offer for our heaviest corporate fuel buyers ahead of renewals. How many KAM-segment customers paying in CZK had total fuel consumption above 1 million (1,000,000) in calendar year 2013? I just need that number of customers.\nHint: KAM is one of our client segments.",
+ "gold_sql": "SELECT COUNT(*) AS customer_count FROM (SELECT T2.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'CZK' AND T1.Segment = 'KAM' AND T2.Date LIKE '2013%' GROUP BY T2.CustomerID HAVING SUM(T2.Consumption) > 1000000)",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT COUNT(*) AS customer_count\nFROM (\n    SELECT ym.CustomerID\n    FROM yearmonth ym\n    JOIN customers c ON ym.CustomerID = c.CustomerID\n    WHERE c.Segment = 'KAM'\n      AND c.Currency = 'CZK'\n      AND ym.Date >= '201301' AND ym.Date <= '201312'\n    GROUP BY ym.CustomerID\n    HAVING SUM(ym.Consumption) > 1000000\n) t;",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 6176,
+  "output_tokens": 1008,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 14.539848099462688,
+  "tool_time_s": 0.03154799994081259,
+  "wall_time_s": 14.572442100383341,
+  "rate_limit_wait_s": 188.02197379991412,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.0033573005348443985,
+   "output_chars": 447,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "customers"
+   },
+   "latency_s": 0.00830559991300106,
+   "output_chars": 284,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "yearmonth"
+   },
+   "latency_s": 0.003992799669504166,
+   "output_chars": 369,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) AS customer_count\nFROM (\n    SELECT ym.CustomerID\n    FROM yearmonth ym\n    JOIN customers c ON ym.CustomerID = c.CustomerID\n    WHERE c.Segment = 'KAM'\n      AND c.Currency = 'CZK'\n      AND ym.Date >= '201301' AND ym.Date <= '201312'\n    GROUP BY ym.CustomerID\n    HAVING SUM(ym.Consumption) > 1000000\n) t;"
+   },
+   "latency_s": 0.015892299823462963,
+   "output_chars": 60,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-717c8037-946b-48e2-8f0d-b078316b3aca",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-717c8037-946b-48e2-8f0d-b078316b3aca",
+     "content": "5 tables in database debit_card_specializing:\n- customers (32,461 rows, 3 columns): CustomerID, Segment, Currency\n- gasstations (5,716 rows, 4 columns): GasStationID, ChainID, Country, Segment\n- products (591 rows, 2 columns): ProductID, Description\n- transactions_1k (1,000 rows, 9 columns): TransactionID, Date, Time, CustomerID, CardID, GasStationID, ProductID, Amount, Price\n- yearmonth (383,282 rows, 3 columns): CustomerID, Date, Consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-849410a0-f686-48d9-aabc-80c72bfc2622",
+     "name": "describe_table",
+     "input": {
+      "table": "customers"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-26aa4890-bd7f-45b9-9152-277ed020fc48",
+     "name": "describe_table",
+     "input": {
+      "table": "yearmonth"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-849410a0-f686-48d9-aabc-80c72bfc2622",
+     "content": "Table customers: 32,461 rows\nColumns:\n- \"CustomerID\" BIGINT, ~32,658 distinct, range 3 .. 53314 | identification of the customer\n- \"Segment\" VARCHAR, ~3 distinct, e.g. 'SME', 'LAM', 'KAM' | client segment: client segment\n- \"Currency\" VARCHAR, ~2 distinct, e.g. 'CZK', 'EUR' | Currency"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-26aa4890-bd7f-45b9-9152-277ed020fc48",
+     "content": "Table yearmonth: 383,282 rows\nForeign keys: CustomerID -> customers.CustomerID; CustomerID -> customers.CustomerID\nColumns:\n- \"CustomerID\" BIGINT, ~30,834 distinct, range 5 .. 52353 | Customer ID: Customer ID\n- \"Date\" VARCHAR, ~21 distinct, e.g. '201305', '201304', '201306' | Date\n- \"Consumption\" DOUBLE, ~268,280 distinct, range -582092.86 .. 2052187.11 | consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-739dd056-8ec4-4ef8-973a-4416de313e36",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) AS customer_count\nFROM (\n    SELECT ym.CustomerID\n    FROM yearmonth ym\n    JOIN customers c ON ym.CustomerID = c.CustomerID\n    WHERE c.Segment = 'KAM'\n      AND c.Currency = 'CZK'\n      AND ym.Date >= '201301' AND ym.Date <= '201312'\n    GROUP BY ym.CustomerID\n    HAVING SUM(ym.Consumption) > 1000000\n) t;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-739dd056-8ec4-4ef8-973a-4416de313e36",
+     "content": "1 row\nColumn types: customer_count BIGINT\ncustomer_count\n335"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2b536f1d-c8bb-43e6-a150-72a4c100c50d",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT COUNT(*) AS customer_count\nFROM (\n    SELECT ym.CustomerID\n    FROM yearmonth ym\n    JOIN customers c ON ym.CustomerID = c.CustomerID\n    WHERE c.Segment = 'KAM'\n      AND c.Currency = 'CZK'\n      AND ym.Date >= '201301' AND ym.Date <= '201312'\n    GROUP BY ym.CustomerID\n    HAVING SUM(ym.Consumption) > 1000000\n) t;"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "prompt": "Database: codebase_community\nQuestion: Which post created in 2010 had the most favorites? Return its post ID and its owner's display name.",
+ "gold_sql": "SELECT p.Id, u.DisplayName FROM posts AS p JOIN users AS u ON p.OwnerUserId = u.Id WHERE SUBSTR(p.CreaionDate, 1, 4) = '2010' AND p.FavoriteCount IS NOT NULL ORDER BY p.FavoriteCount DESC, p.Id ASC LIMIT 1",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT p.Id AS PostId, u.DisplayName AS OwnerDisplayName\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.CreaionDate LIKE '2010-%'\nORDER BY p.FavoriteCount DESC NULLS LAST\nLIMIT 1;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 11899,
+  "output_tokens": 629,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 10.66306120000445,
+  "tool_time_s": 0.10407299999860697,
+  "wall_time_s": 10.769688200005476,
+  "rate_limit_wait_s": 212.60015619999467,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.009375900001032278,
+   "output_chars": 887,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "posts"
+   },
+   "latency_s": 0.011171800000738585,
+   "output_chars": 3563,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT Id, OwnerUserId, FavoriteCount, CreaionDate\nFROM posts\nWHERE CreaionDate LIKE '2010-%'\nORDER BY FavoriteCount DESC\nLIMIT 10;"
+   },
+   "latency_s": 0.06446179999693413,
+   "output_chars": 444,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DisplayName\nFROM users\nWHERE Id = 890;"
+   },
+   "latency_s": 0.01906349999990198,
+   "output_chars": 34,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3cda84a9-06c2-494a-9460-f170892ce1dc",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3cda84a9-06c2-494a-9460-f170892ce1dc",
+     "content": "8 tables in database codebase_community:\n- badges (79,851 rows, 4 columns): Id, UserId, Name, Date\n- comments (174,285 rows, 7 columns): Id, PostId, Score, Text, CreationDate, UserId, UserDisplayName\n- postHistory (303,155 rows, 9 columns): Id, PostHistoryTypeId, PostId, RevisionGUID, CreationDate, UserId, Text, Comment, UserDisplayName\n- postLinks (11,102 rows, 5 columns): Id, CreationDate, PostId, RelatedPostId, LinkTypeId\n- posts (91,966 rows, 21 columns): Id, PostTypeId, AcceptedAnswerId, CreaionDate, Score, ViewCount, Body, OwnerUserId, LasActivityDate, Title, \u2026\n- tags (1,032 rows, 5 columns): Id, TagName, Count, ExcerptPostId, WikiPostId\n- users (40,325 rows, 14 columns): Id, Reputation, CreationDate, DisplayName, LastAccessDate, WebsiteUrl, Location, AboutMe, Views, UpVotes, \u2026\n- votes (38,930 rows, 6 columns): Id, PostId, VoteTypeId, CreationDate, UserId, BountyAmount"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0b4a2538-ca8a-4ac3-95fe-f9d49e9b8e04",
+     "name": "describe_table",
+     "input": {
+      "table": "posts"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0b4a2538-ca8a-4ac3-95fe-f9d49e9b8e04",
+     "content": "Table posts: 91,966 rows\nForeign keys: ParentId -> posts.Id; OwnerUserId -> users.Id; LastEditorUserId -> users.Id\nColumns:\n- \"Id\" BIGINT, ~89,998 distinct, range 1 .. 115378 | the post id\n- \"PostTypeId\" BIGINT, ~7 distinct, range 1 .. 7 | Post Type Id: the id of the post type\n- \"AcceptedAnswerId\" BIGINT, 84% null, ~14,743 distinct, range 5 .. 115345 | Accepted Answer Id: the accepted answer id of the post\n- \"CreaionDate\" VARCHAR, ~93,139 distinct, e.g. '2013-08-11 17:01:04.0', '2010-07-19 19:28:12.0', '2010-07-19 19:43:20.0' | Creation Date: the creation date of the post\n- \"Score\" BIGINT, ~130 distinct, range -19 .. 192 | the score of the post\n- \"ViewCount\" BIGINT, 53% null, ~3,576 distinct, range 1 .. 175495 | View Count: the view count of the post | values: commonsense evidence: Higher view count means the post has higher popularity\n- \"Body\" VARCHAR, 0% null, ~87,751 distinct, e.g. '<p><a href=\"http://en.wikipedia.org/wiki/Proportional_hazar\u2026', '<p><a href=\"http://www.math.umass.edu/~lavine/Book/book.htm\u2026', '<p>Actually, <strong>frequent itemset mining</strong> may b\u2026' | the body of the post\n- \"OwnerUserId\" BIGINT, 2% null, ~20,971 distinct, range -1 .. 55746 | Owner User Id: the id of the owner user\n- \"LasActivityDate\" VARCHAR, ~73,456 distinct, e.g. '2011-01-03 11:13:42.0', '2014-08-26 14:01:02.0', '2011-07-22 15:30:25.0' | Last Activity Date: the last activity date\n- \"Title\" VARCHAR, 53% null, ~44,584 distinct, e.g. 'A reliable measure of series similarity - correlation just \u2026', 'Algorithm for rating books: Relative perception', 'Anomaly/outlier detection using fuzzy clustering' | the title of the post\n- \"Tags\" VARCHAR, 53% null, ~30,904 distinct, e.g. '<regression>', '<r>', '<probability>' | the tag of the post\n- \"AnswerCount\" BIGINT, 53% null, ~31 distinct, range 0 .. 136 | Answer Count: the total number of answers of the post\n- \"CommentCount\" BIGINT, ~40 distinct, range 0 .. 45 | Comment Count: the total number of comments of the post\n- \"FavoriteCount\" BIGINT, 86% null, ~78 distinct, range 0 .. 233 | Favorite Count: the total number of favorites of the post | values: commonsense evidence: more favorite count refers to more valuable posts.\n- \"LastEditorUserId\" BIGINT, 52% null, ~6,250 distinct, range -1 .. 55733 | Last Editor User Id: the id of the last editor\n- \"LastEditDate\" VARCHAR, 51% null, ~43,388 distinct, e.g. '2014-04-23 13:43:43.0', '2010-10-28 07:46:12.0', '2011-03-11 19:34:18.0' | Last Edit Date: the last edit date\n- \"CommunityOwnedDate\" VARCHAR, 97% null, ~1,920 distinct, e.g. '2010-08-01 18:56:25.0', '2010-08-16 13:01:42.0', '2011-06-01 03:42:00.0' | Community Owned Date: the community owned date\n- \"ParentId\" BIGINT, 48% null, ~28,684 distinct, range 1 .. 115375 | the id of the parent post | values: commonsense evidence: If the parent id is null, the post is the root post. Otherwise, the post is the child post of other post.\n- \"ClosedDate\" VARCHAR, 98% null, ~1,602 distinct, e.g. '2010-07-19 20:19:46.0', '2010-07-20 00:21:48.0', '2010-07-29 12:38:50.0' | Closed Date: the closed date of the post | values: commonsense evidence: if ClosedDate is null or empty, it means this post is not well-finished if CloseDate is not null or empty, it means this post has well-finished.\n- \"OwnerDisplayName\" VARCHAR, 97% null, ~1,594 distinct, e.g. 'user28', 'user25658', 'user5644' | Owner Display Name: the display name of the post owner\n- \"LastEditorDisplayName\" VARCHAR, 99% null, ~59 distinct, e.g. 'user10525', 'user28', 'user5644' | Last Editor Display Name: the display name of the last editor"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e7083b80-a3ca-4af9-8c1f-83bd545dcd44",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT Id, OwnerUserId, FavoriteCount, CreaionDate\nFROM posts\nWHERE CreaionDate LIKE '2010-%'\nORDER BY FavoriteCount DESC\nLIMIT 10;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e7083b80-a3ca-4af9-8c1f-83bd545dcd44",
+     "content": "10 rows\nId | OwnerUserId | FavoriteCount | CreaionDate\n1595 | 890 | 233 | 2010-08-12 10:46:45.0\n2691 | 851 | 190 | 2010-09-15 20:05:55.0\n6 | 5 | 137 | 2010-07-19 19:14:44.0\n423 | 5 | 135 | 2010-07-21 15:13:21.0\n726 | 223 | 127 | 2010-07-27 06:20:38.0\n4551 | 364 | 113 | 2010-11-15 18:46:37.0\n138 | 142 | 111 | 2010-07-19 21:38:10.0\n2492 | 795 | 80 | 2010-09-08 17:47:21.0\n7 | 38 | 79 | 2010-07-19 19:15:59.0\n125 | 5 | 78 | 2010-07-19 21:18:12.0"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-27972d98-542f-4655-95dd-b57c957fe779",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DisplayName\nFROM users\nWHERE Id = 890;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-27972d98-542f-4655-95dd-b57c957fe779",
+     "content": "1 row\nDisplayName\nFabian Fagerholm"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-af12da6b-6ca2-406d-aaa5-380cf7b490ab",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT p.Id AS PostId, u.DisplayName AS OwnerDisplayName\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.CreaionDate LIKE '2010-%'\nORDER BY p.FavoriteCount DESC NULLS LAST\nLIMIT 1;"
+     }
+    }
+   ]
+  }
+ ]
+}

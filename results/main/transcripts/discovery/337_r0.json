@@ -1,0 +1,243 @@
+{
+ "prompt": "Database: superhero\nQuestion: Among all superheroes with recorded height from 150 through 180 cm, what percentage were published by Marvel Comics? Round to two decimals.",
+ "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) FROM superhero AS s LEFT JOIN publisher AS p ON p.id = s.publisher_id WHERE s.height_cm BETWEEN 150 AND 180",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(\n  COUNT(*) FILTER (WHERE s.publisher_id = 13)::DOUBLE / COUNT(*) * 100.0, 2\n) AS marvel_percentage\nFROM superhero s\nWHERE s.height_cm IS NOT NULL\n  AND s.height_cm <> 0\n  AND s.height_cm BETWEEN 150 AND 180;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 8974,
+  "output_tokens": 639,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 11.025142999995296,
+  "tool_time_s": 0.1179149999989022,
+  "wall_time_s": 11.144548399999621,
+  "rate_limit_wait_s": 255.64356699999917,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 6,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.011497600000438979,
+   "output_chars": 657,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "superhero"
+   },
+   "latency_s": 0.009555000000545988,
+   "output_chars": 2134,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "publisher"
+   },
+   "latency_s": 0.005687799999577692,
+   "output_chars": 223,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT id, publisher_name FROM publisher WHERE publisher_name ILIKE '%marvel%';"
+   },
+   "latency_s": 0.05124490000162041,
+   "output_chars": 44,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT COUNT(*) AS total_recorded FROM superhero WHERE height_cm IS NOT NULL AND height_cm <> 0 AND height_cm BETWEEN 150 AND 180;"
+   },
+   "latency_s": 0.029700699997192714,
+   "output_chars": 24,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) FILTER (WHERE s.publisher_id = 13)::DOUBLE / COUNT(*) * 100.0 AS marvel_pct\nFROM superhero s\nWHERE s.height_cm IS NOT NULL AND s.height_cm <> 0 AND s.height_cm BETWEEN 150 AND 180;"
+   },
+   "latency_s": 0.010228999999526422,
+   "output_chars": 28,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-acc39662-20e0-4c99-9253-8beb80a516b5",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-acc39662-20e0-4c99-9253-8beb80a516b5",
+     "content": "10 tables in database superhero:\n- alignment (4 rows, 2 columns): id, alignment\n- attribute (6 rows, 2 columns): id, attribute_name\n- colour (35 rows, 2 columns): id, colour\n- gender (3 rows, 2 columns): id, gender\n- hero_attribute (3,738 rows, 3 columns): hero_id, attribute_id, attribute_value\n- hero_power (5,825 rows, 2 columns): hero_id, power_id\n- publisher (25 rows, 2 columns): id, publisher_name\n- race (61 rows, 2 columns): id, race\n- superhero (750 rows, 12 columns): id, superhero_name, full_name, gender_id, eye_colour_id, hair_colour_id, skin_colour_id, race_id, publisher_id, alignment_id, \u2026\n- superpower (167 rows, 2 columns): id, power_name"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3c20c0ee-5f29-4ffa-bd73-6facab3bebdf",
+     "name": "describe_table",
+     "input": {
+      "table": "superhero"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-21d7f4b9-05f5-4fce-8ef0-5386f7a4d965",
+     "name": "describe_table",
+     "input": {
+      "table": "publisher"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3c20c0ee-5f29-4ffa-bd73-6facab3bebdf",
+     "content": "Table superhero: 750 rows\nForeign keys: skin_colour_id -> colour.id; race_id -> race.id; publisher_id -> publisher.id; hair_colour_id -> colour.id; gender_id -> gender.id; eye_colour_id -> colour.id; alignment_id -> alignment.id\nColumns:\n- \"id\" BIGINT, ~749 distinct, range 1 .. 756 | the unique identifier of the superhero\n- \"superhero_name\" VARCHAR, ~724 distinct, e.g. 'Atlas', 'Angel', 'Ares' | superhero name: the name of the superhero\n- \"full_name\" VARCHAR, 16% null, ~477 distinct, e.g. '-', 'Bartholomew Allen II', 'Richard John Grayson' | full name: the full name of the superhero | values: commonsense evidence: The full name of a person typically consists of their given name, also known as their first name or personal name, and their surname, also known as their last name or family name. For example, if someone's given name is \"John\" and their surname is \"Smith,\" their full name woul\u2026\n- \"gender_id\" BIGINT, ~3 distinct, range 1 .. 3 | gender id: the id of the superhero's gender\n- \"eye_colour_id\" BIGINT, ~21 distinct, range 1 .. 35 | eye colour id: the id of the superhero's eye color\n- \"hair_colour_id\" BIGINT, ~26 distinct, range 1 .. 33 | hair colour id: the id of the superhero's hair color\n- \"skin_colour_id\" BIGINT, ~16 distinct, range 1 .. 33 | skin colour id: the id of the superhero's skin color\n- \"race_id\" BIGINT, 1% null, ~61 distinct, range 1 .. 61 | race id: the id of the superhero's race\n- \"publisher_id\" BIGINT, 0% null, ~25 distinct, range 1 .. 25 | publisher id: the id of the publisher\n- \"alignment_id\" BIGINT, 1% null, ~3 distinct, range 1 .. 3 | alignment id: the id of the superhero's alignment\n- \"height_cm\" BIGINT, 8% null, ~57 distinct, range 0 .. 30480 | height cm: the height of the superhero | values: commonsense evidence: The unit of height is centimeter. If the height_cm is NULL or 0, it means the height of the superhero is missing.\n- \"weight_kg\" BIGINT, 9% null, ~144 distinct, range 0 .. 90000000 | weight kg: the weight of the superhero | values: commonsense evidence: The unit of weight is kilogram. If the weight_kg is NULL or 0, it means the weight of the superhero is missing."
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-21d7f4b9-05f5-4fce-8ef0-5386f7a4d965",
+     "content": "Table publisher: 25 rows\nColumns:\n- \"id\" BIGINT, ~25 distinct, range 1 .. 25 | the unique identifier of the publisher\n- \"publisher_name\" VARCHAR, ~24 distinct, e.g. '', 'ABC Studios', 'DC Comics' | the name of the publisher"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-15ada141-9dfb-4d39-84d4-f7f9e77cdc63",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT id, publisher_name FROM publisher WHERE publisher_name ILIKE '%marvel%';"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8ce6e372-95df-423e-95cf-622d4f8afd39",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT COUNT(*) AS total_recorded FROM superhero WHERE height_cm IS NOT NULL AND height_cm <> 0 AND height_cm BETWEEN 150 AND 180;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-15ada141-9dfb-4d39-84d4-f7f9e77cdc63",
+     "content": "1 row\nid | publisher_name\n13 | Marvel Comics"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8ce6e372-95df-423e-95cf-622d4f8afd39",
+     "content": "1 row\ntotal_recorded\n230"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-7ef075d7-4e98-4696-868f-2e78eae65abf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) FILTER (WHERE s.publisher_id = 13)::DOUBLE / COUNT(*) * 100.0 AS marvel_pct\nFROM superhero s\nWHERE s.height_cm IS NOT NULL AND s.height_cm <> 0 AND s.height_cm BETWEEN 150 AND 180;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-7ef075d7-4e98-4696-868f-2e78eae65abf",
+     "content": "1 row\nmarvel_pct\n60.86956522"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-2cb3c380-8d3b-4ef1-ac10-2e86291195ba",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(\n  COUNT(*) FILTER (WHERE s.publisher_id = 13)::DOUBLE / COUNT(*) * 100.0, 2\n) AS marvel_percentage\nFROM superhero s\nWHERE s.height_cm IS NOT NULL\n  AND s.height_cm <> 0\n  AND s.height_cm BETWEEN 150 AND 180;"
+     }
+    }
+   ]
+  }
+ ]
+}

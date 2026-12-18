@@ -1,0 +1,274 @@
+{
+ "prompt": "Database: financial\nQuestion: I'm profiling our East Bohemia branch districts that serve younger clients for a youth-product campaign. A district counts as serving a client when the client holds an account at a branch located in that district - it's the branch location that matters, not the client's home district. For the East Bohemia districts that serve at least one client born in the 1980s (birth years 1980 through 1989), please give me: the average of those districts' average salaries, rounded to two decimal places, and the number of such districts.\nHint: East Bohemia refers to the districts in the East Bohemia region of the Czech Republic.",
+ "gold_sql": "SELECT ROUND(AVG(x.A11), 2) AS avg_salary, COUNT(*) AS district_count FROM (SELECT DISTINCT T1.district_id, T1.A11 FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T1.A3 = 'east Bohemia' AND STRFTIME('%Y', T4.birth_date) BETWEEN '1980' AND '1989') AS x",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "WITH clients_80s AS (\n  SELECT client_id FROM client\n  WHERE birth_date >= DATE '1980-01-01' AND birth_date < DATE '1990-01-01'\n),\nserved_districts AS (\n  SELECT DISTINCT a.district_id AS district_id\n  FROM clients_80s c\n  JOIN disp d ON d.client_id = c.client_id\n  JOIN account a ON a.account_id = d.account_id\n)\nSELECT ROUND(AVG(d.\"A11\")::numeric, 2) AS avg_average_salary, COUNT(*) AS district_count\nFROM served_districts s\nJOIN district d ON d.district_id = s.district_id\nWHERE d.\"A3\" = 'east Bohemia';",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 10734,
+  "output_tokens": 1924,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 48.66288820002228,
+  "tool_time_s": 0.1063596997410059,
+  "wall_time_s": 48.77135289926082,
+  "rate_limit_wait_s": 287.9453154010698,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 5
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.011480899527668953,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "district"
+   },
+   "latency_s": 0.010860400274395943,
+   "output_chars": 1756,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT \"A3\" FROM district ORDER BY \"A3\";"
+   },
+   "latency_s": 0.02244490012526512,
+   "output_chars": 139,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM client LIMIT 3;"
+   },
+   "latency_s": 0.009391999803483486,
+   "output_chars": 206,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM account LIMIT 3;"
+   },
+   "latency_s": 0.007286500185728073,
+   "output_chars": 247,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM disp LIMIT 3;"
+   },
+   "latency_s": 0.007006499916315079,
+   "output_chars": 184,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH clients_80s AS (\n  SELECT client_id FROM client\n  WHERE birth_date >= DATE '1980-01-01' AND birth_date < DATE '1990-01-01'\n),\nserved_districts AS (\n  SELECT DISTINCT a.district_id AS district_id\n  FROM clients_80s c\n  JOIN disp d ON d.client_id = c.client_id\n  JOIN account a ON a.account_id = d.account_id\n)\nSELECT ROUND(AVG(d.\"A11\")::numeric, 2) AS avg_average_salary, COUNT(*) AS district_count\nFROM served_districts s\nJOIN district d ON d.district_id = s.district_id\nWHERE d.\"A3\" = 'east Bohemia';"
+   },
+   "latency_s": 0.03788849990814924,
+   "output_chars": 124,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cdcd3b62-29a4-4097-81e9-ca4f7dfd770b",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cdcd3b62-29a4-4097-81e9-ca4f7dfd770b",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-fdcf3af9-c855-492e-87f0-e11176a8c285",
+     "name": "describe_table",
+     "input": {
+      "table": "district"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-fdcf3af9-c855-492e-87f0-e11176a8c285",
+     "content": "Table district: 77 rows\nColumns:\n- \"district_id\" BIGINT, ~78 distinct, range 1 .. 77 | location of branch: location of branch\n- \"A2\" VARCHAR, ~76 distinct, e.g. 'Benesov', 'Beroun', 'Blansko' | district_name: district_name\n- \"A3\" VARCHAR, ~8 distinct, e.g. 'south Moravia', 'central Bohemia', 'east Bohemia' | region: region\n- \"A4\" VARCHAR, ~76 distinct, e.g. '102609', '103347', '105058' | number of inhabitants\n- \"A5\" VARCHAR, ~53 distinct, e.g. '0', '38', '60' | no. of municipalities with inhabitants < 499: municipality < district < region\n- \"A6\" VARCHAR, ~37 distinct, e.g. '26', '41', '16' | no. of municipalities with inhabitants 500-1999: municipality < district < region\n- \"A7\" VARCHAR, ~17 distinct, e.g. '4', '6', '7' | no. of municipalities with inhabitants 2000-9999: municipality < district < region\n- \"A8\" BIGINT, ~6 distinct, range 0 .. 5 | no. of municipalities with inhabitants > 10000: municipality < district < region\n- \"A9\" BIGINT, ~11 distinct, range 1 .. 11 | values: not useful\n- \"A10\" DOUBLE, ~71 distinct, range 33.9 .. 100.0 | ratio of urban inhabitants: ratio of urban inhabitants\n- \"A11\" BIGINT, ~73 distinct, range 8110 .. 12541 | average salary: average salary\n- \"A12\" DOUBLE, 1% null, ~40 distinct, range 0.2 .. 7.3 | unemployment rate 1995: unemployment rate 1995\n- \"A13\" DOUBLE, ~74 distinct, range 0.43 .. 9.4 | unemployment rate 1996: unemployment rate 1996\n- \"A14\" BIGINT, ~45 distinct, range 81 .. 167 | no. of entrepreneurs per 1000 inhabitants: no. of entrepreneurs per 1000 inhabitants\n- \"A15\" BIGINT, 1% null, ~74 distinct, range 818 .. 85677 | no. of committed crimes 1995: no. of committed crimes 1995\n- \"A16\" BIGINT, ~77 distinct, range 888 .. 99107 | no. of committed crimes 1996: no. of committed crimes 1996"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-bb644bd6-3678-43b1-87ed-fa127161ffb0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT \"A3\" FROM district ORDER BY \"A3\";"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-80899024-21f3-4bba-b9a5-cd27257515ef",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM client LIMIT 3;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d76558e7-c130-4f64-b028-9e61eb948aad",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM account LIMIT 3;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9ef597d0-441e-434c-842a-3f49c1992103",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM disp LIMIT 3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-bb644bd6-3678-43b1-87ed-fa127161ffb0",
+     "content": "8 rows\nColumn types: A3 VARCHAR\nA3\nPrague\ncentral Bohemia\neast Bohemia\nnorth Bohemia\nnorth Moravia\nsouth Bohemia\nsouth Moravia\nwest Bohemia"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-80899024-21f3-4bba-b9a5-cd27257515ef",
+     "content": "3 rows\nColumn types: client_id BIGINT, gender VARCHAR, birth_date DATE, district_id BIGINT\nclient_id | gender | birth_date | district_id\n1 | F | 1970-12-13 | 18\n2 | M | 1945-02-04 | 1\n3 | F | 1940-10-09 | 1"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d76558e7-c130-4f64-b028-9e61eb948aad",
+     "content": "3 rows\nColumn types: account_id BIGINT, district_id BIGINT, frequency VARCHAR, date DATE\naccount_id | district_id | frequency | date\n1 | 18 | POPLATEK MESICNE | 1995-03-24\n2 | 1 | POPLATEK MESICNE | 1993-02-26\n3 | 5 | POPLATEK MESICNE | 1997-07-07"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-9ef597d0-441e-434c-842a-3f49c1992103",
+     "content": "3 rows\nColumn types: disp_id BIGINT, client_id BIGINT, account_id BIGINT, type VARCHAR\ndisp_id | client_id | account_id | type\n1 | 1 | 1 | OWNER\n2 | 2 | 2 | OWNER\n3 | 3 | 2 | DISPONENT"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5e3802e4-1508-4423-8a6c-623896f14b01",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH clients_80s AS (\n  SELECT client_id FROM client\n  WHERE birth_date >= DATE '1980-01-01' AND birth_date < DATE '1990-01-01'\n),\nserved_districts AS (\n  SELECT DISTINCT a.district_id AS district_id\n  FROM clients_80s c\n  JOIN disp d ON d.client_id = c.client_id\n  JOIN account a ON a.account_id = d.account_id\n)\nSELECT ROUND(AVG(d.\"A11\")::numeric, 2) AS avg_average_salary, COUNT(*) AS district_count\nFROM served_districts s\nJOIN district d ON d.district_id = s.district_id\nWHERE d.\"A3\" = 'east Bohemia';"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5e3802e4-1508-4423-8a6c-623896f14b01",
+     "content": "1 row\nColumn types: avg_average_salary DECIMAL(18,2), district_count BIGINT\navg_average_salary | district_count\n8618.20 | 10"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The query works correctly. It identifies clients born 1980\u20131989, finds the branches (accounts) they hold via disp, takes the branch's district (not the client's home district), filters to East Bohemia region, and averages those districts' average salaries.\n\nResult: 10 East Bohemia districts serve at least one client born in the 1980s, with an average average salary of 8,618.20.\n",
+     "id": "",
+     "name": "",
+     "input": {}
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-9573e76d-0505-4b57-984d-a2d4594c2e33",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH clients_80s AS (\n  SELECT client_id FROM client\n  WHERE birth_date >= DATE '1980-01-01' AND birth_date < DATE '1990-01-01'\n),\nserved_districts AS (\n  SELECT DISTINCT a.district_id AS district_id\n  FROM clients_80s c\n  JOIN disp d ON d.client_id = c.client_id\n  JOIN account a ON a.account_id = d.account_id\n)\nSELECT ROUND(AVG(d.\"A11\")::numeric, 2) AS avg_average_salary, COUNT(*) AS district_count\nFROM served_districts s\nJOIN district d ON d.district_id = s.district_id\nWHERE d.\"A3\" = 'east Bohemia';"
+     }
+    }
+   ]
+  }
+ ]
+}

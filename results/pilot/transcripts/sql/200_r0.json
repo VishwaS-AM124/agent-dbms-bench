@@ -1,0 +1,293 @@
+{
+ "prompt": "Database: financial\nQuestion: For each account-disposition type other than OWNER found in districts with average salary above 8000 and at most 9000, give the type and the number of distinct associated accounts.",
+ "gold_sql": "SELECT d.type, COUNT(DISTINCT a.account_id) FROM district AS x JOIN account AS a ON a.district_id = x.district_id JOIN disp AS d ON d.account_id = a.account_id WHERE d.type <> 'OWNER' AND x.A11 > 8000 AND x.A11 <= 9000 GROUP BY d.type ORDER BY d.type",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT d.type, COUNT(DISTINCT d.account_id) AS num_accounts\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district dist ON dist.district_id = a.district_id\nWHERE dist.A11 > 8000 AND dist.A11 <= 9000\n  AND d.type <> 'OWNER'\nGROUP BY d.type;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 6153,
+  "output_tokens": 2046,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 28.874555099755526,
+  "tool_time_s": 0.1197695005685091,
+  "wall_time_s": 28.9956829007715,
+  "rate_limit_wait_s": 38.700341399759054,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 8,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 8
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.03681370057165623,
+   "output_chars": 62,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE disp;"
+   },
+   "latency_s": 0.00981029961258173,
+   "output_chars": 242,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE district;"
+   },
+   "latency_s": 0.009731000289320946,
+   "output_chars": 710,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE account;"
+   },
+   "latency_s": 0.006594199687242508,
+   "output_chars": 244,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE client;"
+   },
+   "latency_s": 0.005247199907898903,
+   "output_chars": 246,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM district LIMIT 5;"
+   },
+   "latency_s": 0.01498660072684288,
+   "output_chars": 629,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT type FROM disp;"
+   },
+   "latency_s": 0.010089999996125698,
+   "output_chars": 27,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT d.type, COUNT(DISTINCT d.account_id) AS num_accounts\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district dist ON dist.district_id = a.district_id\nWHERE dist.A11 > 8000 AND dist.A11 <= 9000\n  AND d.type <> 'OWNER'\nGROUP BY d.type;"
+   },
+   "latency_s": 0.02649649977684021,
+   "output_chars": 41,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3f54754b-e5db-4ef0-aca7-c36c1d122e9a",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3f54754b-e5db-4ef0-aca7-c36c1d122e9a",
+     "content": "8 rows\nname\naccount\ncard\nclient\ndisp\ndistrict\nloan\norder\ntrans"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-17f53f2b-1d97-4a3e-8de3-2aadd1c8b717",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE disp;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-80cf59a1-7240-4788-8758-b711afd0f3b6",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE district;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a2f1b51a-ff18-4cba-8896-8edb6c23b463",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE account;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-952a36a3-f43a-4185-802c-c61c13d70094",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE client;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-17f53f2b-1d97-4a3e-8de3-2aadd1c8b717",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\ndisp_id | BIGINT | YES | NULL | NULL | NULL\nclient_id | BIGINT | YES | NULL | NULL | NULL\naccount_id | BIGINT | YES | NULL | NULL | NULL\ntype | VARCHAR | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-80cf59a1-7240-4788-8758-b711afd0f3b6",
+     "content": "16 rows\ncolumn_name | column_type | null | key | default | extra\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nA2 | VARCHAR | YES | NULL | NULL | NULL\nA3 | VARCHAR | YES | NULL | NULL | NULL\nA4 | VARCHAR | YES | NULL | NULL | NULL\nA5 | VARCHAR | YES | NULL | NULL | NULL\nA6 | VARCHAR | YES | NULL | NULL | NULL\nA7 | VARCHAR | YES | NULL | NULL | NULL\nA8 | BIGINT | YES | NULL | NULL | NULL\nA9 | BIGINT | YES | NULL | NULL | NULL\nA10 | DOUBLE | YES | NULL | NULL | NULL\nA11 | BIGINT | YES | NULL | NULL | NULL\nA12 | DOUBLE | YES | NULL | NULL | NULL\nA13 | DOUBLE | YES | NULL | NULL | NULL\nA14 | BIGINT | YES | NULL | NULL | NULL\nA15 | BIGINT | YES | NULL | NULL | NULL\nA16 | BIGINT | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a2f1b51a-ff18-4cba-8896-8edb6c23b463",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\naccount_id | BIGINT | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL\nfrequency | VARCHAR | YES | NULL | NULL | NULL\ndate | DATE | YES | NULL | NULL | NULL"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-952a36a3-f43a-4185-802c-c61c13d70094",
+     "content": "4 rows\ncolumn_name | column_type | null | key | default | extra\nclient_id | BIGINT | YES | NULL | NULL | NULL\ngender | VARCHAR | YES | NULL | NULL | NULL\nbirth_date | DATE | YES | NULL | NULL | NULL\ndistrict_id | BIGINT | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f0896a9c-faf1-450a-a93f-d50f22ab8dcb",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM district LIMIT 5;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-633a7a8d-4c3f-4f55-b62a-b4988f806f51",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT type FROM disp;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f0896a9c-faf1-450a-a93f-d50f22ab8dcb",
+     "content": "5 rows\ndistrict_id | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | A11 | A12 | A13 | A14 | A15 | A16\n1 | Hl.m. Praha | Prague | 1204953 | 0 | 0 | 0 | 1 | 1 | 100 | 12541 | 0.2 | 0.43 | 167 | 85677 | 99107\n2 | Benesov | central Bohemia | 88884 | 80 | 26 | 6 | 2 | 5 | 46.7 | 8507 | 1.6 | 1.85 | 132 | 2159 | 2674\n3 | Beroun | central Bohemia | 75232 | 55 | 26 | 4 | 1 | 5 | 41.7 | 8980 | 1.9 | 2.21 | 111 | 2824 | 2813\n4 | Kladno | central Bohemia | 149893 | 63 | 29 | 6 | 2 | 6 | 67.4 | 9753 | 4.6 | 5.05 | 109 | 5244 | 5892\n5 | Kolin | central Bohemia | 95616 | 65 | 30 | 4 | 1 | 6 | 51.4 | 9307 | 3.8 | 4.43 | 118 | 2616 | 3040"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-633a7a8d-4c3f-4f55-b62a-b4988f806f51",
+     "content": "2 rows\ntype\nOWNER\nDISPONENT"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-cb64a0ab-582a-4687-a4a7-026edbe2fdaa",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT d.type, COUNT(DISTINCT d.account_id) AS num_accounts\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district dist ON dist.district_id = a.district_id\nWHERE dist.A11 > 8000 AND dist.A11 <= 9000\n  AND d.type <> 'OWNER'\nGROUP BY d.type;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-cb64a0ab-582a-4687-a4a7-026edbe2fdaa",
+     "content": "1 row\ntype | num_accounts\nDISPONENT | 461"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d59e3c25-69d7-42bd-b671-33a78c4b5f79",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT d.type, COUNT(DISTINCT d.account_id) AS num_accounts\nFROM disp d\nJOIN account a ON a.account_id = d.account_id\nJOIN district dist ON dist.district_id = a.district_id\nWHERE dist.A11 > 8000 AND dist.A11 <= 9000\n  AND d.type <> 'OWNER'\nGROUP BY d.type;"
+     }
+    }
+   ]
+  }
+ ]
+}

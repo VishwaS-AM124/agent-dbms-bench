@@ -1,0 +1,280 @@
+{
+ "prompt": "Database: debit_card_specializing\nQuestion: Among EUR-paying customers in the SME, LAM, and KAM segments, which segments had the highest and lowest percentage increase in total consumption from 2012 to 2013? Return each extreme segment and its increase percentage, rounded to two decimal places; include ties.",
+ "gold_sql": "WITH annual AS ( SELECT c.Segment, SUM(CASE WHEN SUBSTR(y.Date, 1, 4) = '2012' THEN y.Consumption ELSE 0 END) AS total_2012, SUM(CASE WHEN SUBSTR(y.Date, 1, 4) = '2013' THEN y.Consumption ELSE 0 END) AS total_2013 FROM customers AS c JOIN yearmonth AS y ON c.CustomerID = y.CustomerID WHERE c.Currency = 'EUR' AND c.Segment IN ('SME', 'LAM', 'KAM') AND SUBSTR(y.Date, 1, 4) IN ('2012', '2013') GROUP BY c.Segment ), rates AS ( SELECT Segment, ROUND(100.0 * (total_2013 - total_2012) / NULLIF(total_2012, 0), 2) AS increase_pct FROM annual WHERE total_2012 > 0 ), ranked AS ( SELECT Segment, increase_pct, RANK() OVER (ORDER BY increase_pct DESC) AS highest_rank, RANK() OVER (ORDER BY increase_pct ASC) AS lowest_rank FROM rates ) SELECT Segment, increase_pct FROM ranked WHERE highest_rank = 1 OR lowest_rank = 1 ORDER BY increase_pct DESC, Segment",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 2
+ },
+ "summary": {
+  "submitted_sql": "WITH base AS (\n  SELECT c.Segment,\n    SUM(CASE WHEN ym.Date BETWEEN '201201' AND '201212' THEN ym.Consumption END) AS cons2012,\n    SUM(CASE WHEN ym.Date BETWEEN '201301' AND '201312' THEN ym.Consumption END) AS cons2013\n  FROM customers c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE c.Currency = 'EUR' AND c.Segment IN ('SME','LAM','KAM')\n  GROUP BY c.Segment\n),\npct AS (\n  SELECT Segment,\n    ROUND((cons2013 - cons2012) / cons2012 * 100, 2) AS pct_increase\n  FROM base\n)\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MAX(pct_increase) FROM pct)\nUNION ALL\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MIN(pct_increase) FROM pct);",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 10871,
+  "output_tokens": 2325,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 29.494964500001515,
+  "tool_time_s": 0.21131369999420713,
+  "wall_time_s": 29.70788249999896,
+  "rate_limit_wait_s": 256.39379069999995,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.003931199997168733,
+   "output_chars": 447,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "customers"
+   },
+   "latency_s": 0.013087600000289967,
+   "output_chars": 284,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "yearmonth"
+   },
+   "latency_s": 0.00691960000040126,
+   "output_chars": 369,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Segment, Currency FROM customers ORDER BY Segment, Currency;"
+   },
+   "latency_s": 0.05503139999927953,
+   "output_chars": 85,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT DISTINCT Date FROM yearmonth ORDER BY Date LIMIT 50;"
+   },
+   "latency_s": 0.012690499999735039,
+   "output_chars": 171,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH cust AS (\n  SELECT CustomerID, Segment FROM customers\n  WHERE Currency = 'EUR' AND Segment IN ('SME','LAM','KAM')\n),\ny2012 AS (\n  SELECT c.Segment, SUM(ym.Consumption) AS cons2012\n  FROM cust c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE ym.Date BETWEEN '201201' AND '201212'\n  GROUP BY c.Segment\n),\ny2013 AS (\n  SELECT c.Segment, SUM(ym.Consumption) AS cons2013\n  FROM cust c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE ym.Date BETWEEN '201301' AND '201312'\n  GROUP BY c.Segment\n)\nSELECT c2012.Segment,\n       c2012.cons2012,\n       c2013.cons2013,\n       CASE WHEN c2012.cons2012 <> 0 THEN (c2013.cons2013 - c2012.cons2012) / c2012.cons2012 * 100 END AS pct_increase\nFROM y2012 c2012 JOIN y2013 c2013 ON c2013.Segment = c2012.Segment;"
+   },
+   "latency_s": 0.037713899997470435,
+   "output_chars": 180,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "WITH base AS (\n  SELECT c.Segment,\n    SUM(CASE WHEN ym.Date BETWEEN '201201' AND '201212' THEN ym.Consumption END) AS cons2012,\n    SUM(CASE WHEN ym.Date BETWEEN '201301' AND '201312' THEN ym.Consumption END) AS cons2013\n  FROM customers c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE c.Currency = 'EUR' AND c.Segment IN ('SME','LAM','KAM')\n  GROUP BY c.Segment\n),\npct AS (\n  SELECT Segment,\n    ROUND((cons2013 - cons2012) / cons2012 * 100, 2) AS pct_increase\n  FROM base\n)\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MAX(pct_increase) FROM pct)\nUNION ALL\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MIN(pct_increase) FROM pct);"
+   },
+   "latency_s": 0.08193949999986216,
+   "output_chars": 55,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e8c07f2d-bd90-4e04-87ad-592715b8bdbd",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e8c07f2d-bd90-4e04-87ad-592715b8bdbd",
+     "content": "5 tables in database debit_card_specializing:\n- customers (32,461 rows, 3 columns): CustomerID, Segment, Currency\n- gasstations (5,716 rows, 4 columns): GasStationID, ChainID, Country, Segment\n- products (591 rows, 2 columns): ProductID, Description\n- transactions_1k (1,000 rows, 9 columns): TransactionID, Date, Time, CustomerID, CardID, GasStationID, ProductID, Amount, Price\n- yearmonth (383,282 rows, 3 columns): CustomerID, Date, Consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a1f349b9-bc0f-40ab-b388-7c815ed025e1",
+     "name": "describe_table",
+     "input": {
+      "table": "customers"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-038a862a-b713-4a48-8558-767ad860799b",
+     "name": "describe_table",
+     "input": {
+      "table": "yearmonth"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a1f349b9-bc0f-40ab-b388-7c815ed025e1",
+     "content": "Table customers: 32,461 rows\nColumns:\n- \"CustomerID\" BIGINT, ~32,658 distinct, range 3 .. 53314 | identification of the customer\n- \"Segment\" VARCHAR, ~3 distinct, e.g. 'SME', 'LAM', 'KAM' | client segment: client segment\n- \"Currency\" VARCHAR, ~2 distinct, e.g. 'CZK', 'EUR' | Currency"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-038a862a-b713-4a48-8558-767ad860799b",
+     "content": "Table yearmonth: 383,282 rows\nForeign keys: CustomerID -> customers.CustomerID; CustomerID -> customers.CustomerID\nColumns:\n- \"CustomerID\" BIGINT, ~30,834 distinct, range 5 .. 52353 | Customer ID: Customer ID\n- \"Date\" VARCHAR, ~21 distinct, e.g. '201305', '201304', '201306' | Date\n- \"Consumption\" DOUBLE, ~268,280 distinct, range -582092.86 .. 2052187.11 | consumption"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-907c0759-ed6e-42d2-9d54-1a2e2372e4f0",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Segment, Currency FROM customers ORDER BY Segment, Currency;"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-5b341ca6-22b7-4ca7-a218-f991466cd3ac",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT DISTINCT Date FROM yearmonth ORDER BY Date LIMIT 50;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-907c0759-ed6e-42d2-9d54-1a2e2372e4f0",
+     "content": "6 rows\nSegment | Currency\nKAM | CZK\nKAM | EUR\nLAM | CZK\nLAM | EUR\nSME | CZK\nSME | EUR"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-5b341ca6-22b7-4ca7-a218-f991466cd3ac",
+     "content": "21 rows (showing first 20)\nDate\n201112\n201201\n201202\n201203\n201204\n201205\n201206\n201207\n201208\n201209\n201301\n201302\n201303\n201304\n201305\n201306\n201307\n201308\n201309\n201310"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ba01fd14-9a40-4379-887d-cd2fd6567c61",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH cust AS (\n  SELECT CustomerID, Segment FROM customers\n  WHERE Currency = 'EUR' AND Segment IN ('SME','LAM','KAM')\n),\ny2012 AS (\n  SELECT c.Segment, SUM(ym.Consumption) AS cons2012\n  FROM cust c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE ym.Date BETWEEN '201201' AND '201212'\n  GROUP BY c.Segment\n),\ny2013 AS (\n  SELECT c.Segment, SUM(ym.Consumption) AS cons2013\n  FROM cust c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE ym.Date BETWEEN '201301' AND '201312'\n  GROUP BY c.Segment\n)\nSELECT c2012.Segment,\n       c2012.cons2012,\n       c2013.cons2013,\n       CASE WHEN c2012.cons2012 <> 0 THEN (c2013.cons2013 - c2012.cons2012) / c2012.cons2012 * 100 END AS pct_increase\nFROM y2012 c2012 JOIN y2013 c2013 ON c2013.Segment = c2012.Segment;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ba01fd14-9a40-4379-887d-cd2fd6567c61",
+     "content": "3 rows\nSegment | cons2012 | cons2013 | pct_increase\nSME | 869537.52 | 7258151.96 | 734.7140627\nLAM | 676212.68 | 4326606.13 | 539.8291925\nKAM | 646663.61 | 4224041.47 | 553.2053767"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a2024b7e-7546-4ba3-b070-46ccfa98026c",
+     "name": "run_sql",
+     "input": {
+      "sql": "WITH base AS (\n  SELECT c.Segment,\n    SUM(CASE WHEN ym.Date BETWEEN '201201' AND '201212' THEN ym.Consumption END) AS cons2012,\n    SUM(CASE WHEN ym.Date BETWEEN '201301' AND '201312' THEN ym.Consumption END) AS cons2013\n  FROM customers c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE c.Currency = 'EUR' AND c.Segment IN ('SME','LAM','KAM')\n  GROUP BY c.Segment\n),\npct AS (\n  SELECT Segment,\n    ROUND((cons2013 - cons2012) / cons2012 * 100, 2) AS pct_increase\n  FROM base\n)\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MAX(pct_increase) FROM pct)\nUNION ALL\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MIN(pct_increase) FROM pct);"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a2024b7e-7546-4ba3-b070-46ccfa98026c",
+     "content": "2 rows\nSegment | pct_increase\nSME | 734.71\nLAM | 539.83"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-be330762-0103-43be-88ed-c53fda6f4569",
+     "name": "submit_answer",
+     "input": {
+      "sql": "WITH base AS (\n  SELECT c.Segment,\n    SUM(CASE WHEN ym.Date BETWEEN '201201' AND '201212' THEN ym.Consumption END) AS cons2012,\n    SUM(CASE WHEN ym.Date BETWEEN '201301' AND '201312' THEN ym.Consumption END) AS cons2013\n  FROM customers c JOIN yearmonth ym ON ym.CustomerID = c.CustomerID\n  WHERE c.Currency = 'EUR' AND c.Segment IN ('SME','LAM','KAM')\n  GROUP BY c.Segment\n),\npct AS (\n  SELECT Segment,\n    ROUND((cons2013 - cons2012) / cons2012 * 100, 2) AS pct_increase\n  FROM base\n)\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MAX(pct_increase) FROM pct)\nUNION ALL\nSELECT Segment, pct_increase FROM pct WHERE pct_increase = (SELECT MIN(pct_increase) FROM pct);"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "prompt": "Database: superhero\nQuestion: What is the average weight in kg of the Female heroes in the database? Round it to two decimal places, and skip any heroes whose weight is unknown. I just need that single number.\nHint: kg: kilograms",
+ "gold_sql": "SELECT ROUND(AVG(weight_kg), 2) AS average_weight_kg FROM superhero WHERE gender_id = (SELECT id FROM gender WHERE gender = 'Female') AND weight_kg > 0",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 1,
+  "gold_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(AVG(s.weight_kg)::DECIMAL, 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender ILIKE 'Female'\n  AND s.weight_kg IS NOT NULL;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 4258,
+  "output_tokens": 428,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 212.27646829932928,
+  "tool_time_s": 0.06394150014966726,
+  "wall_time_s": 212.34194990061224,
+  "rate_limit_wait_s": 155.33730869926512,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SHOW TABLES;"
+   },
+   "latency_s": 0.015053000301122665,
+   "output_chars": 108,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE superhero;"
+   },
+   "latency_s": 0.015901300124824047,
+   "output_chars": 634,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "DESCRIBE gender;"
+   },
+   "latency_s": 0.011753699742257595,
+   "output_chars": 146,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT ROUND(AVG(s.weight_kg)::DECIMAL, 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender ILIKE 'Female'\n  AND s.weight_kg IS NOT NULL;"
+   },
+   "latency_s": 0.021233499981462955,
+   "output_chars": 25,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-737729d1-62d7-498f-b2ff-1611eb92ed26",
+     "name": "run_sql",
+     "input": {
+      "sql": "SHOW TABLES;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-737729d1-62d7-498f-b2ff-1611eb92ed26",
+     "content": "10 rows\nname\nalignment\nattribute\ncolour\ngender\nhero_attribute\nhero_power\npublisher\nrace\nsuperhero\nsuperpower"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3d9c84c7-ced2-4427-9475-26c782c40b04",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE superhero;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3d9c84c7-ced2-4427-9475-26c782c40b04",
+     "content": "12 rows\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\nsuperhero_name | VARCHAR | YES | NULL | NULL | NULL\nfull_name | VARCHAR | YES | NULL | NULL | NULL\ngender_id | BIGINT | YES | NULL | NULL | NULL\neye_colour_id | BIGINT | YES | NULL | NULL | NULL\nhair_colour_id | BIGINT | YES | NULL | NULL | NULL\nskin_colour_id | BIGINT | YES | NULL | NULL | NULL\nrace_id | BIGINT | YES | NULL | NULL | NULL\npublisher_id | BIGINT | YES | NULL | NULL | NULL\nalignment_id | BIGINT | YES | NULL | NULL | NULL\nheight_cm | BIGINT | YES | NULL | NULL | NULL\nweight_kg | BIGINT | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-39d4d1e4-adb0-4e58-a96d-aa547685b264",
+     "name": "run_sql",
+     "input": {
+      "sql": "DESCRIBE gender;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-39d4d1e4-adb0-4e58-a96d-aa547685b264",
+     "content": "2 rows\ncolumn_name | column_type | null | key | default | extra\nid | BIGINT | YES | NULL | NULL | NULL\ngender | VARCHAR | YES | NULL | NULL | NULL"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ceb035ac-33be-4d3e-b9c2-8618c05bb366",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT ROUND(AVG(s.weight_kg)::DECIMAL, 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender ILIKE 'Female'\n  AND s.weight_kg IS NOT NULL;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-ceb035ac-33be-4d3e-b9c2-8618c05bb366",
+     "content": "1 row\navg_weight_kg\n60.78"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-875ebd82-8a82-4f7f-bbec-4e1ae6da3679",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(AVG(s.weight_kg)::DECIMAL, 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender ILIKE 'Female'\n  AND s.weight_kg IS NOT NULL;"
+     }
+    }
+   ]
+  }
+ ]
+}

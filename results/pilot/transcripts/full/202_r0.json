@@ -1,0 +1,157 @@
+{
+ "prompt": "Database: financial\nQuestion: How often does account 3 receive statements, and what is the recorded payment-purpose code for its scheduled payments totaling 3,539?",
+ "gold_sql": "SELECT T1.frequency, T2.k_symbol FROM account AS T1 INNER JOIN (SELECT account_id, k_symbol, SUM(amount) AS total_amount FROM `order` GROUP BY account_id, k_symbol) AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.total_amount = 3539",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT account.frequency AS statement_frequency, \"order\".k_symbol AS payment_purpose_code\nFROM account\nJOIN \"order\" ON account.account_id = \"order\".account_id\nWHERE account.account_id = 3 AND \"order\".amount = 3539;",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 5816,
+  "output_tokens": 508,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 8.26523759867996,
+  "tool_time_s": 0.053158899769186974,
+  "wall_time_s": 8.319669200107455,
+  "rate_limit_wait_s": 32.09683980047703,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 3,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "run_sql": 2
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.01090260036289692,
+   "output_chars": 709,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM account WHERE account_id = 3;"
+   },
+   "latency_s": 0.01924979966133833,
+   "output_chars": 169,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT * FROM \"order\" WHERE account_id = 3 AND amount = 3539;"
+   },
+   "latency_s": 0.023006499744951725,
+   "output_chars": 232,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-002318ff-1642-446b-bff3-448711e5e230",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-002318ff-1642-446b-bff3-448711e5e230",
+     "content": "8 tables in database financial:\n- account (4,500 rows, 4 columns): account_id, district_id, frequency, date\n- card (892 rows, 4 columns): card_id, disp_id, type, issued\n- client (5,369 rows, 4 columns): client_id, gender, birth_date, district_id\n- disp (5,369 rows, 4 columns): disp_id, client_id, account_id, type\n- district (77 rows, 16 columns): district_id, A2, A3, A4, A5, A6, A7, A8, A9, A10, \u2026\n- loan (682 rows, 7 columns): loan_id, account_id, date, amount, duration, payments, status\n- order (6,471 rows, 6 columns): order_id, account_id, bank_to, account_to, amount, k_symbol\n- trans (1,056,320 rows, 10 columns): trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-44c0cf8f-1bcf-4043-b7ca-61ddfd2816e4",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM account WHERE account_id = 3;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-44c0cf8f-1bcf-4043-b7ca-61ddfd2816e4",
+     "content": "1 row\nColumn types: account_id BIGINT, district_id BIGINT, frequency VARCHAR, date DATE\naccount_id | district_id | frequency | date\n3 | 5 | POPLATEK MESICNE | 1997-07-07"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-0f98dfed-de36-4abb-9ac6-ff90384ff660",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT * FROM \"order\" WHERE account_id = 3 AND amount = 3539;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-0f98dfed-de36-4abb-9ac6-ff90384ff660",
+     "content": "1 row\nColumn types: order_id BIGINT, account_id BIGINT, bank_to VARCHAR, account_to BIGINT, amount DOUBLE, k_symbol VARCHAR\norder_id | account_id | bank_to | account_to | amount | k_symbol\n29406 | 3 | AB | 59972357 | 3539 | POJISTNE"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4675f639-244d-412d-9756-be0e29e92715",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT account.frequency AS statement_frequency, \"order\".k_symbol AS payment_purpose_code\nFROM account\nJOIN \"order\" ON account.account_id = \"order\".account_id\nWHERE account.account_id = 3 AND \"order\".amount = 3539;"
+     }
+    }
+   ]
+  }
+ ]
+}

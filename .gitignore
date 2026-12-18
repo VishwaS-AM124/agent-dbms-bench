@@ -1,0 +1,11 @@
+.env
+.venv/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Results: only the reported studies are published; logs, smoke tests and partial runs stay local.
+results/*
+!results/main/
+!results/pilot/

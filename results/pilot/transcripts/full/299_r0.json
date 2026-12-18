@@ -1,0 +1,183 @@
+{
+ "prompt": "Database: student_club\nQuestion: Which closed events are tied for the highest ratio of total spending to total budget amount?",
+ "gold_sql": "WITH ratios AS ( SELECT e.event_id, e.event_name, CAST(SUM(b.spent) AS DECIMAL(20,4)) / NULLIF(SUM(b.amount), 0) AS ratio FROM event AS e JOIN budget AS b ON b.link_to_event = e.event_id WHERE e.status = 'Closed' GROUP BY e.event_id, e.event_name HAVING SUM(b.amount) > 0 ) SELECT event_name FROM ratios WHERE ratio = (SELECT MAX(ratio) FROM ratios)",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_columns",
+  "pred_rows": 3,
+  "gold_rows": 3
+ },
+ "summary": {
+  "submitted_sql": "SELECT e.event_name,\n       SUM(b.spent) / SUM(b.amount) AS spending_to_budget_ratio\nFROM event e\nJOIN budget b ON b.link_to_event = e.event_id\nWHERE e.status = 'Closed'\nGROUP BY e.event_id, e.event_name\nHAVING SUM(b.spent) / SUM(b.amount) = (\n    SELECT MAX(sub_ratio)\n    FROM (\n        SELECT SUM(b2.spent) / SUM(b2.amount) AS sub_ratio\n        FROM event e2\n        JOIN budget b2 ON b2.link_to_event = e2.event_id\n        WHERE e2.status = 'Closed'\n        GROUP BY e2.event_id\n    ) t\n)\nORDER BY e.event_name;",
+  "stop": "submitted",
+  "turns": 4,
+  "input_tokens": 8043,
+  "output_tokens": 880,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 13.136414499022067,
+  "tool_time_s": 0.20653100032359362,
+  "wall_time_s": 13.344615300185978,
+  "rate_limit_wait_s": 21.60063809994608,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.01613510027527809,
+   "output_chars": 802,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "event"
+   },
+   "latency_s": 0.01557020004838705,
+   "output_chars": 1297,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "budget"
+   },
+   "latency_s": 0.009634800255298615,
+   "output_chars": 1689,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT e.event_id, e.event_name, e.status,\n       SUM(b.spent) as total_spent,\n       SUM(b.amount) as total_amount,\n       SUM(b.spent) / SUM(b.amount) as ratio\nFROM event e\nJOIN budget b ON b.link_to_event = e.event_id\nWHERE e.status = 'Closed'\nGROUP BY e.event_id, e.event_name, e.status\nORDER BY ratio DESC;"
+   },
+   "latency_s": 0.16519089974462986,
+   "output_chars": 943,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c39db406-1ab4-461e-8c2c-2cb480eba1ed",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c39db406-1ab4-461e-8c2c-2cb480eba1ed",
+     "content": "8 tables in database student_club:\n- attendance (326 rows, 2 columns): link_to_event, link_to_member\n- budget (52 rows, 7 columns): budget_id, category, spent, remaining, amount, event_status, link_to_event\n- event (42 rows, 7 columns): event_id, event_name, event_date, type, notes, location, status\n- expense (32 rows, 7 columns): expense_id, expense_description, expense_date, cost, approved, link_to_member, link_to_budget\n- income (36 rows, 6 columns): income_id, date_received, amount, source, notes, link_to_member\n- major (113 rows, 4 columns): major_id, major_name, department, college\n- member (33 rows, 9 columns): member_id, first_name, last_name, email, position, t_shirt_size, phone, zip, link_to_major\n- zip_code (41,877 rows, 6 columns): zip_code, type, city, county, state, short_state"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1c6a57dd-f86c-48fd-83e4-6181d00e4319",
+     "name": "describe_table",
+     "input": {
+      "table": "event"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-3f7fc70d-c257-45f0-97bd-140a76c2247c",
+     "name": "describe_table",
+     "input": {
+      "table": "budget"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1c6a57dd-f86c-48fd-83e4-6181d00e4319",
+     "content": "Table event: 42 rows\nColumns:\n- \"event_id\" VARCHAR, ~42 distinct, e.g. 'rec0Si5cQ4rJRVzd6', 'rec0akZnLLpGUloLH', 'rec0dZPcWXF0QjNnE' | event id: A unique identifier for the event\n- \"event_name\" VARCHAR, ~40 distinct, e.g. 'Community Theater', 'Football game', 'Laugh Out Loud' | event name: event name\n- \"event_date\" VARCHAR, ~41 distinct, e.g. '2020-03-10T12:00:00', '2019-09-01T07:00:00', '2019-09-03T12:00:00' | event date: The date the event took place or is scheduled to take place | values: e.g. 2020-03-10T12:00:00\n- \"type\" VARCHAR, ~8 distinct, e.g. 'Meeting', 'Guest Speaker', 'Game' | The kind of event, such as game, social, election\n- \"notes\" VARCHAR, 52% null, ~15 distinct, e.g. 'All active members can vote for new officers between 4pm-8p\u2026', 'Attend school football game as a group.', 'Members and alumni can attend a community theater play at a\u2026' | A free text field for any notes about the event\n- \"location\" VARCHAR, 14% null, ~11 distinct, e.g. 'MU 215', 'Campus Soccer/Lacrosse stadium', '100 W. Main Street' | Address where the event was held or is to be held or the name of such a location\n- \"status\" VARCHAR, ~3 distinct, e.g. 'Closed', 'Open', 'Planning' | One of three values indicating if the event is in planning, is opened, or is closed | values: Open/ Closed/ Planning"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-3f7fc70d-c257-45f0-97bd-140a76c2247c",
+     "content": "Table budget: 52 rows\nForeign keys: link_to_event -> event.event_id\nColumns:\n- \"budget_id\" VARCHAR, ~53 distinct, e.g. 'rec0QmEc3cSQFQ6V2', 'rec1bG6HSft7XIvTP', 'rec1z6ISJU2HdIsVm' | budget id: A unique identifier for the budget entry\n- \"category\" VARCHAR, ~5 distinct, e.g. 'Food', 'Advertisement', 'Parking' | The area for which the amount is budgeted, such as, advertisement, food, parking\n- \"spent\" DOUBLE, ~17 distinct, range 0.0 .. 327.07 | The total amount spent in the budgeted category for an event. | values: the unit is dollar. This is summarized from the Expense table\n- \"remaining\" DOUBLE, ~22 distinct, range -24.25 .. 150.0 | A value calculated as the amount budgeted minus the amount spent | values: the unit is dollar commonsense evidence: If the remaining < 0, it means that the cost has exceeded the budget.\n- \"amount\" BIGINT, ~9 distinct, range 10 .. 350 | The amount budgeted for the specified category and event | values: the unit is dollar commonsense evidence: some computation like: amount = spent + remaining\n- \"event_status\" VARCHAR, ~3 distinct, e.g. 'Open', 'Closed', 'Planning' | event status: the status of the event | values: Closed / Open/ Planning commonsense evidence: \u2022 Closed: It means that the event is closed. The spent and the remaining won't change anymore. \u2022 Open: It means that the event is already opened. The spent and the remaining will change with new expenses. \u2022 Planning: The event is not started yet but is \u2026\n- \"link_to_event\" VARCHAR, ~23 distinct, e.g. 'rec2mJrCofveboaz6', 'recAlAwtBZ0Fqbr5K', 'recEVTik3MlqbvLFi' | link to event: The unique identifier of the event to which the budget line applies. | values: References the Event table"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-e78cb20e-63a5-4452-a845-5f68f6151856",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT e.event_id, e.event_name, e.status,\n       SUM(b.spent) as total_spent,\n       SUM(b.amount) as total_amount,\n       SUM(b.spent) / SUM(b.amount) as ratio\nFROM event e\nJOIN budget b ON b.link_to_event = e.event_id\nWHERE e.status = 'Closed'\nGROUP BY e.event_id, e.event_name, e.status\nORDER BY ratio DESC;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-e78cb20e-63a5-4452-a845-5f68f6151856",
+     "content": "10 rows\nColumn types: event_id VARCHAR, event_name VARCHAR, status VARCHAR, total_spent DOUBLE, total_amount HUGEINT, ratio DOUBLE\nevent_id | event_name | status | total_spent | total_amount | ratio\nrecJ4Witp9tpjaugn | Officers meeting - November | Closed | 20.2 | 20 | 1.01\nrecMKjJbWRgSQqf4Y | Officers meeting - September | Closed | 20.2 | 20 | 1.01\nrecc8dizaKrSz3GmH | Officers meeting - October | Closed | 20.2 | 20 | 1.01\nrecI43CzsZ0Q625ma | September Speaker | Closed | 260.32 | 260 | 1.001230769\nrecLKj8BbTNqxFbTb | Registration | Closed | 295.12 | 300 | 0.9837333333\nrecEVTik3MlqbvLFi | October Speaker | Closed | 241.6 | 265 | 0.9116981132\nrecykdvf4LgsyA3wZ | Yearly Kickoff | Closed | 449.13 | 500 | 0.89826\nrecggMW2eyCYceNcy | October Meeting | Closed | 175.39 | 205 | 0.8555609756\nreciRZdAqNIKuMC96 | November Speaker | Closed | 219.2 | 260 | 0.8430769231\nreczhS8wix6Kzbp9P | September Meeting | Closed | 156.19 | 205 | 0.761902439"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b72b1d92-0b8b-463c-9680-81e1b2f91802",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT e.event_name,\n       SUM(b.spent) / SUM(b.amount) AS spending_to_budget_ratio\nFROM event e\nJOIN budget b ON b.link_to_event = e.event_id\nWHERE e.status = 'Closed'\nGROUP BY e.event_id, e.event_name\nHAVING SUM(b.spent) / SUM(b.amount) = (\n    SELECT MAX(sub_ratio)\n    FROM (\n        SELECT SUM(b2.spent) / SUM(b2.amount) AS sub_ratio\n        FROM event e2\n        JOIN budget b2 ON b2.link_to_event = e2.event_id\n        WHERE e2.status = 'Closed'\n        GROUP BY e2.event_id\n    ) t\n)\nORDER BY e.event_name;"
+     }
+    }
+   ]
+  }
+ ]
+}

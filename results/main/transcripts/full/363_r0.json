@@ -1,0 +1,195 @@
+{
+ "prompt": "Database: superhero\nQuestion: What is the average weight in kg of the Female heroes in the database? Round it to two decimal places, and skip any heroes whose weight is unknown. I just need that single number.\nHint: kg: kilograms",
+ "gold_sql": "SELECT ROUND(AVG(weight_kg), 2) AS average_weight_kg FROM superhero WHERE gender_id = (SELECT id FROM gender WHERE gender = 'Female') AND weight_kg > 0",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT ROUND(AVG(s.weight_kg), 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender = 'Female'\n  AND s.weight_kg IS NOT NULL\n  AND s.weight_kg <> 0;",
+  "stop": "submitted",
+  "turns": 5,
+  "input_tokens": 9201,
+  "output_tokens": 586,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 8.590092500671744,
+  "tool_time_s": 0.05679000075906515,
+  "wall_time_s": 8.648911501280963,
+  "rate_limit_wait_s": 348.43580459896475,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 4,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 1
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.0060374001041054726,
+   "output_chars": 657,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "superhero"
+   },
+   "latency_s": 0.010983100160956383,
+   "output_chars": 2134,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "describe_table",
+   "arguments": {
+    "table": "gender"
+   },
+   "latency_s": 0.010149700567126274,
+   "output_chars": 200,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT ROUND(AVG(s.weight_kg), 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender = 'Female'\n  AND s.weight_kg IS NOT NULL\n  AND s.weight_kg <> 0;"
+   },
+   "latency_s": 0.029619799926877022,
+   "output_chars": 60,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-1ddee3d9-12d4-4cdb-b1db-415e8acf68a9",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-1ddee3d9-12d4-4cdb-b1db-415e8acf68a9",
+     "content": "10 tables in database superhero:\n- alignment (4 rows, 2 columns): id, alignment\n- attribute (6 rows, 2 columns): id, attribute_name\n- colour (35 rows, 2 columns): id, colour\n- gender (3 rows, 2 columns): id, gender\n- hero_attribute (3,738 rows, 3 columns): hero_id, attribute_id, attribute_value\n- hero_power (5,825 rows, 2 columns): hero_id, power_id\n- publisher (25 rows, 2 columns): id, publisher_name\n- race (61 rows, 2 columns): id, race\n- superhero (750 rows, 12 columns): id, superhero_name, full_name, gender_id, eye_colour_id, hair_colour_id, skin_colour_id, race_id, publisher_id, alignment_id, \u2026\n- superpower (167 rows, 2 columns): id, power_name"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-8f662237-1cb9-4782-bbcb-a817936891c4",
+     "name": "describe_table",
+     "input": {
+      "table": "superhero"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-8f662237-1cb9-4782-bbcb-a817936891c4",
+     "content": "Table superhero: 750 rows\nForeign keys: skin_colour_id -> colour.id; race_id -> race.id; publisher_id -> publisher.id; hair_colour_id -> colour.id; gender_id -> gender.id; eye_colour_id -> colour.id; alignment_id -> alignment.id\nColumns:\n- \"id\" BIGINT, ~749 distinct, range 1 .. 756 | the unique identifier of the superhero\n- \"superhero_name\" VARCHAR, ~724 distinct, e.g. 'Atlas', 'Angel', 'Ares' | superhero name: the name of the superhero\n- \"full_name\" VARCHAR, 16% null, ~477 distinct, e.g. '-', 'Bartholomew Allen II', 'Richard John Grayson' | full name: the full name of the superhero | values: commonsense evidence: The full name of a person typically consists of their given name, also known as their first name or personal name, and their surname, also known as their last name or family name. For example, if someone's given name is \"John\" and their surname is \"Smith,\" their full name woul\u2026\n- \"gender_id\" BIGINT, ~3 distinct, range 1 .. 3 | gender id: the id of the superhero's gender\n- \"eye_colour_id\" BIGINT, ~21 distinct, range 1 .. 35 | eye colour id: the id of the superhero's eye color\n- \"hair_colour_id\" BIGINT, ~26 distinct, range 1 .. 33 | hair colour id: the id of the superhero's hair color\n- \"skin_colour_id\" BIGINT, ~16 distinct, range 1 .. 33 | skin colour id: the id of the superhero's skin color\n- \"race_id\" BIGINT, 1% null, ~61 distinct, range 1 .. 61 | race id: the id of the superhero's race\n- \"publisher_id\" BIGINT, 0% null, ~25 distinct, range 1 .. 25 | publisher id: the id of the publisher\n- \"alignment_id\" BIGINT, 1% null, ~3 distinct, range 1 .. 3 | alignment id: the id of the superhero's alignment\n- \"height_cm\" BIGINT, 8% null, ~57 distinct, range 0 .. 30480 | height cm: the height of the superhero | values: commonsense evidence: The unit of height is centimeter. If the height_cm is NULL or 0, it means the height of the superhero is missing.\n- \"weight_kg\" BIGINT, 9% null, ~144 distinct, range 0 .. 90000000 | weight kg: the weight of the superhero | values: commonsense evidence: The unit of weight is kilogram. If the weight_kg is NULL or 0, it means the weight of the superhero is missing."
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-6efcc97e-4861-4960-860a-d9da7ff23a3a",
+     "name": "describe_table",
+     "input": {
+      "table": "gender"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-6efcc97e-4861-4960-860a-d9da7ff23a3a",
+     "content": "Table gender: 3 rows\nColumns:\n- \"id\" BIGINT, ~3 distinct, range 1 .. 3 | the unique identifier of the gender\n- \"gender\" VARCHAR, ~3 distinct, e.g. 'Female', 'Male', 'N/A' | the gender of the superhero"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-f0a338aa-207d-45be-a263-c901775b9a70",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT ROUND(AVG(s.weight_kg), 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender = 'Female'\n  AND s.weight_kg IS NOT NULL\n  AND s.weight_kg <> 0;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-f0a338aa-207d-45be-a263-c901775b9a70",
+     "content": "1 row\nColumn types: avg_weight_kg DOUBLE\navg_weight_kg\n78.51"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-069215ab-45c1-4178-afcc-c521b0ff9c7e",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT ROUND(AVG(s.weight_kg), 2) AS avg_weight_kg\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nWHERE g.gender = 'Female'\n  AND s.weight_kg IS NOT NULL\n  AND s.weight_kg <> 0;"
+     }
+    }
+   ]
+  }
+ ]
+}

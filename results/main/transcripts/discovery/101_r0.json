@@ -1,0 +1,293 @@
+{
+ "prompt": "Database: card_games\nQuestion: I'm putting together a localization report. Find the sets that belong to the same expansion type as \"From the Vault: Lore\" \u2013 include that set itself if it qualifies. Among those, which sets never received a name in any foreign language? For each one, give me the set's name and its release date. List each qualifying set once, from the earliest release date to the latest. Don't include anything else.\nHint: Expansion type means the category a set belongs to, such as core, expansion or masters.",
+ "gold_sql": "SELECT s.name, s.releaseDate FROM sets s WHERE s.type = (SELECT type FROM sets WHERE name = 'From the Vault: Lore') AND NOT EXISTS (SELECT 1 FROM set_translations t WHERE t.setCode = s.code AND t.translation IS NOT NULL) ORDER BY s.releaseDate",
+ "result": {
+  "correct": true,
+  "outcome": "correct",
+  "pred_rows": 3
+ },
+ "summary": {
+  "submitted_sql": "SELECT s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate",
+  "stop": "submitted",
+  "turns": 7,
+  "input_tokens": 18146,
+  "output_tokens": 1300,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 26.05796950000149,
+  "tool_time_s": 0.09403560000282596,
+  "wall_time_s": 26.15453400000115,
+  "rate_limit_wait_s": 351.1375264999988,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 7,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 2,
+   "run_sql": 4
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.0035305000019434374,
+   "output_chars": 644,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "sets"
+   },
+   "latency_s": 0.010580900001514237,
+   "output_chars": 3488,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT id, code, name, type, releaseDate FROM sets WHERE name = 'From the Vault: Lore'"
+   },
+   "latency_s": 0.015820399999938672,
+   "output_chars": 106,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT id, code, name, type, releaseDate FROM sets WHERE type = 'from_the_vault' ORDER BY releaseDate"
+   },
+   "latency_s": 0.008898399999452522,
+   "output_chars": 772,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "describe_table",
+   "arguments": {
+    "table": "set_translations"
+   },
+   "latency_s": 0.0031471000002056826,
+   "output_chars": 513,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.id, s.code, s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate"
+   },
+   "latency_s": 0.032939799999439856,
+   "output_chars": 188,
+   "is_error": false
+  },
+  {
+   "turn": 6,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate"
+   },
+   "latency_s": 0.01911850000033155,
+   "output_chars": 142,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-715a2b8b-07a8-44ec-8efe-40f8eefc0e4d",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-715a2b8b-07a8-44ec-8efe-40f8eefc0e4d",
+     "content": "6 tables in database card_games:\n- cards (56,822 rows, 74 columns): id, artist, asciiName, availability, borderColor, cardKingdomFoilId, cardKingdomId, colorIdentity, colorIndicator, colors, \u2026\n- foreign_data (229,186 rows, 8 columns): id, flavorText, language, multiverseid, name, text, type, uuid\n- legalities (427,907 rows, 4 columns): id, format, status, uuid\n- rulings (87,769 rows, 4 columns): id, date, text, uuid\n- set_translations (1,210 rows, 4 columns): id, language, setCode, translation\n- sets (551 rows, 21 columns): id, baseSetSize, block, booster, code, isFoilOnly, isForeignOnly, isNonFoilOnly, isOnlineOnly, isPartialPreview, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-601f42f3-30ca-49b5-be0e-a4ec6b7d66a3",
+     "name": "describe_table",
+     "input": {
+      "table": "sets"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-601f42f3-30ca-49b5-be0e-a4ec6b7d66a3",
+     "content": "Table sets: 551 rows\nColumns:\n- \"id\" BIGINT, ~550 distinct, range 1 .. 551 | unique id identifying this set\n- \"baseSetSize\" BIGINT, ~169 distinct, range 0 .. 1694 | base Set Size: The number of cards in the set.\n- \"block\" VARCHAR, 51% null, ~34 distinct, e.g. 'Core Set', 'Commander', 'Judge Gift Cards' | The block name the set was in.\n- \"booster\" VARCHAR, 75% null, ~87 distinct, e.g. \"{'default': {'boosters': [{'contents': {'basic': 1, 'common\u2026\", \"{'default': {'boosters': [{'contents': {'common': 11, 'rare\u2026\", \"{'default': {'boosters': [{'contents': {'common': 11, 'rare\u2026\" | A breakdown of possibilities and weights of cards in a booster pack.\n- \"code\" VARCHAR, ~557 distinct, e.g. '10E', '2ED', '2XM' | The set code for the set.\n- \"isFoilOnly\" BIGINT, ~2 distinct, range 0 .. 1 | is Foil Only: If the set is only available in foil.\n- \"isForeignOnly\" BIGINT, ~2 distinct, range 0 .. 1 | is Foreign Only: If the set is available only outside the United States of America.\n- \"isNonFoilOnly\" BIGINT, ~2 distinct, range 0 .. 1 | is Non Foil Only: If the set is only available in non-foil.\n- \"isOnlineOnly\" BIGINT, ~2 distinct, range 0 .. 1 | is Online Only: If the set is only available in online game variations.\n- \"isPartialPreview\" BIGINT, ~2 distinct, range 0 .. 1 | is Partial Preview: If the set is still in preview (spoiled). Preview sets do not have complete data.\n- \"keyruneCode\" VARCHAR, ~254 distinct, e.g. 'PMEI', 'DEFAULT', 'DCI' | keyrune Code: The matching Keyrune code for set image icons.\n- \"mcmId\" BIGINT, 64% null, ~204 distinct, range 4 .. 3660 | magic card market id: The Magic Card Marketset identifier.\n- \"mcmIdExtras\" BIGINT, 98% null, ~10 distinct, range 2371 .. 3680 | magic card market ID Extras: The split Magic Card Market set identifier if a set is printed in two sets. This identifier represents the second set's identifier.\n- \"mcmName\" VARCHAR, 64% null, ~197 distinct, e.g. 'Aether Revolt', 'Alara Reborn', 'Alliances' | magic card market name\n- \"mtgoCode\" VARCHAR, 71% null, ~161 distinct, e.g. '10E', '2XM', '5DN' | magic the gathering online code: The set code for the set as it appears on Magic: The Gathering Online | values: commonsense evidence: if the value is null or empty, then it doesn't appear on Magic: The Gathering Online\n- \"name\" VARCHAR, ~534 distinct, e.g. '15th Anniversary Cards', '2016 Heroes of the Realm', '2017 Gift Pack' | The name of the set.\n- \"parentCode\" VARCHAR, 72% null, ~120 distinct, e.g. 'ZNR', 'BFZ', 'BNG' | parent Code: The parent set code for set variations like promotions, guild kits, etc.\n- \"releaseDate\" DATE, ~327 distinct, range 1993-08-05 .. 2021-03-19 | release Date: The release date in ISO 8601 format for the set.\n- \"tcgplayerGroupId\" BIGINT, 53% null, ~244 distinct, range 1 .. 2778 | tcg player Group Id: The group identifier of the set on TCGplayer\n- \"totalSetSize\" BIGINT, ~184 distinct, range 0 .. 1694 | total Set Size: The total number of cards in the set, including promotional and related supplemental products but excluding Alchemy modifications - however those cards are included in the set itself.\n- \"type\" VARCHAR, ~20 distinct, e.g. 'promo', 'expansion', 'memorabilia' | The expansion type of the set. | values: \"alchemy\", \"archenemy\", \"arsenal\", \"box\", \"commander\", \"core\", \"draft_innovation\", \"duel_deck\", \"expansion\", \"from_the_vault\", \"funny\", \"masterpiece\", \"masters\", \"memorabilia\", \"planechase\", \"premium_deck\", \"promo\", \"spellbook\", \"starter\", \"token\", \"treasure_chest\", \"vanguard\""
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-a67e167a-4c76-483a-9bbb-82918185934e",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT id, code, name, type, releaseDate FROM sets WHERE name = 'From the Vault: Lore'"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-a67e167a-4c76-483a-9bbb-82918185934e",
+     "content": "1 row\nid | code | name | type | releaseDate\n529 | V16 | From the Vault: Lore | from_the_vault | 2016-08-19"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c3d77488-7cd3-4d1b-b21e-de663c59eac7",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT id, code, name, type, releaseDate FROM sets WHERE type = 'from_the_vault' ORDER BY releaseDate"
+     }
+    },
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d6eb702a-3622-404a-b71e-06c7efdc9422",
+     "name": "describe_table",
+     "input": {
+      "table": "set_translations"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c3d77488-7cd3-4d1b-b21e-de663c59eac7",
+     "content": "11 rows\nid | code | name | type | releaseDate\n91 | DRB | From the Vault: Dragons | from_the_vault | 2008-08-29\n522 | V09 | From the Vault: Exiled | from_the_vault | 2009-08-28\n523 | V10 | From the Vault: Relics | from_the_vault | 2010-08-27\n524 | V11 | From the Vault: Legends | from_the_vault | 2011-08-26\n525 | V12 | From the Vault: Realms | from_the_vault | 2012-08-31\n526 | V13 | From the Vault: Twenty | from_the_vault | 2013-08-23\n527 | V14 | From the Vault: Annihilation | from_the_vault | 2014-08-22\n528 | V15 | From the Vault: Angels | from_the_vault | 2015-08-21\n529 | V16 | From the Vault: Lore | from_the_vault | 2016-08-19\n530 | V17 | From the Vault: Transform | from_the_vault | 2017-11-24\n45 | CC1 | Commander Collection: Green | from_the_vault | 2020-12-04"
+    },
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d6eb702a-3622-404a-b71e-06c7efdc9422",
+     "content": "Table set_translations: 1,210 rows\nForeign keys: setCode -> sets.code\nColumns:\n- \"id\" BIGINT, ~1,171 distinct, range 1 .. 1210 | unique id identifying this set\n- \"language\" VARCHAR, ~10 distinct, e.g. 'Chinese Simplified', 'Chinese Traditional', 'French' | language of this card\n- \"setCode\" VARCHAR, ~120 distinct, e.g. '10E', '4ED', '5DN' | set code: the set code for this set\n- \"translation\" VARCHAR, 19% null, ~498 distinct, e.g. 'Ajani vs. Nicol Bolas', 'Archenemy', 'Battle Royale' | translation of this card"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-b6b6e858-a2a0-47fc-bfe5-eaa33602a29b",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.id, s.code, s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-b6b6e858-a2a0-47fc-bfe5-eaa33602a29b",
+     "content": "3 rows\nid | code | name | releaseDate\n91 | DRB | From the Vault: Dragons | 2008-08-29\n530 | V17 | From the Vault: Transform | 2017-11-24\n45 | CC1 | Commander Collection: Green | 2020-12-04"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-d0aeca1e-f8c5-4915-b577-a2d12222f3cf",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 6,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-d0aeca1e-f8c5-4915-b577-a2d12222f3cf",
+     "content": "3 rows\nname | releaseDate\nFrom the Vault: Dragons | 2008-08-29\nFrom the Vault: Transform | 2017-11-24\nCommander Collection: Green | 2020-12-04"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 7,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-4ff9e4ae-3430-497b-b8fb-a121ad1e7aca",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT s.name, s.releaseDate \nFROM sets s \nWHERE s.type = 'from_the_vault' \nAND NOT EXISTS (\n    SELECT 1 FROM set_translations st WHERE st.setCode = s.code\n)\nORDER BY s.releaseDate"
+     }
+    }
+   ]
+  }
+ ]
+}

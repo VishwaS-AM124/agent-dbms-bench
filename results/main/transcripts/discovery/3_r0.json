@@ -1,0 +1,233 @@
+{
+ "prompt": "Database: california_schools\nQuestion: What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?",
+ "gold_sql": "SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) FROM schools WHERE StatusType = 'Merged' AND County = 'Orange'",
+ "result": {
+  "correct": false,
+  "outcome": "wrong_rows",
+  "pred_rows": 1,
+  "gold_rows": 1
+ },
+ "summary": {
+  "submitted_sql": "SELECT \n  CAST(COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS DOUBLE) /\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS ratio\nFROM frpm;",
+  "stop": "submitted",
+  "turns": 6,
+  "input_tokens": 14180,
+  "output_tokens": 1790,
+  "cache_write_tokens": 0,
+  "cache_read_tokens": 0,
+  "llm_time_s": 37.56198909971863,
+  "tool_time_s": 0.06510259862989187,
+  "wall_time_s": 37.628835301846266,
+  "rate_limit_wait_s": 28.873358299024403,
+  "fallback_used": false,
+  "error": null,
+  "n_tool_calls": 5,
+  "n_sql_errors": 0,
+  "tool_counts": {
+   "list_tables": 1,
+   "describe_table": 1,
+   "run_sql": 3
+  }
+ },
+ "tool_calls": [
+  {
+   "turn": 1,
+   "name": "list_tables",
+   "arguments": {},
+   "latency_s": 0.00612729974091053,
+   "output_chars": 474,
+   "is_error": false
+  },
+  {
+   "turn": 2,
+   "name": "describe_table",
+   "arguments": {
+    "table": "frpm"
+   },
+   "latency_s": 0.009864799678325653,
+   "output_chars": 3492,
+   "is_error": false
+  },
+  {
+   "turn": 3,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \"District Type\", COUNT(*) as row_count, COUNT(DISTINCT \"CDSCode\") as distinct_schools\nFROM frpm\nGROUP BY \"District Type\"\nORDER BY \"District Type\";"
+   },
+   "latency_s": 0.034967499785125256,
+   "output_chars": 336,
+   "is_error": false
+  },
+  {
+   "turn": 4,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS unified_orange,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS elementary_all,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District' AND \"County Name\" = 'Orange') AS elementary_orange\nFROM frpm;"
+   },
+   "latency_s": 0.007421599701046944,
+   "output_chars": 74,
+   "is_error": false
+  },
+  {
+   "turn": 5,
+   "name": "run_sql",
+   "arguments": {
+    "sql": "SELECT \n  COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS unified_orange_count,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS elementary_count,\n  CAST(COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS DOUBLE) /\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS ratio\nFROM frpm;"
+   },
+   "latency_s": 0.00672139972448349,
+   "output_chars": 79,
+   "is_error": false
+  }
+ ],
+ "transcript": [
+  {
+   "role": "assistant",
+   "turn": 1,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-c73e6b75-f6ff-455e-9f04-eb68767dc541",
+     "name": "list_tables",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 1,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-c73e6b75-f6ff-455e-9f04-eb68767dc541",
+     "content": "3 tables in database california_schools:\n- frpm (9,986 rows, 29 columns): CDSCode, Academic Year, County Code, District Code, School Code, County Name, District Name, School Name, District Type, School Type, \u2026\n- satscores (2,269 rows, 11 columns): cds, rtype, sname, dname, cname, enroll12, NumTstTakr, AvgScrRead, AvgScrMath, AvgScrWrite, \u2026\n- schools (17,686 rows, 49 columns): CDSCode, NCESDist, NCESSchool, StatusType, County, District, School, Street, StreetAbr, City, \u2026"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 2,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-92331990-e216-4c63-9630-33e2e3fc871e",
+     "name": "describe_table",
+     "input": {
+      "table": "frpm"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 2,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-92331990-e216-4c63-9630-33e2e3fc871e",
+     "content": "Table frpm: 9,986 rows\nForeign keys: CDSCode -> schools.CDSCode\nColumns:\n- \"CDSCode\" VARCHAR, ~9,522 distinct, e.g. '01100170109835', '01100170112607', '01100170118489' | CDSCode\n- \"Academic Year\" VARCHAR, ~1 distinct, e.g. '2014-2015' | Academic Year\n- \"County Code\" VARCHAR, ~60 distinct, e.g. '19', '37', '30' | County Code\n- \"District Code\" BIGINT, ~1,040 distinct, range 10017 .. 76901 | District Code\n- \"School Code\" VARCHAR, ~9,630 distinct, e.g. '0000000', '0100016', '0100024' | School Code\n- \"County Name\" VARCHAR, ~59 distinct, e.g. 'Los Angeles', 'San Diego', 'Orange' | County Code\n- \"District Name\" VARCHAR, ~1,008 distinct, e.g. 'Los Angeles Unified', 'San Diego Unified', 'Oakland Unified' | District Name\n- \"School Name\" VARCHAR, ~8,393 distinct, e.g. 'District Office', 'Lincoln Elementary', 'Washington Elementary' | School Name\n- \"District Type\" VARCHAR, ~8 distinct, e.g. 'Unified School District', 'Elementary School District', 'High School District' | District Type\n- \"School Type\" VARCHAR, 0% null, ~17 distinct, e.g. 'Elementary Schools (Public)', 'High Schools (Public)', 'Intermediate/Middle Schools (Public)' | School Type\n- \"Educational Option Type\" VARCHAR, 0% null, ~12 distinct, e.g. 'Traditional', 'Continuation School', 'Alternative School of Choice' | Educational Option Type\n- \"NSLP Provision Status\" VARCHAR, 82% null, ~7 distinct, e.g. 'Provision 2', 'Breakfast Provision 2', 'CEP' | NSLP Provision Status\n- \"Charter School (Y/N)\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | Charter School (Y/N) | values: 0: N; 1: Y\n- \"Charter School Number\" VARCHAR, 88% null, ~1,119 distinct, e.g. '00D2', '0756', '00D1' | Charter School Number\n- \"Charter Funding Type\" VARCHAR, 88% null, ~3 distinct, e.g. 'Directly funded', 'Locally funded', 'Not in CS funding model' | Charter Funding Type\n- \"IRC\" BIGINT, 0% null, ~2 distinct, range 0 .. 1 | values: Not useful\n- \"Low Grade\" VARCHAR, ~14 distinct, e.g. 'K', '9', '6' | Low Grade\n- \"High Grade\" VARCHAR, ~16 distinct, e.g. '12', '5', '8' | High Grade\n- \"Enrollment (K-12)\" DOUBLE, ~1,859 distinct, range 1.0 .. 5333.0 | Enrollment (K-12) | values: commonsense evidence: K-12: 1st grade - 12nd grade\n- \"Free Meal Count (K-12)\" DOUBLE, 1% null, ~1,187 distinct, range 1.0 .. 3927.0 | Free Meal Count (K-12) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (K-12)\" DOUBLE, 1% null, ~8,994 distinct, range 0.00176056338028169 .. 1.0\n- \"FRPM Count (K-12)\" DOUBLE, 0% null, ~1,305 distinct, range 1.0 .. 4419.0 | Free or Reduced Price Meal Count (K-12) | values: commonsense evidence: eligible FRPM rate = FRPM / Enrollment\n- \"Percent (%) Eligible FRPM (K-12)\" DOUBLE, 0% null, ~8,330 distinct, range 0.00220507166482911 .. 1.0\n- \"Enrollment (Ages 5-17)\" DOUBLE, 0% null, ~1,819 distinct, range 1.0 .. 5271.0 | Enrollment (Ages 5-17)\n- \"Free Meal Count (Ages 5-17)\" DOUBLE, 1% null, ~1,180 distinct, range 1.0 .. 3864.0 | Free Meal Count (Ages 5-17) | values: commonsense evidence: eligible free rate = Free Meal Count / Enrollment\n- \"Percent (%) Eligible Free (Ages 5-17)\" DOUBLE, 1% null, ~8,927 distinct, range 0.00179856115107914 .. 1.0\n- \"FRPM Count (Ages 5-17)\" DOUBLE, 1% null, ~1,282 distinct, range 1.0 .. 4347.0\n- \"Percent (%) Eligible FRPM (Ages 5-17)\" DOUBLE, 1% null, ~8,694 distinct, range 0.00220507166482911 .. 1.0\n- \"2013-14 CALPADS Fall 1 Certification Status\" BIGINT, ~1 distinct, range 1 .. 1 | 2013-14 CALPADS Fall 1 Certification Status"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 3,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-91a3f9dd-2252-4a79-a102-b830427db435",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \"District Type\", COUNT(*) as row_count, COUNT(DISTINCT \"CDSCode\") as distinct_schools\nFROM frpm\nGROUP BY \"District Type\"\nORDER BY \"District Type\";"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 3,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-91a3f9dd-2252-4a79-a102-b830427db435",
+     "content": "8 rows\nDistrict Type | row_count | distinct_schools\nCounty Office of Education (COE) | 334 | 334\nElementary School District | 2356 | 2356\nHigh School District | 529 | 529\nNon-School Locations | 4 | 4\nState Board of Education | 10 | 10\nState Special Schools | 3 | 3\nStatewide Benefit Charter | 6 | 6\nUnified School District | 6744 | 6744"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 4,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-83bf96a6-e22d-4404-82a8-2a6abd37114c",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS unified_orange,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS elementary_all,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District' AND \"County Name\" = 'Orange') AS elementary_orange\nFROM frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 4,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-83bf96a6-e22d-4404-82a8-2a6abd37114c",
+     "content": "1 row\nunified_orange | elementary_all | elementary_orange\n415 | 2356 | 113"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 5,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-45ea4966-ef08-4479-9b4a-cf97d418c679",
+     "name": "run_sql",
+     "input": {
+      "sql": "SELECT \n  COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS unified_orange_count,\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS elementary_count,\n  CAST(COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS DOUBLE) /\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS ratio\nFROM frpm;"
+     }
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "turn": 5,
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "call-45ea4966-ef08-4479-9b4a-cf97d418c679",
+     "content": "1 row\nunified_orange_count | elementary_count | ratio\n415 | 2356 | 0.1761460102"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "turn": 6,
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "text": "",
+     "id": "call-ab2c27ad-eedd-42aa-b89f-b3e924a9ecf6",
+     "name": "submit_answer",
+     "input": {
+      "sql": "SELECT \n  CAST(COUNT(*) FILTER (WHERE \"District Type\" = 'Unified School District' AND \"County Name\" = 'Orange') AS DOUBLE) /\n  COUNT(*) FILTER (WHERE \"District Type\" = 'Elementary School District') AS ratio\nFROM frpm;"
+     }
+    }
+   ]
+  }
+ ]
+}
